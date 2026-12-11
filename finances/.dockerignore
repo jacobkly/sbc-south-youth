@@ -1,0 +1,17 @@
+# Local env files and secrets never enter the build context.
+.env
+.env.*
+!.env.example
+
+# Installed and built inside the image.
+node_modules
+.next
+*.tsbuildinfo
+
+# Not needed to build.
+.git
+.vercel
+coverage
+npm-debug.log*
+Dockerfile
+.dockerignore

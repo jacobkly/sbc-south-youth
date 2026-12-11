@@ -1,0 +1,118 @@
+# Builds the finances Docker image and pushes it to GHCR whenever main
+# changes finances/. The server's Watchtower pulls :latest within a minute
+# and restarts the container (deploy/docker-compose.yml).
+#
+# No pull_request trigger and no self-hosted runner: on a public repo those
+# are the paths that let fork code run with this job's package token.
+#
+# Needs the NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+# repository variables (Settings > Secrets and variables > Actions >
+# Variables). Both ship in the browser bundle, so they aren't secrets.
+name: Finances image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "finances/**"
+      - ".github/workflows/finances-image.yml"
+  workflow_dispatch:
+
+# A newer push supersedes a build still running.
+concurrency:
+  group: finances-image
+  cancel-in-progress: true
+
+permissions: {}
+
+# Actions are pinned to commit SHAs, since this job pushes what the server
+# runs and a tag can be moved.
+jobs:
+  # A failing check stops the deploy.
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: finances
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: finances/package-lock.json
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+  build:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check the build variables
+        env:
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::Add the NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY repository variables."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Buildx is needed for the type=gha layer cache below.
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # :latest is what the server runs. :sha-xxxxxxx never moves, for rollback.
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/sbc-finances
+          tags: |
+            type=raw,value=latest
+            type=sha,format=short
+
+      - name: Build and push
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: finances
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_AUTH_COOKIE_NAME=${{ vars.NEXT_PUBLIC_AUTH_COOKIE_NAME }}
+            NEXT_PUBLIC_AUTH_COOKIE_DOMAIN=${{ vars.NEXT_PUBLIC_AUTH_COOKIE_DOMAIN }}
+          cache-from: type=gha,scope=finances
+          cache-to: type=gha,mode=max,scope=finances

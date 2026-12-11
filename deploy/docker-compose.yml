@@ -1,0 +1,33 @@
+# SBC South Youth apps on a Docker host that already runs a shared edge
+# stack: a Cloudflare tunnel and Watchtower on an external `edge` network.
+# The tunnel reaches each app by its service name, e.g. a public hostname
+# for finances.sbcsouthyouth.com pointing at http://sbc-finances:3000.
+#
+#   docker compose pull && docker compose up -d
+#
+# Images come from .github/workflows/finances-image.yml. To roll back, set
+# the image to a :sha-xxxxxxx tag and run `docker compose up -d`.
+services:
+  sbc-finances:
+    image: ghcr.io/jacobkly/sbc-finances:latest
+    restart: unless-stopped
+    # A hard cap, so a runaway request can't take the host down with it.
+    mem_limit: 512m
+    cpus: 1.0
+    # Let Next finish in-flight requests and after() work before SIGKILL.
+    stop_grace_period: 20s
+    labels:
+      # Opt into the edge stack's Watchtower auto-updates.
+      - "com.centurylinklabs.watchtower.enable=true"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - edge
+    # No ports: reachable only through the tunnel, over the edge network.
+
+networks:
+  edge:
+    external: true

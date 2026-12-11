@@ -4,7 +4,7 @@ Guidance for Claude Code in this repo.
 
 ## Project
 
-Monorepo for SBC South Youth web projects on `sbcsouthyouth.com`. Each app is its own folder and its own Vercel project.
+Monorepo for SBC South Youth web projects on `sbcsouthyouth.com`. Each app is its own folder and deploys on its own. Finances runs as a Docker image (`finances/Dockerfile`, `deploy/docker-compose.yml`) that `.github/workflows/finances-image.yml` builds on pushes to `main`. The site is a Vercel project.
 
 - `finances/`: invite-only reimbursement tracker (`finances.` subdomain). Next.js 16 (App Router, TypeScript strict, Tailwind v4) and Supabase (Postgres, Auth, Storage). In maintenance.
 - `site/`: public youth website on the apex domain, for students, parents, and visitors, with no logins. Next.js 16 (App Router, TypeScript strict, Tailwind v4).
@@ -116,6 +116,7 @@ Roles are a fixed Postgres enum, `public.app_role`, and each person's roles are 
 ### Frontend
 
 - Next.js 16 has breaking changes from older versions. Check `finances/node_modules/next/dist/docs/` before using an API you're unsure of (see `finances/AGENTS.md`).
+- Finances' `NEXT_PUBLIC_*` values are written into its image at build time, from repository variables. A new one needs an `ARG` in `finances/Dockerfile` and a `build-args` line in `finances-image.yml`. A server-only setting goes in `deploy/docker-compose.yml`, never in the image.
 - The finances app stays out of search engines: `robots.txt` disallows everything and metadata sets `noindex, nofollow`.
 - **Mobile-first.** The main user is on an iPhone, so design and check every screen at phone width in iOS Safari first. Desktop must work, but desktop-optimized layouts come later.
 - In finances and the portal, use shadcn/ui components for dialogs, pickers, tabs, and menus instead of hand-rolling them (`src/components/ui` in finances, `src/components/portal/ui` in the site app).

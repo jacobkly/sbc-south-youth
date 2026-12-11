@@ -16,7 +16,7 @@ Members who buy supplies for the youth cafe or youth events get paid back by the
 
 The app only keeps records. It never moves money.
 
-**Stack:** Next.js (TypeScript, App Router, Tailwind CSS), Supabase (Postgres, Auth, Storage), hosted on Vercel.
+**Stack:** Next.js (TypeScript, App Router, Tailwind CSS), Supabase (Postgres, Auth, Storage). Finances runs in Docker behind a Cloudflare tunnel, and the site on Vercel.
 
 See [`finances/README.md`](finances/README.md) for local setup.
 
@@ -119,13 +119,24 @@ alter role backup_job with login password '<a long random password>';
 
 ## Deployment
 
-Each app is its own Vercel project connected to this repo, with its **Root Directory** set to the app's folder and builds skipped when that folder hasn't changed.
+### Finances
+
+Finances runs as a Docker image on a host with a Cloudflare tunnel and Watchtower.
+
+- [`finances-image.yml`](.github/workflows/finances-image.yml) runs on every push to `main` that changes `finances/`. It lints, typechecks, and tests, then builds [`finances/Dockerfile`](finances/Dockerfile) and pushes `ghcr.io/<owner>/sbc-finances` as `:latest` and `:sha-xxxxxxx`.
+- Next writes `NEXT_PUBLIC_*` values into the build, so they're repository variables (Settings > Secrets and variables > Actions > Variables), not settings on the host: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, plus the two cookie ones once one sign-in is on. Changing one needs a new build, which **Run workflow** on the Actions tab starts.
+- [`deploy/docker-compose.yml`](deploy/docker-compose.yml) runs the image on the host's `edge` network, with no open ports. The tunnel sends `finances.sbcsouthyouth.com` to `http://sbc-finances:3000`, and Watchtower pulls each new `:latest` within a minute.
+- To roll back, set the compose file's image to a `:sha-` tag and run `docker compose up -d`.
+
+### Site
+
+The site is a Vercel project connected to this repo, with its **Root Directory** set to `site/` and builds skipped when that folder hasn't changed.
 
 - `main` is production. The site project serves both `sbcsouthyouth.com` and `portal.sbcsouthyouth.com`.
 - `dev` deploys to `staging.sbcsouthyouth.com`, behind Vercel Authentication. Staging shares production's data, so its portal is read-only and sends email only to the owner alert address. Its forms still save, marked as staging tests.
 - The staging portal is another domain on the site project, assigned to `dev`, whose name starts with `portal-`, like `portal-staging.sbcsouthyouth.com`. The site treats any host named like that as a portal, and links it to `staging.sbcsouthyouth.com`.
 - Site changes go to `dev` first. Finances changes go to `main`, and `dev` merges `main` afterward.
-- One sign-in for both apps needs `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN=sbcsouthyouth.com` in Production on both Vercel projects, then a redeploy of both. Leave it unset on Preview, so staging keeps its own sign-in. The cookie then reaches every `sbcsouthyouth.com` host, so the public site keeps its outside scripts to Turnstile alone.
+- One sign-in for both apps needs `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN=sbcsouthyouth.com` in the site's Vercel Production settings and in finances' repository variables, then a new build of both. Leave it unset on Preview, so staging keeps its own sign-in. The cookie then reaches every `sbcsouthyouth.com` host, so the public site keeps its outside scripts to Turnstile alone.
 - The site's forms need a Cloudflare Turnstile widget with `sbcsouthyouth.com` and `staging.sbcsouthyouth.com` as its hostnames. Its site key and secret go on the site's Vercel project, with `FORM_IP_SALT` and `YOUTH_INBOX_EMAIL`.
 
 ## License
