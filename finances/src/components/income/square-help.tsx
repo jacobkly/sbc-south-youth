@@ -54,7 +54,7 @@ export function SquareHelp({ className }: { className?: string }) {
           <SheetTitle>How to import from Square</SheetTitle>
           <SheetDescription>Nothing saves until you check the weeks and confirm.</SheetDescription>
         </SheetHeader>
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5">
           <ol className="list-decimal space-y-1.5 pl-5 marker:text-muted-foreground">
             {STEPS.map((step) => (
               <li key={step}>{step}</li>

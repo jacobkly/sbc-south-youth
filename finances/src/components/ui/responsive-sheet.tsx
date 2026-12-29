@@ -68,15 +68,15 @@ function ResponsiveSheetContent({
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay
         data-slot="sheet-overlay"
-        className="fixed inset-0 z-50 bg-black/10 duration-200 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+        className="fixed inset-0 z-50 bg-black/40 duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
       />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         {...props}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 overflow-y-auto overscroll-contain bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg outline-none",
-          "touch:inset-x-0 touch:sm:mx-auto touch:sm:max-w-lg touch:sm:border-x touch:bottom-[var(--keyboard-inset,0px)] touch:max-h-[min(92dvh,calc(var(--visible-height,100dvh)-1rem))] touch:rounded-t-2xl touch:border-t touch:pb-[calc(1rem+env(safe-area-inset-bottom))] touch:duration-300 touch:ease-[cubic-bezier(0.32,0.72,0,1)] touch:data-open:animate-in touch:data-open:slide-in-from-bottom touch:data-closed:animate-out touch:data-closed:slide-out-to-bottom touch:data-closed:duration-200",
-          "desktop:top-1/2 desktop:left-1/2 desktop:max-h-[85dvh] desktop:w-[calc(100%-2rem)] desktop:max-w-lg desktop:-translate-x-1/2 desktop:-translate-y-1/2 desktop:rounded-xl desktop:pb-4 desktop:ring-1 desktop:ring-foreground/10 desktop:duration-150 desktop:data-open:animate-in desktop:data-open:fade-in-0 desktop:data-open:zoom-in-95 desktop:data-closed:animate-out desktop:data-closed:fade-out-0 desktop:data-closed:zoom-out-95",
+          "fixed z-50 flex flex-col gap-4 overflow-y-auto overscroll-contain bg-popover bg-clip-padding text-base text-popover-foreground shadow-lg outline-none",
+          "touch:inset-x-0 touch:sm:mx-auto touch:sm:max-w-lg touch:bottom-[var(--keyboard-inset,0px)] touch:max-h-[min(92dvh,calc(var(--visible-height,100dvh)-1rem))] touch:rounded-t-[1.75rem] touch:pb-[calc(1rem+env(safe-area-inset-bottom))] touch:duration-300 touch:ease-[cubic-bezier(0.32,0.72,0,1)] touch:data-open:animate-in touch:data-open:slide-in-from-bottom touch:data-closed:animate-out touch:data-closed:slide-out-to-bottom touch:data-closed:duration-200",
+          "desktop:top-1/2 desktop:left-1/2 desktop:max-h-[85dvh] desktop:w-[calc(100%-2rem)] desktop:max-w-lg desktop:-translate-x-1/2 desktop:-translate-y-1/2 desktop:rounded-xl desktop:pb-5 desktop:ring-1 desktop:ring-foreground/10 desktop:duration-150 desktop:data-open:animate-in desktop:data-open:fade-in-0 desktop:data-open:zoom-in-95 desktop:data-closed:animate-out desktop:data-closed:fade-out-0 desktop:data-closed:zoom-out-95",
           className
         )}
         onOpenAutoFocus={(event) => {
@@ -89,7 +89,7 @@ function ResponsiveSheetContent({
         <KeyboardInset />
         {children}
         <SheetPrimitive.Close data-slot="sheet-close" asChild>
-          <Button variant="ghost" className="absolute top-3 right-3" size="icon-sm">
+          <Button variant="secondary" className="absolute top-4 right-4 z-20" size="icon-sm">
             <XIcon />
             <span className="sr-only">Close</span>
           </Button>

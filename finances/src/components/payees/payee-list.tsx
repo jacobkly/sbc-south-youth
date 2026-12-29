@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDownUpIcon, ChevronDownIcon, ChevronRightIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { PayeeSheet } from "@/components/payees/payee-form";
+import { RequestsPayeesHeading } from "@/components/requests/requests-payees-heading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,7 +23,7 @@ import type { PayeeListRow } from "@/lib/payees/columns";
 import { payeeMatches, payeeSearchNeedle } from "@/lib/payees/search";
 import { PAYEE_SORTS, sortPayees, type PayeeSort } from "@/lib/payees/sort";
 import { payeesHref, type PayeeStatus, type PayeeView } from "@/lib/payees/view";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 /** Name, payment handle, email, paid this year, and the chevron, once the list is wide. */
 const COLUMNS = "@4xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1.25fr)_8rem_1rem] @4xl:gap-4";
@@ -95,7 +96,7 @@ export function PayeeList({
 
     if (visible.length === 0) {
       return (
-        <div className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+        <div className="py-14 text-center text-muted-foreground">
           {needle ? (
             <p>No {filter} payees match &ldquo;{query.trim()}&rdquo;.</p>
           ) : filter === "inactive" ? (
@@ -106,7 +107,7 @@ export function PayeeList({
             <div className="space-y-3">
               <p>No payees yet.</p>
               {canEdit && (
-                <Button className="h-11 px-5" onClick={() => setAdding(true)}>
+                <Button onClick={() => setAdding(true)}>
                   <PlusIcon />
                   Add the first payee
                 </Button>
@@ -126,10 +127,10 @@ export function PayeeList({
             Paid in {year}
           </p>
         </div>
-        <div className="overflow-hidden rounded-lg border">
+        <div>
           <div
             aria-hidden
-            className={cn(COLUMNS, "hidden border-b bg-muted/50 px-4 py-2 text-xs font-medium text-muted-foreground @4xl:grid")}
+            className={cn(COLUMNS, "hidden border-b py-3 text-sm text-muted-foreground @4xl:grid")}
           >
             <span>Name</span>
             <span>Payment handle</span>
@@ -148,11 +149,11 @@ export function PayeeList({
                     href={`/admin/payees/${payee.id}`}
                     className={cn(
                       COLUMNS,
-                      "flex min-h-16 items-center gap-3 px-4 py-3 outline-none hover:bg-muted focus-visible:bg-muted @4xl:grid @4xl:min-h-0",
+                      "-mx-2 flex min-h-16 items-center gap-3 rounded-2xl px-2 py-3 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset @4xl:-mx-3 @4xl:grid @4xl:min-h-0 @4xl:px-3 @4xl:py-3.5",
                     )}
                   >
                     <div className="min-w-0 flex-1 @4xl:hidden">
-                      <p className="truncate font-medium">{payee.full_name}</p>
+                      <p className="truncate text-[1.0625rem] font-semibold">{payee.full_name}</p>
                       {/* The badge sits on this line so the name gets the full width on a phone. */}
                       <p className="flex items-center gap-2 text-sm text-muted-foreground">
                         {account}
@@ -160,13 +161,13 @@ export function PayeeList({
                       </p>
                     </div>
                     <span className="hidden min-w-0 items-center gap-2 @4xl:flex">
-                      <span className="truncate font-medium">{payee.full_name}</span>
+                      <span className="truncate text-[1.0625rem] font-semibold">{payee.full_name}</span>
                       {account}
                     </span>
                     <Detail value={payee.payment_handle} missing="No payment handle" />
                     <Detail value={payee.email} missing="No email" />
                     <span
-                      className={cn("shrink-0 text-right text-sm tabular-nums", paid === 0 && "text-muted-foreground")}
+                      className={cn("shrink-0 text-right text-[1.0625rem] font-semibold tabular-nums", paid === 0 && "font-normal text-muted-foreground")}
                     >
                       {formatCents(paid)}
                       <span className="sr-only"> paid in {year}</span>
@@ -183,23 +184,23 @@ export function PayeeList({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Payees</h1>
+        <RequestsPayeesHeading current="payees" />
         {canEdit && (
-          <Button className="h-10 px-4" onClick={() => setAdding(true)}>
+          <Button className="shrink-0 px-4 @max-2xl/main:w-11 @max-2xl/main:px-0" onClick={() => setAdding(true)}>
             <PlusIcon />
-            Add payee
+            <span className="@max-2xl/main:sr-only">Add payee</span>
           </Button>
         )}
       </div>
 
       <Tabs value={shown.status} onValueChange={(value) => navigate({ status: value as PayeeStatus })}>
         {/* Stacked on a phone, and one toolbar row on a PC. */}
-        <div className="space-y-4 @4xl/main:flex @4xl/main:items-center @4xl/main:gap-4 @4xl/main:space-y-0">
+        <div className="space-y-4 @4xl/main:flex @4xl/main:items-center @4xl/main:gap-6 @4xl/main:space-y-0">
           <div className="relative @4xl/main:w-96">
             <SearchIcon
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
               aria-hidden
             />
             <Input
@@ -209,18 +210,18 @@ export function PayeeList({
               autoComplete="off"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="h-11 pl-9"
+              className="pl-11"
             />
           </div>
-          <TabsList className="w-full group-data-horizontal/tabs:h-10 @4xl/main:w-72 @4xl/main:group-data-horizontal/tabs:h-11">
-            <TabsTrigger value="active">Active ({byStatus.active.length})</TabsTrigger>
-            <TabsTrigger value="inactive">Inactive ({byStatus.inactive.length})</TabsTrigger>
+          <TabsList variant="pill">
+            <TabsTrigger value="active">Active <span className="text-xs font-normal tabular-nums opacity-70">{byStatus.active.length}</span></TabsTrigger>
+            <TabsTrigger value="inactive">Inactive <span className="text-xs font-normal tabular-nums opacity-70">{byStatus.inactive.length}</span></TabsTrigger>
           </TabsList>
         </div>
-        <TabsContent value="active" className="mt-2">
+        <TabsContent value="active" className="mt-4">
           {renderList("active")}
         </TabsContent>
-        <TabsContent value="inactive" className="mt-2">
+        <TabsContent value="inactive" className="mt-4">
           {renderList("inactive")}
         </TabsContent>
       </Tabs>
@@ -261,7 +262,7 @@ function SortMenu({ sort, year, onChange }: { sort: PayeeSort; year: number; onC
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="-ml-3 h-11 gap-1.5 px-3 text-muted-foreground">
+        <Button variant="ghost" className="-ml-3 gap-1.5 px-3 text-muted-foreground">
           <ArrowDownUpIcon aria-hidden />
           <span className="sr-only">Sort by </span>
           {SORT_LABELS[sort]}

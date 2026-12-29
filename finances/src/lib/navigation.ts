@@ -7,7 +7,7 @@ export type BackTarget = {
 };
 
 const PAGE_LABELS: Record<string, string> = {
-  "/admin": "Dashboard",
+  "/admin": "Home",
   "/admin/requests": "Requests",
   "/admin/requests/new": "New request",
   "/admin/income": "Income",
@@ -27,7 +27,7 @@ function isAppPath(pathname: string): boolean {
   return APP_ROOTS.some((root) => pathname === root || pathname.startsWith(`${root}/`));
 }
 
-/** A short name for a page of the app, shown on a back button, e.g. "Dashboard". */
+/** A short name for a page of the app, shown on a back button, e.g. "Home". */
 export function pageLabel(pathname: string): string {
   const label = PAGE_LABELS[pathname];
   if (label) return label;

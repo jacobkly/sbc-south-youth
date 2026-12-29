@@ -85,13 +85,13 @@ export function CorrectionSheet({
             </SheetHeader>
             <form
               noValidate
-              className="space-y-4 px-4"
+              className="space-y-4 px-5"
               onSubmit={(event) => {
                 event.preventDefault();
                 confirm();
               }}
             >
-              <ul className="space-y-1 rounded-lg border p-3 text-sm" aria-label="Changes">
+              <ul className="space-y-2 border-y py-4" aria-label="Changes">
                 {changes.map((change) => (
                   <li key={change.field} className="break-words whitespace-pre-wrap">
                     <span className="text-muted-foreground">{change.label}:</span> {change.from}{" "}
@@ -140,11 +140,11 @@ export function CorrectionSheet({
               {/* "Keep editing" comes first so a PC focuses it when the dialog opens, but it shows below on phones. */}
               <div className="flex flex-col-reverse gap-2 pt-2 desktop:flex-row desktop:justify-end">
                 <SheetClose asChild>
-                  <Button type="button" variant="outline" className="h-11 desktop:min-w-28">
+                  <Button type="button" variant="outline" className="desktop:min-w-28">
                     Keep editing
                   </Button>
                 </SheetClose>
-                <Button type="submit" className="h-11 desktop:min-w-28">
+                <Button type="submit" className="desktop:min-w-28">
                   Save correction
                 </Button>
               </div>

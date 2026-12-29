@@ -146,7 +146,7 @@ export function PayeeForm({
   return (
     <form
       noValidate
-      className="space-y-4 px-4"
+      className="space-y-4 px-5"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -160,7 +160,7 @@ export function PayeeForm({
       )}
 
       <FormField id="payee-full_name" label="Name" error={errors.full_name}>
-        <Input {...fieldProps("full_name")} autoComplete="off" required maxLength={100} className="h-11" />
+        <Input {...fieldProps("full_name")} autoComplete="off" required maxLength={100} />
       </FormField>
 
       <FormField id="payee-email" label="Email" optional error={errors.email}>
@@ -172,7 +172,6 @@ export function PayeeForm({
           autoCapitalize="none"
           spellCheck={false}
           maxLength={254}
-          className="h-11"
         />
       </FormField>
 
@@ -189,7 +188,6 @@ export function PayeeForm({
           autoCapitalize="none"
           spellCheck={false}
           maxLength={100}
-          className="h-11"
         />
       </FormField>
 
@@ -197,7 +195,7 @@ export function PayeeForm({
         <Textarea {...fieldProps("notes")} rows={3} maxLength={1000} />
       </FormField>
 
-      <Button type="submit" className="h-11 w-full" disabled={pending !== null}>
+      <Button type="submit" className="w-full" disabled={pending !== null}>
         {pending === "save" ? "Saving…" : payee ? "Save changes" : "Add payee"}
       </Button>
 
@@ -211,7 +209,7 @@ export function PayeeForm({
           <Button
             type="button"
             variant={payee.is_active ? "destructive" : "outline"}
-            className="h-11 w-full"
+            className="w-full"
             disabled={pending !== null}
             onClick={() => void setActive(payee, !payee.is_active)}
           >

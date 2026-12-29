@@ -48,8 +48,7 @@ export function ActivityView({
 
   return (
     <Tabs value={shown.kind} onValueChange={(value) => navigate({ kind: value as ActivityKind, since: null })}>
-      {/* Wraps onto more rows instead of scrolling sideways, so every tab stays in reach on a phone. */}
-      <TabsList className="w-full flex-wrap justify-start gap-2 bg-transparent p-0 group-data-horizontal/tabs:h-auto">
+      <TabsList variant="pill">
         {ACTIVITY_KINDS.map((kind) => (
           <TabsTrigger
             key={kind}
@@ -61,7 +60,7 @@ export function ActivityView({
         ))}
       </TabsList>
       {ACTIVITY_KINDS.map((kind) => (
-        <TabsContent key={kind} value={kind} aria-busy={pending} className="mt-2 space-y-3">
+        <TabsContent key={kind} value={kind} aria-busy={pending} className="mt-4 space-y-6">
           {switchingKind ? (
             <ActivityFeedSkeleton />
           ) : (
@@ -76,7 +75,7 @@ export function ActivityView({
               {older && (
                 <Button
                   variant="outline"
-                  className="h-11 w-full @4xl/main:mx-auto @4xl/main:flex @4xl/main:w-auto @4xl/main:px-8"
+                  className="w-full @4xl/main:mx-auto @4xl/main:flex @4xl/main:w-auto @4xl/main:px-8"
                   disabled={loadingMore}
                   onClick={() => navigate({ ...shown, since: older })}
                 >

@@ -50,7 +50,7 @@ export function DeleteConfirm({
         <Button
           type="button"
           variant="outline"
-          className="h-11 desktop:min-w-28"
+          className="desktop:min-w-28"
           disabled={pending}
           onClick={onBack}
           autoFocus
@@ -60,7 +60,7 @@ export function DeleteConfirm({
         <Button
           type="button"
           variant="destructive"
-          className="h-11 desktop:min-w-28"
+          className="desktop:min-w-28"
           disabled={pending}
           onClick={() => void remove()}
         >

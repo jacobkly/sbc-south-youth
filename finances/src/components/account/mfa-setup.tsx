@@ -178,10 +178,9 @@ export function MfaSetup({
               }}
               aria-invalid={Boolean(errors.name)}
               aria-describedby={describedBy(NAME_ID, errors.name, true)}
-              className="h-11"
             />
           </FormField>
-          <Button type="submit" className="h-11 w-full" disabled={busy}>
+          <Button type="submit" className="w-full" disabled={busy}>
             {busy ? "Starting…" : "Continue"}
           </Button>
         </form>
@@ -214,7 +213,7 @@ export function MfaSetup({
             </figure>
             <div className="space-y-3">
               {/* On a phone the QR code is on the same screen, so this opens the app instead. */}
-              <Button asChild variant="outline" className="h-11 w-full desktop:hidden">
+              <Button asChild variant="outline" className="w-full desktop:hidden">
                 <a href={pending.uri}>
                   <ExternalLinkIcon aria-hidden />
                   Open in authenticator app
@@ -272,16 +271,16 @@ export function MfaSetup({
                 }}
                 aria-invalid={Boolean(errors.code)}
                 aria-describedby={describedBy(CODE_ID, errors.code)}
-                className="h-11 font-mono text-lg tracking-[0.3em]"
+                className="font-mono text-lg tracking-[0.3em]"
               />
             </FormField>
-            <Button type="submit" className="h-11 w-full" disabled={busy}>
+            <Button type="submit" className="w-full" disabled={busy}>
               {busy ? "Checking…" : submitLabel}
             </Button>
           </form>
         </Step>
       </ol>
-      <Button type="button" variant="link" className="h-11 px-0" disabled={busy} onClick={startOver}>
+      <Button type="button" variant="link" className="px-0" disabled={busy} onClick={startOver}>
         Start over
       </Button>
     </div>

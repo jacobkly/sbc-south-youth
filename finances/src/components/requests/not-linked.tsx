@@ -8,10 +8,10 @@ import { NarrowPage } from "@/components/nav/app-shell";
 export function NotLinked({ title }: { title: string }) {
   return (
     <NarrowPage className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      <div className="space-y-2 rounded-lg border border-dashed px-4 py-10 text-center">
-        <p className="font-medium">Your account isn&apos;t linked to a payee yet</p>
-        <p className="text-sm text-muted-foreground">
+      <h1 className="page-title">{title}</h1>
+      <div className="space-y-2 py-14 text-center">
+        <p className="text-xl font-semibold">Your account isn&apos;t linked to a payee yet</p>
+        <p className="text-muted-foreground">
           Requests are paid back to you, so an owner has to link your account first. Ask one to do it.
         </p>
       </div>

@@ -41,7 +41,7 @@ const FIELD_ORDER: YouthIncomeField[] = ["amount", "received_on", "kind", "event
 
 /** A radio button drawn as a card, like the request form's Cafe and Youth. */
 const OPTION =
-  "h-11 cursor-pointer rounded-lg border px-3 text-base font-normal has-[[aria-invalid=true]]:border-destructive has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-muted desktop:text-sm";
+  "h-12 cursor-pointer rounded-lg border px-3 text-base font-normal has-[[aria-invalid=true]]:border-destructive has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-muted desktop:text-sm";
 
 const fieldId = (key: YouthIncomeField) => `youth-income-${key}`;
 
@@ -221,7 +221,7 @@ function YouthIncomeForm({
   return (
     <form
       noValidate
-      className="space-y-4 px-4"
+      className="space-y-4 px-5"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -250,12 +250,12 @@ function YouthIncomeForm({
               autoComplete="off"
               placeholder="0.00"
               onBlur={normalizeAmount}
-              className="h-11 pl-6 tabular-nums"
+              className="pl-6 tabular-nums"
             />
           </div>
         </FormField>
         <FormField id={fieldId("received_on")} label="Date given" error={errors.received_on}>
-          <Input {...inputProps("received_on")} type="date" min={MIN_PURCHASE_DATE} max={today} className="h-11" />
+          <Input {...inputProps("received_on")} type="date" min={MIN_PURCHASE_DATE} max={today} />
         </FormField>
       </div>
 
@@ -295,7 +295,7 @@ function YouthIncomeForm({
           hint="Like Bake sale. Leave out who gave."
           error={errors.event_name}
         >
-          <Input {...inputProps("event_name", true)} autoComplete="off" maxLength={100} className="h-11" />
+          <Input {...inputProps("event_name", true)} autoComplete="off" maxLength={100} />
         </FormField>
       )}
 
@@ -323,7 +323,7 @@ function YouthIncomeForm({
         </RadioGroup>
       </FormField>
 
-      <Button type="submit" className="h-11 w-full" disabled={pending}>
+      <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "Saving…" : entry ? "Save changes" : "Add"}
       </Button>
 
@@ -331,7 +331,7 @@ function YouthIncomeForm({
         <Button
           type="button"
           variant="outline"
-          className="h-11 w-full border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="w-full border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
           disabled={pending}
           onClick={onDelete}
         >

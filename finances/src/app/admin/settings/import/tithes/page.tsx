@@ -14,10 +14,10 @@ export default async function TitheImportPage() {
   if (user?.role !== "admin") redirect("/admin/settings");
 
   return (
-    <NarrowPage className="space-y-6">
+    <NarrowPage className="space-y-8">
       <div className="space-y-2">
         <BackLink fallbackHref="/admin/settings" fallbackLabel="Settings" />
-        <h1 className="text-2xl font-semibold tracking-tight">Import tithes</h1>
+        <h1 className="page-title">Import tithes</h1>
       </div>
       <TitheImport />
     </NarrowPage>

@@ -180,13 +180,12 @@ export function TitheImport() {
       </FormField>
 
       <div className="flex flex-col gap-2 desktop:flex-row">
-        <Button type="submit" className="h-11 px-6" disabled={checking || !text.trim()}>
+        <Button type="submit" disabled={checking || !text.trim()}>
           {checking ? "Checking…" : "Preview import"}
         </Button>
         <Button
           type="button"
           variant="outline"
-          className="h-11 px-6"
           disabled={checking}
           onClick={() => fileRef.current?.click()}
         >
@@ -249,7 +248,7 @@ function TithePreview({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {importError && (
         <Alert variant="destructive">
           <CircleAlertIcon />
@@ -258,10 +257,10 @@ function TithePreview({
       )}
 
       <section aria-labelledby="tithe-import-summary-heading" className="space-y-3">
-        <h2 id="tithe-import-summary-heading" className="text-lg font-semibold">
+        <h2 id="tithe-import-summary-heading" className="section-title">
           Preview
         </h2>
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 @xl/main:grid-cols-3">
           <SummaryStat label="To import" value={titheCount(toImport.length)} note={formatCents(total)} />
           <SummaryStat
             label="Already in the app"
@@ -276,7 +275,7 @@ function TithePreview({
 
       {matches.size > 0 && (
         <div className="space-y-2">
-          <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2">
+          <div className="flex min-h-12 items-center justify-between gap-3">
             <Label htmlFor="tithe-import-skip-matches" className="text-base font-normal desktop:text-sm">
               Skip rows already in the app
             </Label>
@@ -331,7 +330,6 @@ function TithePreview({
       <div className="flex flex-col gap-2 desktop:flex-row">
         <Button
           type="button"
-          className="h-11 px-6"
           disabled={blocked}
           onClick={() => {
             setImportError(null);
@@ -340,7 +338,7 @@ function TithePreview({
         >
           {toImport.length > 0 ? `Import ${titheCount(toImport.length)}` : "Nothing to import"}
         </Button>
-        <Button type="button" variant="outline" className="h-11 px-6" onClick={onBack}>
+        <Button type="button" variant="outline" onClick={onBack}>
           Change the rows
         </Button>
       </div>
@@ -354,13 +352,13 @@ function TithePreview({
               To undo it later, you&apos;d delete each tithe one at a time.
             </SheetDescription>
           </SheetHeader>
-          <div className="flex flex-col-reverse gap-2 px-4 pt-2 desktop:flex-row desktop:justify-end">
+          <div className="flex flex-col-reverse gap-2 px-5 pt-2 desktop:flex-row desktop:justify-end">
             <SheetClose asChild>
-              <Button type="button" variant="outline" className="h-11 desktop:min-w-28" disabled={pending}>
+              <Button type="button" variant="outline" className="desktop:min-w-28" disabled={pending}>
                 Go back
               </Button>
             </SheetClose>
-            <Button type="button" className="h-11 desktop:min-w-28" disabled={pending} onClick={() => void runImport()}>
+            <Button type="button" className="desktop:min-w-28" disabled={pending} onClick={() => void runImport()}>
               {pending ? "Importing…" : "Import"}
             </Button>
           </div>
@@ -376,25 +374,25 @@ function TitheMonthTotals({ months }: { months: TitheMonthTotal[] }) {
   const total = months.reduce((sum, month) => sum + month.total, 0);
 
   return (
-    <Card className="gap-0 pb-0">
-      <CardHeader className="border-b">
+    <Card className="gap-3">
+      <CardHeader>
         <CardTitle>
-          <h2>Totals by month</h2>
+          <h2 className="section-title">Totals by month</h2>
         </CardTitle>
         <CardDescription>Every row, including skipped ones. These should match your spreadsheet.</CardDescription>
       </CardHeader>
-      <div className="overflow-x-auto px-2 pb-2">
+      <div className="overflow-x-auto">
         <table className="w-full text-sm tabular-nums">
           <caption className="sr-only">Tithes and totals by month</caption>
           <thead>
             <tr className="text-muted-foreground">
-              <th scope="col" className="px-2 py-2 text-left font-normal">
+              <th scope="col" className="py-2.5 pr-2 text-left font-normal">
                 Month
               </th>
-              <th scope="col" className="px-2 py-2 text-right font-normal">
+              <th scope="col" className="py-2.5 pl-2 text-right font-normal">
                 Tithes
               </th>
-              <th scope="col" className="px-2 py-2 text-right font-normal">
+              <th scope="col" className="py-2.5 pl-2 text-right font-normal">
                 Total
               </th>
             </tr>
@@ -402,21 +400,21 @@ function TitheMonthTotals({ months }: { months: TitheMonthTotal[] }) {
           <tbody className="divide-y">
             {months.map((month) => (
               <tr key={month.month}>
-                <th scope="row" className="px-2 py-2 text-left font-normal whitespace-nowrap">
+                <th scope="row" className="py-2.5 pr-2 text-left font-normal whitespace-nowrap">
                   {monthLabel(month.month)}
                 </th>
-                <td className="px-2 py-2 text-right">{month.count.toLocaleString("en-US")}</td>
-                <td className="px-2 py-2 text-right font-medium">{formatCents(month.total)}</td>
+                <td className="py-2.5 pl-2 text-right">{month.count.toLocaleString("en-US")}</td>
+                <td className="py-2.5 pl-2 text-right font-medium">{formatCents(month.total)}</td>
               </tr>
             ))}
           </tbody>
           <tfoot className="border-t font-medium">
             <tr>
-              <th scope="row" className="px-2 py-2 text-left">
+              <th scope="row" className="py-2.5 pr-2 text-left">
                 Total
               </th>
-              <td className="px-2 py-2 text-right">{count.toLocaleString("en-US")}</td>
-              <td className="px-2 py-2 text-right font-semibold">{formatCents(total)}</td>
+              <td className="py-2.5 pl-2 text-right">{count.toLocaleString("en-US")}</td>
+              <td className="py-2.5 pl-2 text-right font-semibold">{formatCents(total)}</td>
             </tr>
           </tfoot>
         </table>
@@ -430,7 +428,7 @@ function TitheRowList({ rows, skipped }: { rows: TitheRow[]; skipped: Set<number
   return (
     <ul className="divide-y">
       {rows.map((row) => (
-        <li key={row.line} className="flex items-center justify-between gap-3 px-4 py-3">
+        <li key={row.line} className="flex items-center justify-between gap-3 py-3.5">
           <div className="min-w-0">
             <p className="font-medium tabular-nums">{formatCents(row.amount_cents)}</p>
             <p className="text-sm text-muted-foreground">
@@ -450,19 +448,19 @@ function TitheImportDone({ result, onImportMore }: { result: TitheImportResult; 
       <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
         <span
           aria-hidden
-          className="flex size-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
+          className="text-good"
         >
-          <CircleCheckIcon className="size-6" />
+          <CircleCheckIcon className="size-12" />
         </span>
         <div className="space-y-1" role="status">
           <h2 className="font-semibold">Imported {titheCount(result.tithes)}</h2>
           <p className="text-sm text-muted-foreground">{formatCents(result.totalCents)} in all.</p>
         </div>
         <div className="flex w-full flex-col gap-2 desktop:w-auto desktop:flex-row">
-          <Button className="h-11 px-5" asChild>
+          <Button asChild>
             <Link href={incomeHref("youth")}>View tithes</Link>
           </Button>
-          <Button variant="outline" className="h-11 px-5" onClick={onImportMore}>
+          <Button variant="outline" onClick={onImportMore}>
             Import more
           </Button>
         </div>

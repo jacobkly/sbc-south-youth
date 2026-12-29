@@ -18,6 +18,12 @@ import { incomeHref, type IncomeTab } from "@/lib/income/view";
 import type { YouthEntry, YouthSummary } from "@/lib/income/stats";
 import { defaultWeekEnding } from "@/lib/income/weeks";
 
+/** Just its icon on a phone, so it fits beside the tabs. */
+const PHONE_ICON = "px-4 @max-2xl/main:w-11 @max-2xl/main:px-0 @max-2xl/main:[&>span]:sr-only";
+
+/** This month beside every entry on a wide screen, and above it on a phone. */
+const COLUMNS = "grid grid-cols-[minmax(0,1fr)] gap-12 @4xl/main:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] @4xl/main:gap-x-16";
+
 /**
  * Money coming in, in two tabs that match the request types. The tab lives in
  * the URL, so coming back to the page keeps it.
@@ -66,31 +72,30 @@ export function IncomePage({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Income</h1>
-        {canEdit && (
-          <div className="flex gap-2">
-            {shown === "cafe" && cafeWeeks.length > 0 && (
-              <>
-                <SquareHelp className="size-10" />
-                <CafeImportButton weeks={cafeWeeks} today={today} className="h-10 px-4" />
-              </>
-            )}
-            <Button className="h-10 px-4" onClick={shown === "youth" ? () => setYouthEntry("new") : addCafeWeek}>
-              <PlusIcon />
-              Add<span className="sr-only">{shown === "youth" ? " youth income" : " cafe week"}</span>
-            </Button>
-          </div>
-        )}
-      </div>
-
-      <Tabs value={shown} onValueChange={(value) => showTab(value as IncomeTab)}>
-        <TabsList className="w-full group-data-horizontal/tabs:h-10 @4xl/main:w-72 @4xl/main:group-data-horizontal/tabs:h-11">
-          <TabsTrigger value="youth">Youth</TabsTrigger>
-          <TabsTrigger value="cafe">Cafe</TabsTrigger>
-        </TabsList>
-        <TabsContent value="youth" className="mt-2 space-y-6">
+    <>
+      <h1 className="sr-only">Income</h1>
+      <Tabs value={shown} onValueChange={(value) => showTab(value as IncomeTab)} className="gap-8 @4xl/main:gap-12">
+        <div className="flex items-center justify-between gap-3">
+          <TabsList className="mr-0 pr-1 sm:mr-0">
+            <TabsTrigger value="youth">Youth</TabsTrigger>
+            <TabsTrigger value="cafe">Cafe</TabsTrigger>
+          </TabsList>
+          {canEdit && (
+            <div className="flex items-center gap-1.5">
+              {shown === "cafe" && cafeWeeks.length > 0 && (
+                <>
+                  <SquareHelp className="size-11" />
+                  <CafeImportButton weeks={cafeWeeks} today={today} className={PHONE_ICON} />
+                </>
+              )}
+              <Button className="px-4" onClick={shown === "youth" ? () => setYouthEntry("new") : addCafeWeek}>
+                <PlusIcon />
+                Add<span className="sr-only">{shown === "youth" ? " youth income" : " cafe week"}</span>
+              </Button>
+            </div>
+          )}
+        </div>
+        <TabsContent value="youth" className={COLUMNS}>
           <YouthMonthSummary month={month} summary={youthMonth} />
           <YouthEntryList
             entries={youthEntries}
@@ -99,14 +104,16 @@ export function IncomePage({
             onAdd={canEdit ? () => setYouthEntry("new") : undefined}
           />
         </TabsContent>
-        <TabsContent value="cafe" className="mt-2 space-y-6">
-          <CafeMonthSummary month={month} totals={cafeMonth} />
-          <CafePaybacks
-            quarters={quarters}
-            today={today}
-            onRecord={canEdit ? () => setPayback("new") : undefined}
-            onOpen={canEdit ? setPayback : undefined}
-          />
+        <TabsContent value="cafe" className={COLUMNS}>
+          <div className="min-w-0 space-y-12 @4xl/main:space-y-16">
+            <CafeMonthSummary month={month} totals={cafeMonth} />
+            <CafePaybacks
+              quarters={quarters}
+              today={today}
+              onRecord={canEdit ? () => setPayback("new") : undefined}
+              onOpen={canEdit ? setPayback : undefined}
+            />
+          </div>
           <CafeWeekList
             weeks={cafeWeeks}
             costs={cafeCosts}
@@ -134,6 +141,6 @@ export function IncomePage({
       {canEdit && (
         <CafePaybackSheet payback={payback} quarters={quarters} today={today} onClose={() => setPayback(null)} />
       )}
-    </div>
+    </>
   );
 }

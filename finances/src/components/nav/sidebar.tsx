@@ -2,152 +2,64 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronsUpDownIcon, LogOutIcon, PlusIcon } from "lucide-react";
-import { cn } from "cn";
-import { useSignOut } from "@/components/auth/sign-out-button";
+import { PlusIcon, SearchIcon } from "lucide-react";
+import { AccountMenu } from "@/components/nav/account-menu";
+import { AddButton } from "@/components/nav/add-button";
 import { AppSwitcher } from "@/components/nav/app-switcher";
-import { ACCOUNT, isActive, navFor, type NavItem, type NavUser } from "@/components/nav/nav-items";
-import { UserAvatar } from "@/components/nav/user-avatar";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
-/** How a sidebar or rail link looks when hovered, focused, or showing the current page. */
-export const NAV_LINK_STATES =
-  "text-sidebar-foreground/70 outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring aria-[current=page]:bg-background aria-[current=page]:text-sidebar-foreground aria-[current=page]:shadow-xs aria-[current=page]:ring-1 aria-[current=page]:ring-sidebar-border dark:aria-[current=page]:bg-sidebar-accent";
-
-function SidebarLink({ item, pathname }: { item: NavItem; pathname: string }) {
-  return (
-    <Link
-      href={item.href}
-      aria-current={isActive(pathname, item.href) ? "page" : undefined}
-      className={cn("group flex h-9 items-center gap-3 rounded-md px-2.5 text-sm font-medium touch:h-11", NAV_LINK_STATES)}
-    >
-      <item.icon className="size-4 shrink-0 opacity-70 group-aria-[current=page]:opacity-100" aria-hidden />
-      {item.label}
-    </Link>
-  );
-}
+import { useNavActions } from "@/components/nav/nav-actions";
+import { isActive, navFor, type NavUser } from "@/components/nav/nav-items";
 
 /**
- * The signed-in user, with Account, the menu's other pages, and Sign out. In
- * the sidebar it shows the name and role. In the rail it's just the picture,
- * so the menu names them. On one of its pages it looks like the current
- * page's link.
+ * Navigation on wide screens: PCs, and tablets held sideways. Narrower PC
+ * windows get the rail, and phones the top bar and tabs.
  */
-export function AccountMenu({
-  roleLabel,
-  name,
-  avatarPath,
-  menu,
-  compact = false,
-}: Pick<NavUser, "roleLabel" | "name" | "avatarPath"> & { menu: NavItem[]; compact?: boolean }) {
-  const { pending, signOut } = useSignOut();
+export function Sidebar({ user }: { user: NavUser }) {
   const pathname = usePathname();
-  const items = [ACCOUNT, ...menu];
-  const here = items.some((item) => isActive(pathname, item.href));
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={compact ? `Account menu for ${name}` : undefined}
-        className={cn(
-          "flex items-center rounded-md outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent",
-          compact ? "size-12 justify-center rounded-full" : "w-full gap-3 p-2 text-left",
-          here && "bg-background shadow-xs ring-1 ring-sidebar-border dark:bg-sidebar-accent",
-        )}
-      >
-        <UserAvatar name={name} path={avatarPath} className={compact ? "size-9" : undefined} />
-        {!compact && (
-          <>
-            <span className="min-w-0 flex-1 leading-tight">
-              <span className="block truncate text-sm font-medium">{name}</span>
-              <span className="block truncate text-xs text-muted-foreground">{roleLabel}</span>
-            </span>
-            <ChevronsUpDownIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          </>
-        )}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side={compact ? "right" : "top"} align={compact ? "end" : "start"} className="min-w-56">
-        {compact && (
-          <>
-            <DropdownMenuLabel className="leading-tight">
-              <span className="block truncate text-sm font-medium">{name}</span>
-              <span className="block truncate text-xs font-normal text-muted-foreground">{roleLabel}</span>
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-          </>
-        )}
-        {items.map((item) => (
-          <DropdownMenuItem key={item.href} asChild className="h-8">
-            <Link href={item.href}>
-              <item.icon aria-hidden />
-              {item.label}
-            </Link>
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="h-8"
-          disabled={pending}
-          onSelect={(event) => {
-            // Keeps the menu open to show "Signing out…" until the page changes.
-            event.preventDefault();
-            void signOut();
-          }}
-        >
-          <LogOutIcon aria-hidden />
-          {pending ? "Signing out…" : "Sign out"}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-/**
- * Navigation on wide screens: PCs, and tablets held sideways, where the links
- * grow to finger size. Narrower PC windows get the rail and phones the tab bar.
- */
-export function Sidebar(user: NavUser) {
-  const pathname = usePathname();
+  const { openSearch } = useNavActions();
   const nav = navFor(user);
-  const creating = nav.create !== null && isActive(pathname, nav.create.href);
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground wide:flex">
-      <div className="m-2">
-        <AppSwitcher destinations={user.destinations} />
-      </div>
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-68 flex-col border-r bg-background px-4 py-5 wide:flex">
+      <AppSwitcher destinations={user.destinations} />
 
-      {nav.create && (
-        <div className="px-3 pb-4">
-          <Button asChild variant={creating ? "outline" : "default"} className="h-9 w-full justify-start gap-2 px-3 touch:h-11 touch:text-base">
-            <Link href={nav.create.href} aria-current={creating ? "page" : undefined}>
-              <PlusIcon aria-hidden />
-              New request
-            </Link>
-          </Button>
-        </div>
+      {nav.search && (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={openSearch}
+          className="mt-5 flex min-h-11 items-center gap-3 rounded-full bg-muted px-4 text-base text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          <SearchIcon className="size-5" aria-hidden />
+          Search
+        </button>
       )}
 
-      <nav aria-label="Main" className="flex flex-1 flex-col overflow-y-auto px-3">
-        <ul className="space-y-0.5">
+      <nav aria-label="Main" className="mt-5 flex-1 overflow-y-auto">
+        <ul className="space-y-1">
           {nav.main.map((item) => (
             <li key={item.href}>
-              <SidebarLink item={item} pathname={pathname} />
+              <Link
+                href={item.href}
+                aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                className="flex min-h-11 items-center gap-3 rounded-xl px-4 text-[1.0625rem] font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
+              >
+                <item.icon className="size-5 shrink-0" aria-hidden />
+                {item.label}
+              </Link>
             </li>
           ))}
         </ul>
       </nav>
 
-      <div className="border-t border-sidebar-border p-2">
-        <AccountMenu {...user} menu={nav.menu} />
+      <div className="space-y-4 pt-4">
+        <AddButton
+          nav={nav}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-base font-semibold text-primary-foreground outline-none transition-[scale,opacity] hover:opacity-90 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] motion-reduce:active:scale-100"
+        >
+          <PlusIcon className="size-5" aria-hidden />
+          {nav.addMenu ? "Add" : "New request"}
+        </AddButton>
+        <AccountMenu user={user} />
       </div>
     </aside>
   );

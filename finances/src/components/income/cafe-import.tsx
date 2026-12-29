@@ -156,7 +156,7 @@ export function CafeImportButton({
     <>
       <Button type="button" variant={variant} className={className} onClick={() => fileRef.current?.click()}>
         <FileUpIcon />
-        {label}
+        <span>{label}</span>
         {label === "Import" && <span className="sr-only"> weeks from Square</span>}
       </Button>
       <input
@@ -186,9 +186,9 @@ export function CafeImportButton({
             </SheetDescription>
           </SheetHeader>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-4">
+          <div className="min-h-0 flex-1 overflow-y-auto px-5">
             {rows.length > 0 && (
-              <ul className="divide-y overflow-hidden rounded-lg border">
+              <ul className="divide-y">
                 {rows.map((row) => {
                   const file = files?.find((entry) => entry.key === row.key);
                   return (
@@ -211,7 +211,7 @@ export function CafeImportButton({
           </div>
 
           {/* Stays in view below the list, which can run to hundreds of weeks. */}
-          <div className="space-y-3 border-t px-4 pt-3">
+          <div className="space-y-3 border-t px-5 pt-3">
             {error && (
               <Alert variant="destructive">
                 <CircleAlertIcon />
@@ -223,13 +223,13 @@ export function CafeImportButton({
             )}
             <div className="flex flex-col-reverse gap-2 desktop:flex-row desktop:justify-end">
               <SheetClose asChild>
-                <Button type="button" variant="outline" className="h-11 desktop:min-w-28" disabled={pending}>
+                <Button type="button" variant="outline" className="desktop:min-w-28" disabled={pending}>
                   Cancel
                 </Button>
               </SheetClose>
               <Button
                 type="button"
-                className="h-11 desktop:min-w-28"
+                className="desktop:min-w-28"
                 disabled={pending || saving === 0}
                 onClick={() => void runImport()}
               >
@@ -281,7 +281,7 @@ function ImportRow({
     );
 
   return (
-    <div className="space-y-3 px-4 py-3">
+    <div className="space-y-3 py-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-0.5">
           <p className="truncate font-medium">
@@ -305,7 +305,7 @@ function ImportRow({
       {picked === null && (
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">This file&apos;s name has no dates, so pick the week it covers.</p>
-          <Button type="button" variant="outline" className="h-11 w-full" onClick={() => onPick(defaultWeekEnding(today))}>
+          <Button type="button" variant="outline" className="w-full" onClick={() => onPick(defaultWeekEnding(today))}>
             Pick the week
           </Button>
         </div>
@@ -323,7 +323,7 @@ function ImportRow({
       {row.status === "existing" && (
         <div
           className={cn(
-            "flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2",
+            "flex min-h-11 items-center justify-between gap-3 rounded-2xl border px-4 py-2",
             replacing && "border-primary/50",
           )}
         >

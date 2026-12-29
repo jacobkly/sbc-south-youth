@@ -78,9 +78,9 @@ export function RunningTotalChart({
   } satisfies ChartConfig;
 
   return (
-    <section aria-labelledby="report-running-heading" className="space-y-3">
+    <section aria-labelledby="report-running-heading" className="space-y-5">
       <div>
-        <h2 id="report-running-heading" className="text-lg font-semibold">
+        <h2 id="report-running-heading" className="section-title">
           Running total of {noun.toLowerCase()}
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -88,11 +88,11 @@ export function RunningTotalChart({
           {before && `, compared with ${formatCents(before.cents)} in ${before.label}`}
         </p>
       </div>
-      <div className="rounded-lg border">
+      <div>
         {/* Pointer and touch only. "Show the numbers" has the same data for everyone. */}
-        <div aria-hidden className="px-2 pt-4">
-          <ChartContainer config={config} className="aspect-auto h-48 w-full @4xl/main:h-64">
-            <LineChart data={rows} accessibilityLayer={false} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
+        <div aria-hidden className="pt-2">
+          <ChartContainer config={config} className="aspect-auto h-56 w-full @4xl/main:h-80">
+            <LineChart data={rows} accessibilityLayer={false} margin={{ top: 4, right: 24, bottom: 0, left: 0 }}>
               <CartesianGrid vertical={false} />
               <XAxis
                 dataKey="tick"

@@ -10,6 +10,7 @@ import {
   FilterSheet,
   type PayeeOption,
 } from "@/components/requests/request-filters";
+import { RequestsPayeesHeading } from "@/components/requests/requests-payees-heading";
 import { EmptyQueue, RequestList, RequestListSkeleton } from "@/components/requests/request-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -121,7 +122,7 @@ export function RequestQueue({
           byPurchaseDate={sortsByPurchaseDate(filters)}
         />
         {(hasMore || capped) && (
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-center text-muted-foreground">
             {capped
               ? `Showing the newest ${rows.length.toLocaleString()}. Narrow the filters to see older ones.`
               : `Showing ${rows.length.toLocaleString()} of ${total.toLocaleString()}.`}
@@ -130,7 +131,7 @@ export function RequestQueue({
         {hasMore && (
           <Button
             variant="outline"
-            className="h-11 w-full @4xl/main:mx-auto @4xl/main:flex @4xl/main:w-auto @4xl/main:px-8"
+            className="w-full @4xl/main:mx-auto @4xl/main:flex @4xl/main:w-auto @4xl/main:px-8"
             disabled={loadingMore}
             onClick={() => navigate({ ...shown, pages: shown.pages + 1 })}
           >
@@ -142,8 +143,8 @@ export function RequestQueue({
   }
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Requests</h1>
+    <div className="space-y-6">
+      <RequestsPayeesHeading current="requests" />
 
       <div className="space-y-3">
         <div className="flex gap-2">
@@ -158,7 +159,7 @@ export function RequestQueue({
             }}
           >
             <SearchIcon
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
               aria-hidden
             />
             <Input
@@ -173,14 +174,14 @@ export function RequestQueue({
               maxLength={100}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="h-11 pr-11 pl-9 [&::-webkit-search-cancel-button]:hidden"
+              className="pr-12 pl-11 [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="absolute top-1/2 right-1 size-9 -translate-y-1/2 text-muted-foreground"
+                className="absolute top-1/2 right-1.5 size-9 -translate-y-1/2 text-muted-foreground"
                 aria-label="Clear search"
                 onClick={() => {
                   setQuery("");
@@ -200,28 +201,26 @@ export function RequestQueue({
       {/* Waits for the new numbers rather than showing the last tag's. */}
       {tagTotal !== null && shown.tag === filters.tag && (
         <dl
-          className={cn("grid grid-cols-2 gap-3 transition-opacity", refreshing && "opacity-60")}
+          className={cn("flex flex-wrap gap-x-12 gap-y-4 transition-opacity", refreshing && "opacity-60")}
           aria-label="Totals for this tag"
         >
-          <div className="space-y-1 rounded-lg border px-4 py-3">
-            <dt className="text-sm text-muted-foreground">Requests</dt>
-            <dd className="text-xl font-semibold tabular-nums">{counts.all.toLocaleString()}</dd>
+          <div className="space-y-1">
+            <dt className="text-muted-foreground">Requests</dt>
+            <dd className="text-3xl font-semibold tracking-tight tabular-nums">{counts.all.toLocaleString()}</dd>
           </div>
-          <div className="space-y-1 rounded-lg border px-4 py-3">
-            <dt className="text-sm text-muted-foreground">Approved and paid</dt>
-            <dd className="text-xl font-semibold tabular-nums">{formatCents(tagTotal)}</dd>
+          <div className="space-y-1">
+            <dt className="text-muted-foreground">Approved and paid</dt>
+            <dd className="text-3xl font-semibold tracking-tight tabular-nums">{formatCents(tagTotal)}</dd>
           </div>
         </dl>
       )}
 
       <Tabs value={shown.tab} onValueChange={(value) => update({ tab: value as QueueTab })}>
-        {/* Wraps onto more rows instead of scrolling sideways, so every tab stays in reach on a phone. */}
-        <TabsList className="w-full flex-wrap justify-start gap-2 bg-transparent p-0 group-data-horizontal/tabs:h-auto">
+        <TabsList variant="pill">
           {QUEUE_TABS.map((tab) => (
             <TabsTrigger
               key={tab}
               value={tab}
-              className="h-10 flex-none gap-2 rounded-full border-border px-3.5 text-foreground data-active:border-primary data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none dark:text-foreground dark:data-active:border-primary dark:data-active:bg-primary dark:data-active:text-primary-foreground"
             >
               {QUEUE_TAB_LABELS[tab]}
               <span className="text-xs font-normal tabular-nums opacity-70">{counts[tab]}</span>
@@ -233,7 +232,7 @@ export function RequestQueue({
             key={tab}
             value={tab}
             aria-busy={pending}
-            className={cn("mt-2 transition-opacity", refreshing && "opacity-60")}
+            className={cn("mt-4 transition-opacity", refreshing && "opacity-60")}
           >
             {content}
           </TabsContent>

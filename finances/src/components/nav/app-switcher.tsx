@@ -38,11 +38,11 @@ export function AppTile({ app, className }: { app: AppKey; className?: string })
     <span
       aria-hidden
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-md border bg-background text-foreground",
+        "flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground",
         className,
       )}
     >
-      <Icon className="size-4" />
+      <Icon className="size-5" />
     </span>
   );
 }
@@ -79,30 +79,30 @@ export function AppSwitcher({ destinations, compact = false }: { destinations: D
       <DropdownMenuTrigger
         aria-label={compact ? "SBC South Youth Finances, switch apps" : undefined}
         className={cn(
-          "flex items-center rounded-lg outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent",
+          "flex items-center rounded-2xl outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring data-[state=open]:bg-muted",
           compact ? "size-12 justify-center" : "w-full gap-3 p-2 text-left",
         )}
       >
-        <LogoMark className={compact ? "size-10" : "size-9"} />
+        <LogoMark className="size-10" />
         {!compact && (
           <>
             <span className="min-w-0 flex-1 leading-tight">
-              <span className="block truncate text-sm font-semibold">SBC South Youth</span>
-              <span className="block text-xs text-muted-foreground">Finances</span>
+              <span className="block truncate text-base font-semibold">SBC South Youth</span>
+              <span className="block text-sm text-muted-foreground">Finances</span>
             </span>
             <ChevronsUpDownIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           </>
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent side={compact ? "right" : "bottom"} align="start" className="w-72">
-        <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">Switch to</DropdownMenuLabel>
+      <DropdownMenuContent side={compact ? "right" : "bottom"} align="start" className="w-80">
+        <DropdownMenuLabel>Switch to</DropdownMenuLabel>
         {destinations.map((destination) => (
-          <DropdownMenuItem key={destination.key} asChild className="gap-3 py-2">
+          <DropdownMenuItem key={destination.key} asChild>
             <DestinationLink destination={destination}>
               <AppTile app={destination.key} />
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block font-medium">{destination.name}</span>
-                <span className="block text-xs text-muted-foreground">{destination.description}</span>
+                <span className="block text-sm text-muted-foreground">{destination.description}</span>
               </span>
               <DestinationMark app={destination.key} />
             </DestinationLink>

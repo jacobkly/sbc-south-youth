@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ChevronDownIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 type FoldProps = {
   title: string;
@@ -17,7 +17,7 @@ type FoldProps = {
 };
 
 const SUMMARY =
-  "cursor-pointer list-none outline-none hover:bg-muted focus-visible:bg-muted [&::-webkit-details-marker]:hidden";
+  "-mx-2 block cursor-pointer list-none rounded-2xl px-2 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset [&::-webkit-details-marker]:hidden";
 
 function Chevron({ open }: { open: boolean }) {
   return (
@@ -37,22 +37,22 @@ export function YearFold({ title, note, total, detail, defaultOpen = false, chil
   const [open, setOpen] = useState(defaultOpen);
   return (
     <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className={cn(SUMMARY, "rounded-md")}>
-        <span className="flex min-h-12 items-center justify-between gap-3 px-1">
+      <summary className={SUMMARY}>
+        <span className="flex min-h-14 items-center justify-between gap-3">
           <span className="min-w-0">
-            <span className="text-lg font-semibold">{title}</span>{" "}
-            <span className="ml-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums">{note}</span>
+            <span className="font-heading text-xl font-semibold">{title}</span>{" "}
+            <span className="ml-1 text-sm whitespace-nowrap text-muted-foreground tabular-nums">{note}</span>
           </span>
-          <span className="flex shrink-0 items-center gap-2 text-sm tabular-nums">
+          <span className="flex shrink-0 items-center gap-2 font-semibold tabular-nums">
             {total}
             <Chevron open={open} />
           </span>
         </span>
       </summary>
       {open && (
-        <div className="space-y-2 pb-4">
-          <p className="px-1 text-xs text-muted-foreground tabular-nums">{detail}</p>
-          {children}
+        <div className="pb-6">
+          <p className="pb-2 text-sm text-muted-foreground tabular-nums">{detail}</p>
+          <div className="divide-y border-t">{children}</div>
         </div>
       )}
     </details>
@@ -60,33 +60,29 @@ export function YearFold({ title, note, total, detail, defaultOpen = false, chil
 }
 
 /**
- * A month as a card, which opens to show what's in it inside the same card.
- * Its contents render only once it's open.
+ * A month as a line under its year, which opens to what's in it. Its contents
+ * render only once it's open.
  */
 export function MonthFold({ title, note, total, detail, defaultOpen = false, children }: FoldProps) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <details
-      open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-      className="overflow-hidden rounded-lg border"
-    >
+    <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="py-1">
       <summary className={SUMMARY}>
-        <span className="block min-h-11 space-y-0.5 px-4 py-3">
+        <span className="block min-h-11 space-y-0.5 py-3">
           <span className="flex items-center justify-between gap-3">
             <span className="min-w-0">
-              <span className="font-medium">{title}</span>{" "}
-              <span className="ml-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums">{note}</span>
+              <span className="text-[1.0625rem] font-semibold">{title}</span>{" "}
+              <span className="ml-1 text-sm whitespace-nowrap text-muted-foreground tabular-nums">{note}</span>
             </span>
-            <span className="flex shrink-0 items-center gap-2 text-sm tabular-nums">
+            <span className="flex shrink-0 items-center gap-2 font-semibold tabular-nums">
               {total}
               <Chevron open={open} />
             </span>
           </span>
-          <span className="block text-xs text-muted-foreground tabular-nums">{detail}</span>
+          <span className="block text-sm text-muted-foreground tabular-nums">{detail}</span>
         </span>
       </summary>
-      {open && <div className="border-t">{children}</div>}
+      {open && <div className="pb-3 pl-4">{children}</div>}
     </details>
   );
 }

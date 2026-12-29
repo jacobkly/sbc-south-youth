@@ -23,24 +23,27 @@ function Tabs({
   )
 }
 
+/* text: underlined words, for the parts of one screen, scrolling sideways when
+   they don't fit. pill: filled pills, for filters on a list, wrapping onto more
+   rows so every one stays in reach on a phone. */
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
+  "group/tabs-list flex items-center text-muted-foreground",
   {
     variants: {
       variant: {
-        default: "bg-muted",
-        line: "gap-1 bg-transparent",
+        text: "-mx-5 max-w-[calc(100%+2.5rem)] scroll-px-5 [scrollbar-width:none] gap-6 overflow-x-auto px-5 sm:-mx-1 sm:max-w-[calc(100%+0.5rem)] sm:scroll-px-1 sm:px-1 [&::-webkit-scrollbar]:hidden",
+        pill: "flex-wrap gap-2",
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "text",
     },
   }
 )
 
 function TabsList({
   className,
-  variant = "default",
+  variant = "text",
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> &
   VariantProps<typeof tabsListVariants>) {
@@ -62,10 +65,9 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
-        "data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
-        "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
+        "relative inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md text-base font-medium whitespace-nowrap transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group-data-[variant=text]/tabs-list:data-active:text-foreground group-data-[variant=text]/tabs-list:data-active:after:absolute group-data-[variant=text]/tabs-list:data-active:after:inset-x-0 group-data-[variant=text]/tabs-list:data-active:after:bottom-1.5 group-data-[variant=text]/tabs-list:data-active:after:h-0.5 group-data-[variant=text]/tabs-list:data-active:after:rounded-full group-data-[variant=text]/tabs-list:data-active:after:bg-foreground",
+        "group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:bg-muted group-data-[variant=pill]/tabs-list:px-4 group-data-[variant=pill]/tabs-list:text-foreground group-data-[variant=pill]/tabs-list:data-active:bg-primary group-data-[variant=pill]/tabs-list:data-active:text-primary-foreground",
         className
       )}
       {...props}
@@ -80,7 +82,7 @@ function TabsContent({
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn("flex-1 text-sm outline-none", className)}
+      className={cn("flex-1 text-base outline-none", className)}
       {...props}
     />
   )

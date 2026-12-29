@@ -34,7 +34,7 @@ export const UNIT_COLUMNS: Record<TimelineUnit, string> = {
 };
 
 /** Roughly how wide each unit's axis label is, in pixels, with room around it. */
-const TICK_WIDTHS: Record<TimelineUnit, number> = { day: 22, week: 44, month: 30, year: 36 };
+const TICK_WIDTHS: Record<TimelineUnit, number> = { day: 22, week: 50, month: 30, year: 36 };
 
 /** Every how many bars a label can go, fewest first, so skipped labels still land evenly. */
 const TICK_STEPS: Record<TimelineUnit, number[]> = {
@@ -78,6 +78,9 @@ export type ChartNoun = "Expenses" | "Requests";
 /** The period before, lined up with the bars. */
 export type ChartBefore = { label: string; buckets: BeforeBucket[] };
 
+/** Around every report chart's plot. */
+export const CHART_MARGIN = { top: 4, right: 8, bottom: 0, left: 0 };
+
 /**
  * Labels as many bars as fit. Months fall back to initials first, like the
  * iPhone Health app, and every unit then skips bars in even steps.
@@ -90,8 +93,16 @@ export function BucketTick({ x, y, payload, index, width, visibleTicksCount, uni
   const steps = TICK_STEPS[unit];
   const step = steps.find((each) => each * room >= needed) ?? steps[steps.length - 1];
   if (index % step !== 0) return null;
+  // On narrow bars, centering the last label would cut it off at the edge.
+  const atEdge = !initials && index === visibleTicksCount - 1 && room / 2 + CHART_MARGIN.right < needed / 2;
   return (
-    <Text x={x} y={y} textAnchor="middle" verticalAnchor="start" className="fill-muted-foreground">
+    <Text
+      x={atEdge ? Number(x) + room / 2 + CHART_MARGIN.right : x}
+      y={y}
+      textAnchor={atEdge ? "end" : "middle"}
+      verticalAnchor="start"
+      className="fill-muted-foreground"
+    >
       {initials ? name.charAt(0) : name}
     </Text>
   );
@@ -129,20 +140,20 @@ export function ReportChart({
   const title = `${noun} by ${unit}`;
 
   return (
-    <section aria-labelledby="report-chart-heading" className="space-y-3">
+    <section aria-labelledby="report-chart-heading" className="space-y-5">
       <div>
-        <h2 id="report-chart-heading" className="text-lg font-semibold">
+        <h2 id="report-chart-heading" className="section-title">
           {title}
         </h2>
         <p className="text-sm text-muted-foreground">
           Most {noun === "Expenses" ? "spent" : "requested"}: {busiest.label}, {formatCents(busiest.total)}
         </p>
       </div>
-      <div className="rounded-lg border">
+      <div>
         {/* Pointer and touch only. "Show the numbers" has the same data for everyone. */}
-        <div aria-hidden className="px-2 pt-4">
-          <ChartContainer config={CHART_CONFIG} className="aspect-auto h-48 w-full @4xl/main:h-64">
-            <ComposedChart data={rows} accessibilityLayer={false} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
+        <div aria-hidden className="pt-2">
+          <ChartContainer config={CHART_CONFIG} className="aspect-auto h-56 w-full @4xl/main:h-80">
+            <ComposedChart data={rows} accessibilityLayer={false} margin={CHART_MARGIN}>
               <CartesianGrid vertical={false} />
               <XAxis
                 dataKey="tick"
@@ -287,14 +298,14 @@ export function NoValue() {
  */
 export function ChartNumbers({ children }: { children: ReactNode }) {
   return (
-    <details className="group border-t">
-      <summary className="cursor-pointer list-none rounded-b-lg outline-none hover:bg-muted focus-visible:bg-muted group-open:rounded-none [&::-webkit-details-marker]:hidden">
-        <span className="flex h-11 items-center justify-between gap-2 px-4 text-sm font-medium">
+    <details className="group mt-2">
+      <summary className="cursor-pointer list-none w-fit rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        <span className="flex h-11 items-center gap-2">
           Show the numbers
           <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180" aria-hidden />
         </span>
       </summary>
-      <div className="overflow-x-auto px-2 pb-2">{children}</div>
+      <div className="-mx-2 overflow-x-auto pb-2">{children}</div>
     </details>
   );
 }

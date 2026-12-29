@@ -136,7 +136,7 @@ export function ReceiptPicker({
             disabled={locked}
             aria-describedby={describedBy}
             onClick={pick}
-            className="h-11 w-full border-dashed text-base font-normal desktop:text-sm"
+            className="w-full rounded-2xl border-dashed font-normal desktop:text-sm"
           >
             <ImagePlusIcon className="text-muted-foreground" aria-hidden />
             {addLabel}
@@ -149,7 +149,7 @@ export function ReceiptPicker({
             disabled={locked}
             aria-describedby={describedBy}
             onClick={pick}
-            className="h-24 w-full flex-col gap-1 border-dashed text-base font-normal desktop:text-sm"
+            className="h-24 w-full flex-col gap-1 rounded-2xl border-dashed font-normal desktop:text-sm"
           >
             <ImagePlusIcon className="size-6 text-muted-foreground" aria-hidden />
             <span>{addLabel}</span>
@@ -178,7 +178,7 @@ export function ReceiptPicker({
                 variant="outline"
                 aria-describedby={describedBy}
                 onClick={pick}
-                className="aspect-3/4 h-auto w-full flex-col gap-1 border-dashed font-normal"
+                className="aspect-3/4 h-auto w-full flex-col gap-1 rounded-2xl border-dashed font-normal"
               >
                 <PlusIcon className="size-5 text-muted-foreground" aria-hidden />
                 Add more

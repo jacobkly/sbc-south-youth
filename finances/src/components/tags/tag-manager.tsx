@@ -23,7 +23,7 @@ import {
   type TagRow,
 } from "@/lib/tags/tags";
 import { removesFromText, type TagStats } from "@/lib/tags/totals";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 const NO_REQUESTS: TagStats = { count: 0, totalCents: 0 };
 
@@ -46,7 +46,7 @@ export function TagManager({
 
   if (tags.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+      <div className="py-14 text-center text-muted-foreground">
         <p>No tags yet.</p>
         {canEdit && <p className="mt-1">Add one from a request&apos;s Tags field.</p>}
       </div>
@@ -55,23 +55,23 @@ export function TagManager({
 
   return (
     <>
-      <ul className="divide-y rounded-lg border">
+      <ul>
         {tags.map((tag) => {
           const { count, totalCents } = stats[tag.id] ?? NO_REQUESTS;
           return (
-            <li key={tag.id} className="flex items-center">
+            <li key={tag.id} className="-mx-2 flex items-center gap-1 @4xl:-mx-3">
               <Link
                 href={queueHref({ ...DEFAULT_QUEUE_FILTERS, tab: "all", tag: tag.id })}
-                className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-4 py-3 outline-none hover:bg-muted focus-visible:bg-muted"
+                className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-3 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset @4xl:px-3"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{tag.name}</p>
+                  <p className="truncate text-[1.0625rem] font-semibold">{tag.name}</p>
                   <p className="text-sm text-muted-foreground tabular-nums">
                     {count === 0 ? "No requests" : `${count.toLocaleString()} ${count === 1 ? "request" : "requests"}`}
                   </p>
                 </div>
                 <span
-                  className={cn("shrink-0 text-right text-sm tabular-nums", totalCents === 0 && "text-muted-foreground")}
+                  className={cn("shrink-0 text-right text-[1.0625rem] font-semibold tabular-nums", totalCents === 0 && "text-muted-foreground")}
                 >
                   {formatCents(totalCents)}
                   <span className="sr-only"> approved and paid</span>
@@ -82,7 +82,7 @@ export function TagManager({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="mr-1 size-11 shrink-0 text-muted-foreground"
+                  className="size-11 shrink-0 text-muted-foreground"
                   aria-label={`Rename or delete ${tag.name}`}
                   onClick={() => setEditing(tag)}
                 >
@@ -222,7 +222,7 @@ function RenameTag({
   return (
     <form
       noValidate
-      className="space-y-4 px-4"
+      className="space-y-4 px-5"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -250,18 +250,17 @@ function RenameTag({
           autoCapitalize="words"
           enterKeyHint="done"
           maxLength={MAX_TAG_NAME}
-          className="h-11"
         />
       </FormField>
 
-      <Button type="submit" className="h-11 w-full" disabled={pending}>
+      <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "Saving…" : "Save"}
       </Button>
 
       <Button
         type="button"
         variant="outline"
-        className="h-11 w-full border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        className="w-full border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
         disabled={pending}
         onClick={onDelete}
       >
@@ -290,7 +289,7 @@ function DeleteTag({ id, onBack, onDeleted }: { id: string; onBack: () => void; 
   }
 
   return (
-    <div className="space-y-4 px-4">
+    <div className="space-y-4 px-5">
       {error && (
         <Alert variant="destructive">
           <CircleAlertIcon />
@@ -304,7 +303,7 @@ function DeleteTag({ id, onBack, onDeleted }: { id: string; onBack: () => void; 
         <Button
           type="button"
           variant="outline"
-          className="h-11 desktop:min-w-28"
+          className="desktop:min-w-28"
           disabled={pending}
           onClick={onBack}
           autoFocus
@@ -314,7 +313,7 @@ function DeleteTag({ id, onBack, onDeleted }: { id: string; onBack: () => void; 
         <Button
           type="button"
           variant="destructive"
-          className="h-11 desktop:min-w-28"
+          className="desktop:min-w-28"
           disabled={pending}
           onClick={() => void remove()}
         >

@@ -45,12 +45,12 @@ describe("saveAccountTheme", () => {
   it("saves the theme on the user's row", async () => {
     const { client, updates } = fakeClient();
 
-    const save = saveAccountTheme(client, USER_ID, "grey");
+    const save = saveAccountTheme(client, USER_ID, "system");
     await flush();
     updates[0].answer(SAVED);
 
     await expect(save).resolves.toBeUndefined();
-    expect(updates.map((update) => update.theme)).toEqual(["grey"]);
+    expect(updates.map((update) => update.theme)).toEqual(["system"]);
   });
 
   it("fails when no row came back, like a deactivated user's", async () => {
@@ -81,14 +81,14 @@ describe("saveAccountTheme", () => {
     const { client, updates } = fakeClient();
 
     const first = saveAccountTheme(client, USER_ID, "dark");
-    const second = saveAccountTheme(client, USER_ID, "grey");
+    const second = saveAccountTheme(client, USER_ID, "system");
     await flush();
     expect(updates.map((update) => update.theme)).toEqual(["dark"]);
 
     updates[0].answer(new TypeError("Failed to fetch"));
     await expect(first).rejects.toThrow();
     await flush();
-    expect(updates.map((update) => update.theme)).toEqual(["dark", "grey"]);
+    expect(updates.map((update) => update.theme)).toEqual(["dark", "system"]);
 
     updates[1].answer(SAVED);
     await expect(second).resolves.toBeUndefined();
@@ -125,7 +125,7 @@ describe("fetchAccountTheme", () => {
     const { client, updates, reads } = fakeClient();
 
     const theme = fetchAccountTheme(client, USER_ID);
-    const save = saveAccountTheme(client, USER_ID, "grey");
+    const save = saveAccountTheme(client, USER_ID, "system");
     await flush();
     updates[0].answer(SAVED);
     await save;

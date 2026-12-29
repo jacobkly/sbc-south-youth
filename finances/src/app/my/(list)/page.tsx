@@ -27,28 +27,18 @@ export default async function MyRequestsPage() {
   const { toFinish, sent } = groupMyRequests(rows);
 
   return (
-    <NarrowPage className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">My requests</h1>
-        {rows.length > 0 && (
-          <Button className="h-11" asChild>
-            <Link href="/my/new">
-              <PlusIcon aria-hidden />
-              New request
-            </Link>
-          </Button>
-        )}
-      </div>
+    <NarrowPage className="space-y-12">
+      <h1 className="page-title">My requests</h1>
 
       {rows.length === 0 ? (
-        <div className="space-y-4 rounded-lg border border-dashed px-4 py-10 text-center">
+        <div className="space-y-4 py-14 text-center">
           <div className="space-y-1">
-            <p className="font-medium">No requests yet</p>
+            <p className="text-xl font-semibold">No requests yet</p>
             <p className="text-sm text-muted-foreground">
               Paid for something for youth? Add it with a photo of the receipt to get paid back.
             </p>
           </div>
-          <Button className="h-11 px-5" asChild>
+          <Button asChild>
             <Link href="/my/new">
               <PlusIcon aria-hidden />
               New request
@@ -60,7 +50,7 @@ export default async function MyRequestsPage() {
           {toFinish.length > 0 && (
             <section aria-labelledby="to-finish-heading" className="space-y-3">
               <div className="space-y-1">
-                <h2 id="to-finish-heading" className="text-lg font-semibold">
+                <h2 id="to-finish-heading" className="section-title">
                   To finish
                 </h2>
                 <p className="text-sm text-muted-foreground">
@@ -73,7 +63,7 @@ export default async function MyRequestsPage() {
 
           {sent.length > 0 && (
             <section aria-labelledby="sent-heading" className="space-y-3">
-              <h2 id="sent-heading" className="text-lg font-semibold">
+              <h2 id="sent-heading" className="section-title">
                 Sent
               </h2>
               <RequestList rows={sent} showStatus showPayee={false} basePath="/my" />

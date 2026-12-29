@@ -124,7 +124,7 @@ function RequestItem({
     <li>
       <Link
         href={`/admin/requests/${request.id}`}
-        className="flex items-start gap-3 px-4 py-3 outline-none hover:bg-muted focus-visible:bg-muted"
+        className="-mx-2 flex items-start gap-4 rounded-2xl px-2 py-3.5 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset @4xl:-mx-3 @4xl:px-3"
       >
         <ItemIcon icon={ACTION_ICONS[lead.action as EventAction] ?? PencilIcon} />
         <div className="min-w-0 flex-1 space-y-1">
@@ -146,7 +146,7 @@ function BulkItem({ item, currentUserId }: { item: ActivityItem<ActivityEvent>; 
     (a, b) => a.request_number - b.request_number,
   );
   return (
-    <li className="flex items-start gap-3 px-4 py-3">
+    <li className="flex items-start gap-4 py-3.5">
       <ItemIcon icon={FileSpreadsheetIcon} />
       <div className="min-w-0 flex-1 space-y-1">
         <ItemHeading title={itemTitle(item)} createdAt={item.created_at} />
@@ -218,12 +218,12 @@ function IncomeItem({
       {imported || (subject && !subject.deleted) ? (
         <Link
           href={incomeHref(cafe ? "cafe" : "youth")}
-          className="flex items-start gap-3 px-4 py-3 outline-none hover:bg-muted focus-visible:bg-muted"
+          className="-mx-2 flex items-start gap-4 rounded-2xl px-2 py-3.5 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset @4xl:-mx-3 @4xl:px-3"
         >
           {body}
         </Link>
       ) : (
-        <div className="flex items-start gap-3 px-4 py-3">{body}</div>
+        <div className="flex items-start gap-4 py-3.5">{body}</div>
       )}
     </li>
   );
@@ -241,7 +241,7 @@ function CafeImportItem({
     <li>
       <Link
         href={incomeHref("cafe")}
-        className="flex items-start gap-3 px-4 py-3 outline-none hover:bg-muted focus-visible:bg-muted"
+        className="-mx-2 flex items-start gap-4 rounded-2xl px-2 py-3.5 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset @4xl:-mx-3 @4xl:px-3"
       >
         <ItemIcon icon={FileSpreadsheetIcon} />
         <div className="min-w-0 flex-1 space-y-1">
@@ -270,13 +270,13 @@ export function ActivityFeed({
   currentUserId: string | null;
 }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-10 @4xl/main:space-y-12">
       {days.map((day) => (
-        <section key={day.date} aria-labelledby={`day-${day.date}`} className="space-y-2">
-          <h2 id={`day-${day.date}`} className="text-sm font-medium text-muted-foreground">
+        <section key={day.date} aria-labelledby={`day-${day.date}`} className="grid grid-cols-[minmax(0,1fr)] gap-2 @4xl/main:grid-cols-[13rem_minmax(0,1fr)] @4xl/main:gap-x-10">
+          <h2 id={`day-${day.date}`} className="section-title @4xl/main:pt-3 @4xl/main:text-xl">
             {day.label}
           </h2>
-          <ul className="divide-y overflow-hidden rounded-lg border">
+          <ul>
             {day.items.map((item) =>
               item.type === "cafe_import" ? (
                 <CafeImportItem key={item.key} item={item} currentUserId={currentUserId} />
@@ -303,11 +303,11 @@ export function ActivityFeed({
 
 export function ActivityFeedSkeleton() {
   return (
-    <div className="space-y-2" aria-busy="true" aria-label="Loading activity">
-      <Skeleton className="h-4 w-20" />
-      <ul className="divide-y overflow-hidden rounded-lg border">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-2 @4xl/main:grid-cols-[13rem_minmax(0,1fr)] @4xl/main:gap-x-10" aria-busy="true" aria-label="Loading activity">
+      <Skeleton className="h-7 w-28 @4xl/main:mt-3" />
+      <ul>
         {[0, 1, 2, 3].map((index) => (
-          <li key={index} className="flex items-start gap-3 px-4 py-3">
+          <li key={index} className="flex items-start gap-4 py-3.5">
             <Skeleton className="size-8 shrink-0 rounded-full" />
             <div className="flex-1 space-y-2">
               <div className="flex justify-between gap-3">
@@ -334,10 +334,10 @@ const EMPTY_MESSAGES: Record<ActivityKind, string> = {
 
 export function EmptyActivity({ kind }: { kind: ActivityKind }) {
   return (
-    <div className="space-y-3 rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+    <div className="space-y-3 py-14 text-center text-muted-foreground">
       <p>{EMPTY_MESSAGES[kind]}</p>
       {kind !== "all" && (
-        <Button variant="outline" className="h-11 px-5" asChild>
+        <Button variant="outline" asChild>
           <Link href="/admin/activity">Show all activity</Link>
         </Button>
       )}

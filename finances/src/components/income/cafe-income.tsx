@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { ChevronRightIcon, PlusIcon } from "lucide-react";
-import { plural, Stat } from "@/components/income/stat";
+import { PlusIcon } from "lucide-react";
 import { MonthFold, YearFold } from "@/components/income/fold";
+import { IncomeRow } from "@/components/income/row";
+import { plural, Stat, Stats } from "@/components/income/stat";
+import { Headline } from "@/components/money";
 import { Button } from "@/components/ui/button";
 import { monthName, periodLabel, type IsoDate, type MonthPeriod } from "@/lib/dates";
 import {
@@ -20,7 +22,6 @@ import {
 import { groupMonthsByYear } from "@/lib/income/stats";
 import { relativeWeekLabel, weekLabel } from "@/lib/income/weeks";
 import { formatCents } from "@/lib/money";
-import { cn } from "@/lib/utils";
 
 /**
  * This month's money from Square, discounts, costs, and profit, plus the
@@ -28,32 +29,24 @@ import { cn } from "@/lib/utils";
  */
 export function CafeMonthSummary({ month, totals }: { month: MonthPeriod; totals: CafeTotals }) {
   const giftCards = totals.giftCards > 0;
-  // Five don't pair up on a phone, so profit takes the last row.
-  const profitClass = giftCards ? "col-span-2 desktop:col-span-1" : undefined;
   return (
-    <section aria-labelledby="cafe-month-heading" className="space-y-2">
-      <h2 id="cafe-month-heading" className="text-sm font-medium text-muted-foreground">
-        This month · {periodLabel(month)}
-      </h2>
-      <div className={cn("grid grid-cols-2 gap-2", giftCards ? "desktop:grid-cols-5" : "desktop:grid-cols-4")}>
+    <section aria-label="This month" className="space-y-6 @4xl/main:space-y-10">
+      <Headline label={`Cafe profit in ${periodLabel(month)}`} cents={totals.profit}>
+        <p>
+          {totals.profit < 0
+            ? "Costs are ahead"
+            : giftCards
+              ? "Square, discounts, and gift cards, less costs"
+              : "Square and discounts, less costs"}
+        </p>
+      </Headline>
+      <Stats>
         <Stat label="From Square" value={formatCents(totals.moneyIn)} note={plural(totals.weeks, "week", "weeks")} />
         <Stat label="Discounts" value={formatCents(totals.discounts)} note="The church pays back" />
         {giftCards && <Stat label="Gift cards" value={formatCents(totals.giftCards)} note="The church prepaid" />}
         <Stat label="Cafe costs" value={formatCents(totals.costs)} note="Cafe requests" />
-        <Stat
-          label="Profit"
-          value={formatCents(totals.profit)}
-          note={
-            totals.profit < 0
-              ? "Costs are ahead"
-              : giftCards
-                ? "Square, discounts, and gift cards, less costs"
-                : "Square and discounts, less costs"
-          }
-          className={profitClass}
-        />
-      </div>
-      <p className="text-xs text-muted-foreground">
+      </Stats>
+      <p className="text-sm text-muted-foreground">
         From Square is card, cash, and Cash App, less Square&apos;s fees. Costs are approved and paid cafe requests,
         by purchase date. A week counts in the month it ends
         {giftCards ? ", and the church's gift card money in the month it came in." : "."}
@@ -100,13 +93,13 @@ export function CafeWeekList({
 }) {
   if (weeks.length === 0) {
     return (
-      <div className="space-y-3 rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+      <div className="space-y-3 py-14 text-center text-muted-foreground">
         <p>No cafe weeks yet.</p>
         {(importButton || onAdd) && (
           <div className="flex flex-col items-center justify-center gap-2 desktop:flex-row">
             {importButton}
             {onAdd && (
-              <Button className="h-11 px-5" onClick={onAdd}>
+              <Button onClick={onAdd}>
                 <PlusIcon />
                 Add the first week
               </Button>
@@ -129,7 +122,7 @@ export function CafeWeekList({
 
   return (
     <section aria-labelledby="cafe-weeks-heading">
-      <h2 id="cafe-weeks-heading" className="pb-1 text-sm font-medium text-muted-foreground">
+      <h2 id="cafe-weeks-heading" className="section-title pb-2">
         Weeks
       </h2>
       <div className="divide-y">
@@ -147,7 +140,7 @@ export function CafeWeekList({
                 defaultOpen={yearIndex === 0 && monthIndex === 0}
                 {...foldLines(totals)}
               >
-                <ul className="divide-y">
+                <ul>
                   {monthWeeks.map((week) => (
                     <li key={week.id}>
                       <WeekRow
@@ -171,7 +164,7 @@ export function CafeWeekList({
 function Profit({ cents }: { cents: number }) {
   return (
     <span>
-      <span className="text-muted-foreground">Profit </span>
+      <span className="text-sm font-normal text-muted-foreground">Profit </span>
       {formatCents(cents)}
     </span>
   );
@@ -202,10 +195,10 @@ function WeekRow({
   onOpen?: (week: CafeWeek) => void;
 }) {
   const detail = [relativeWeekLabel(week.week_ending, today), week.note].filter(Boolean).join(" · ");
-  const content = (
-    <>
+  return (
+    <IncomeRow className="min-h-16 py-2" onOpen={onOpen && (() => onOpen(week))}>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{weekLabel(week.week_ending, today)}</p>
+        <p className="truncate font-semibold">{weekLabel(week.week_ending, today)}</p>
         {detail && <p className="truncate text-sm text-muted-foreground">{detail}</p>}
         {week.discounts_cents > 0 && (
           <p className="text-sm text-muted-foreground tabular-nums">
@@ -214,20 +207,7 @@ function WeekRow({
           </p>
         )}
       </div>
-      <span className="shrink-0 text-right tabular-nums">{formatCents(moneyFromSquare(week))}</span>
-    </>
-  );
-  const row = "flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left";
-
-  if (!onOpen) return <div className={row}>{content}</div>;
-  return (
-    <button
-      type="button"
-      className={cn(row, "outline-none hover:bg-muted focus-visible:bg-muted")}
-      onClick={() => onOpen(week)}
-    >
-      {content}
-      <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-    </button>
+      <span className="shrink-0 text-right font-semibold tabular-nums">{formatCents(moneyFromSquare(week))}</span>
+    </IncomeRow>
   );
 }

@@ -175,12 +175,12 @@ export function CompressionLab() {
             event.target.value = "";
           }}
         />
-        <Button size="lg" className="h-11 flex-1 sm:flex-none" onClick={() => inputRef.current?.click()}>
+        <Button size="lg" className="flex-1 sm:flex-none" onClick={() => inputRef.current?.click()}>
           <ImagePlusIcon data-icon="inline-start" />
           Add photos
         </Button>
         {entries.length > 0 && (
-          <Button size="lg" variant="outline" className="h-11" onClick={clearAll}>
+          <Button size="lg" variant="outline" onClick={clearAll}>
             Clear all
           </Button>
         )}
@@ -241,7 +241,6 @@ export function CompressionLab() {
             </p>
             <Button
               variant="outline"
-              className="h-10"
               disabled={sameSettings(settings, RECEIPT_COMPRESSION)}
               onClick={() => changeSettings(RECEIPT_COMPRESSION)}
             >
@@ -436,11 +435,11 @@ function ReceiptDetails({
         {extensionFor(receipt.mimeType).toUpperCase()} q{receipt.quality} · {Math.round(outcome.ms)} ms
       </p>
       <div className="mt-auto flex gap-2 pt-1">
-        <Button variant="outline" className="h-10 flex-1 sm:flex-none" onClick={onCompare}>
+        <Button variant="outline" className="flex-1 sm:flex-none" onClick={onCompare}>
           <ScanSearchIcon data-icon="inline-start" />
           Compare
         </Button>
-        <Button variant="outline" className="h-10 flex-1 sm:flex-none" asChild>
+        <Button variant="outline" className="flex-1 sm:flex-none" asChild>
           <a href={outcome.url} download={downloadName(entry.file, receipt)}>
             <DownloadIcon data-icon="inline-start" />
             Download

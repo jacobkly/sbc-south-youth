@@ -262,7 +262,7 @@ export function RequestFields({
             autoComplete="off"
             placeholder="0.00"
             onBlur={normalize}
-            className="h-11 pl-6 tabular-nums"
+            className="pl-6 tabular-nums"
           />
         </div>
       </FormField>
@@ -294,7 +294,7 @@ export function RequestFields({
   }
 
   const noReceiptSwitch = allowNoReceipt && receiptCount === 0 && (
-    <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2">
+    <div className="flex min-h-12 items-center justify-between gap-3">
       <Label htmlFor={requestFieldId("no_receipt")} className="text-base font-normal desktop:text-sm">
         No receipt on file
       </Label>
@@ -353,7 +353,7 @@ export function RequestFields({
             <Label
               key={type}
               htmlFor={`request-type-${type}`}
-              className="h-11 cursor-pointer rounded-lg border px-3 text-base font-normal has-[[aria-invalid=true]]:border-destructive has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-muted desktop:text-sm"
+              className="h-12 cursor-pointer rounded-lg border px-3 text-base font-normal has-[[aria-invalid=true]]:border-destructive has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-muted desktop:text-sm"
             >
               <RadioGroupItem id={`request-type-${type}`} value={type} aria-invalid={typeInvalid} />
               {REQUEST_TYPE_LABELS[type]}
@@ -371,13 +371,12 @@ export function RequestFields({
               type="date"
               min={MIN_PURCHASE_DATE}
               max={today}
-              className="h-11"
             />
           </FormField>
         </div>
       ) : (
         <FormField id={requestFieldId("purchase_date")} label="Purchase date" error={errors.purchase_date}>
-          <Input {...textProps("purchase_date")} type="date" min={MIN_PURCHASE_DATE} max={today} className="h-11" />
+          <Input {...textProps("purchase_date")} type="date" min={MIN_PURCHASE_DATE} max={today} />
         </FormField>
       )}
 
@@ -394,7 +393,6 @@ export function RequestFields({
             autoComplete="off"
             autoCapitalize="words"
             maxLength={100}
-            className="h-11"
           />
         </FormField>
       )}
@@ -442,7 +440,7 @@ export function RequestFields({
       ) : (
         <div role="group" aria-labelledby={`${requestFieldId("receipts")}-label`} className="min-w-0 space-y-3">
           <Label id={`${requestFieldId("receipts")}-label`}>Receipts</Label>
-          <ol className="space-y-3">
+          <ol className="divide-y border-y">
             {lines.map((line, index) => {
               const headingId = lineHeadingId(index);
               return (
@@ -450,10 +448,10 @@ export function RequestFields({
                   key={line.id}
                   role="group"
                   aria-labelledby={headingId}
-                  className={`space-y-3 rounded-lg border p-3 ${SCROLL_CLEAR}`}
+                  className={`space-y-4 py-5 ${SCROLL_CLEAR}`}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <h2 id={headingId} tabIndex={-1} className="text-sm font-medium outline-none">
+                    <h2 id={headingId} tabIndex={-1} className="font-heading text-xl font-semibold outline-none">
                       Receipt {index + 1}
                     </h2>
                     <Button
@@ -476,7 +474,6 @@ export function RequestFields({
                         autoComplete="off"
                         autoCapitalize="words"
                         maxLength={100}
-                        className="h-11"
                       />
                     </FormField>
                   </div>
@@ -493,10 +490,10 @@ export function RequestFields({
             id={requestFieldId("total")}
             tabIndex={-1}
             aria-describedby={describedBy(requestFieldId("total"), errors.total)}
-            className="flex items-baseline justify-between gap-3 rounded-lg bg-muted px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex items-baseline justify-between gap-3 rounded-lg py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="font-medium">Total</span>
-            <span className="text-lg font-semibold tabular-nums">{formatCents(enteredTotal(lines))}</span>
+            <span className="text-lg font-medium">Total</span>
+            <span className="text-2xl font-semibold tabular-nums">{formatCents(enteredTotal(lines))}</span>
           </div>
           {errors.total && (
             <p id={`${requestFieldId("total")}-error`} className="text-sm text-destructive">

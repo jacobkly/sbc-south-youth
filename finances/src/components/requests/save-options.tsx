@@ -64,7 +64,7 @@ export function SaveOptions({
   const optionId = saveFieldId("option");
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       <FormField id={optionId} label="Save as" hint={OPTION_HINTS[option]} group>
         <RadioGroup
           value={option}

@@ -33,7 +33,7 @@ export default async function ActivityPage({ searchParams }: PageProps<"/admin/a
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Activity</h1>
+      <h1 className="page-title">Activity</h1>
       <ActivityView filters={filters} older={older} capped={capped}>
         {days.length === 0 ? (
           <EmptyActivity kind={filters.kind} />

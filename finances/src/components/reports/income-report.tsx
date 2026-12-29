@@ -1,5 +1,6 @@
 import { TYPE_CHART_CONFIG } from "@/components/dashboard/chart-config";
 import { plural } from "@/components/income/stat";
+import { Headline } from "@/components/money";
 import { Breakdown, requestCount } from "@/components/reports/breakdown";
 import { ChangeLine } from "@/components/reports/change-line";
 import { TitheChart } from "@/components/reports/tithe-chart";
@@ -36,7 +37,7 @@ export function IncomeReport({
   const totals = incomeTotals(income, rows);
   if (!hasMoney(totals)) {
     return (
-      <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+      <p className="py-14 text-center text-muted-foreground">
         Nothing came in or went out {when}.
       </p>
     );
@@ -89,21 +90,19 @@ export function IncomeReport({
     .map(({ method, count, total }) => ({ key: method, label: INCOME_METHOD_LABELS[method], count, cents: total }));
 
   return (
-    <div className="space-y-6">
-      <section aria-labelledby="income-totals-heading" className="@container space-y-3">
-        <Heading id="income-totals-heading" title="Income">
-          <p className="text-sm text-muted-foreground">All income {when}, before expenses</p>
-          <p className="text-sm text-muted-foreground">
-            {compared ? `Compared with ${beforeLabel}` : `Nothing in ${beforeLabel} to compare with`}
-          </p>
-        </Heading>
+    <div className="space-y-14">
+      <section aria-labelledby="income-totals-heading" className="@container space-y-5">
+        <h2 id="income-totals-heading" className="sr-only">
+          Income
+        </h2>
+        <Headline label="Income, before expenses" cents={totals.income.total}>
+          {compared ? (
+            <ChangeLine large current={totals.income.total} before={beforeTotals.income.total} label={beforeLabel} />
+          ) : (
+            `Nothing in ${beforeLabel} to compare with`
+          )}
+        </Headline>
         <Cells>
-          <Cell
-            size="lg"
-            label="Total income"
-            cents={totals.income.total}
-            change={change(totals.income.total, beforeTotals.income.total)}
-          />
           <Cell
             label="Cafe"
             swatch={TYPE_CHART_CONFIG.cafe.color}
@@ -130,7 +129,7 @@ export function IncomeReport({
         empty={`No income ${when}.`}
       />
 
-      <section aria-labelledby="income-youth-heading" className="@container space-y-3">
+      <section aria-labelledby="income-youth-heading" className="@container space-y-5">
         <Heading id="income-youth-heading" title="Tithes and events">
           <p className="text-sm text-muted-foreground">
             Stats are per tithe, not per person. Who gave is never recorded, and events stay out of the tithe
@@ -162,7 +161,7 @@ export function IncomeReport({
         </Cells>
       </section>
 
-      <div className="grid gap-6 @4xl/main:grid-cols-2 @4xl/main:items-start">
+      <div className="grid gap-14 @4xl/main:grid-cols-2 @4xl/main:items-start @4xl/main:gap-x-16">
         <Breakdown
           id="income-methods"
           title="How tithes came in"
@@ -175,7 +174,7 @@ export function IncomeReport({
         {months.length > 1 && tithes.count > 0 && <TitheChart months={months} />}
       </div>
 
-      <section aria-labelledby="income-cash-heading" className="@container space-y-3">
+      <section aria-labelledby="income-cash-heading" className="@container space-y-5">
         <Heading id="income-cash-heading" title="Money in and out">
           <p className="text-sm text-muted-foreground">
             What reached the bank {when}. Church paybacks count the day they came in, not when the discounts were

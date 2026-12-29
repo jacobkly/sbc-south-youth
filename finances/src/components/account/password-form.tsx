@@ -86,7 +86,7 @@ export function PasswordForm({ email }: { email: string }) {
 
   return (
     <form
-      className="space-y-4"
+      className="space-y-6"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -105,7 +105,6 @@ export function PasswordForm({ email }: { email: string }) {
           onChange={(event) => change("current", event.target.value)}
           aria-invalid={Boolean(errors.current)}
           aria-describedby={describedBy(FIELDS.current, errors.current)}
-          className="h-11"
         />
       </FormField>
       <FormField
@@ -122,7 +121,6 @@ export function PasswordForm({ email }: { email: string }) {
           onChange={(event) => change("next", event.target.value)}
           aria-invalid={Boolean(errors.next)}
           aria-describedby={describedBy(FIELDS.next, errors.next, true)}
-          className="h-11"
         />
       </FormField>
       <FormField id={FIELDS.confirm} label="Confirm new password" error={errors.confirm}>
@@ -134,12 +132,11 @@ export function PasswordForm({ email }: { email: string }) {
           onChange={(event) => change("confirm", event.target.value)}
           aria-invalid={Boolean(errors.confirm)}
           aria-describedby={describedBy(FIELDS.confirm, errors.confirm)}
-          className="h-11"
         />
       </FormField>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" className="h-11 px-6" disabled={pending}>
+        <Button type="submit" disabled={pending}>
           {pending ? "Changing…" : "Change password"}
         </Button>
         {message && (

@@ -1,4 +1,5 @@
 import { TYPE_CHART_CONFIG } from "@/components/dashboard/chart-config";
+import { Headline } from "@/components/money";
 import { requestCount } from "@/components/reports/breakdown";
 import { ChangeLine } from "@/components/reports/change-line";
 import { IncomeExpenseChart } from "@/components/reports/income-expense-chart";
@@ -6,7 +7,7 @@ import { ReportChart } from "@/components/reports/report-chart";
 import { RunningTotalChart } from "@/components/reports/running-total-chart";
 import { Cell, Cells, Heading, within } from "@/components/reports/totals";
 import { sharePercent } from "@/lib/dashboard/summary";
-import { periodLabel, periodRange, type IsoDate, type Period } from "@/lib/dates";
+import { periodRange, type IsoDate, type Period } from "@/lib/dates";
 import { youthSummary } from "@/lib/income/stats";
 import { formatCents } from "@/lib/money";
 import { REQUEST_TYPE_LABELS, type RequestStatus } from "@/lib/requests/format";
@@ -48,7 +49,7 @@ export function OverviewReport({
   const totals = incomeTotals(income, rows);
   if (!hasMoney(totals) && rows.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+      <p className="py-14 text-center text-muted-foreground">
         Nothing came in or went out {when}.
       </p>
     );
@@ -87,19 +88,19 @@ export function OverviewReport({
   const noun = everyStatus ? "Requests" : "Expenses";
 
   return (
-    <div className="space-y-6">
-      <section aria-labelledby="report-totals-heading" className="@container space-y-3">
-        <Heading id="report-totals-heading" title="Income, expenses, and profit">
-          <p className="text-sm text-muted-foreground">
-            {periodLabel(filters.period)} · Expenses by {byPaidDate ? "date paid" : "purchase date, approved and paid"}
-          </p>
-          {everyStatus && (
-            <p className="text-sm text-muted-foreground">Other statuses weren&apos;t spent, so they stay out here.</p>
+    <div className="space-y-14">
+      <section aria-labelledby="report-totals-heading" className="@container space-y-5">
+        <h2 id="report-totals-heading" className="sr-only">
+          Profit, income, and expenses
+        </h2>
+        <Headline label="Profit" cents={totals.profit.total}>
+          {compared ? (
+            <ChangeLine large current={totals.profit.total} before={beforeTotals.profit.total} label={beforeLabel} />
+          ) : (
+            `Nothing in ${beforeLabel} to compare with`
           )}
-          <p className="text-sm text-muted-foreground">
-            {compared ? `Compared with ${beforeLabel}` : `Nothing in ${beforeLabel} to compare with`}
-          </p>
-        </Heading>
+          {totals.profit.total < 0 && <p>More was spent than came in.</p>}
+        </Headline>
         <Cells>
           <Cell
             size="lg"
@@ -115,33 +116,29 @@ export function OverviewReport({
             detail={requestCount(totals.out.count)}
             change={change(totals.out.total, beforeTotals.out.total)}
           />
-          <Cell
-            size="lg"
-            label="Profit"
-            cents={totals.profit.total}
-            detail={totals.profit.total < 0 ? "More was spent than came in" : "Income minus expenses"}
-            change={change(totals.profit.total, beforeTotals.profit.total)}
-          />
         </Cells>
-        {cafeIncome.length > 1 && (
-          <p className="text-sm text-muted-foreground">
-            Cafe discounts count as income the week they&apos;re given, since the church pays them back. Gift card
-            money counts when it comes in.
-          </p>
-        )}
+        <p className="text-sm text-muted-foreground">
+          Expenses go by {byPaidDate ? "date paid" : "purchase date, approved and paid"}.
+          {everyStatus && " Other statuses weren't spent, so they stay out here."}
+          {cafeIncome.length > 1 &&
+            " Cafe discounts count as income the week they're given, since the church pays them back. Gift card money counts when it comes in."}
+        </p>
       </section>
 
-      <section aria-labelledby="report-types-heading" className="space-y-3">
+      {/* A one-day report would be a single bar. */}
+      {profit.buckets.length > 1 && <IncomeExpenseChart timeline={profit} />}
+
+      <section aria-labelledby="report-types-heading" className="space-y-5">
         <Heading id="report-types-heading" title="Cafe and youth">
           <p className="text-sm text-muted-foreground">Each one&apos;s income, minus its own expenses</p>
         </Heading>
-        <div className="grid gap-3 @4xl/main:grid-cols-2">
+        <div className="grid gap-x-16 gap-y-10 @4xl/main:grid-cols-2">
           {REQUEST_TYPES.map((type) => (
-            <section key={type} aria-labelledby={`report-${type}-heading`} className="@container space-y-2">
-              <h3 id={`report-${type}-heading`} className="flex items-center gap-2 text-sm font-medium">
+            <section key={type} aria-labelledby={`report-${type}-heading`} className="@container space-y-2 @lg:space-y-4">
+              <h3 id={`report-${type}-heading`} className="flex items-center gap-2 text-lg font-semibold">
                 <span
                   aria-hidden
-                  className="size-2.5 shrink-0 rounded-[2px]"
+                  className="size-2.5 shrink-0 rounded-[3px]"
                   style={{ backgroundColor: TYPE_CHART_CONFIG[type].color }}
                 />
                 {REQUEST_TYPE_LABELS[type]}
@@ -174,10 +171,8 @@ export function OverviewReport({
         </div>
       </section>
 
-      {/* A one-day report would be a single bar. */}
-      {profit.buckets.length > 1 && <IncomeExpenseChart timeline={profit} />}
       {rows.length > 0 && timeline.buckets.length > 1 && (
-        <>
+        <div className="grid gap-x-16 gap-y-14 @6xl/main:grid-cols-2">
           <ReportChart timeline={timeline} before={chartBefore} noun={noun} />
           <RunningTotalChart
             timeline={timeline}
@@ -187,7 +182,7 @@ export function OverviewReport({
             today={today}
             running={range.end > today}
           />
-        </>
+        </div>
       )}
     </div>
   );

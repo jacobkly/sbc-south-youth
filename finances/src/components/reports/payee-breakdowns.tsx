@@ -44,24 +44,24 @@ export function PayeeBreakdowns({
 }) {
   const average = payeeAverage(payees);
   return (
-    <div className="grid gap-6 @4xl/main:grid-cols-2 @4xl/main:items-start">
-      <div className="space-y-6">
-        <section aria-labelledby="report-payee-summary-heading" className="space-y-3">
+    <div className="grid gap-12 @4xl/main:grid-cols-2 @4xl/main:items-start @4xl/main:gap-x-16">
+      <div className="space-y-12">
+        <section aria-labelledby="report-payee-summary-heading" className="space-y-5">
           <h2 id="report-payee-summary-heading" className="sr-only">
             Payee summary
           </h2>
-          <dl className="grid grid-cols-2 divide-x rounded-lg border">
-            <div className="space-y-1 px-4 py-3">
-              <dt className="text-sm">Payees</dt>
+          <dl className="grid grid-cols-2 gap-6">
+            <div className="space-y-1">
+              <dt className="text-muted-foreground">Payees</dt>
               <dd className="tabular-nums">
-                <span className="block font-semibold">{payees.length.toLocaleString()}</span>
+                <span className="block text-3xl font-semibold tracking-tight">{payees.length.toLocaleString()}</span>
                 <span className="block text-sm text-muted-foreground">{requestCount(totals.count)}</span>
               </dd>
             </div>
-            <div className="space-y-1 px-4 py-3">
-              <dt className="text-sm">Average per payee</dt>
+            <div className="space-y-1">
+              <dt className="text-muted-foreground">Average per payee</dt>
               <dd className="tabular-nums">
-                <span className="block font-semibold">{formatCents(average.cents)}</span>
+                <span className="block text-3xl font-semibold tracking-tight">{formatCents(average.cents)}</span>
                 <span className="block text-sm text-muted-foreground">
                   {average.requests.toLocaleString(undefined, { maximumFractionDigits: 1 })}{" "}
                   {average.requests === 1 ? "request" : "requests"} each
@@ -89,7 +89,7 @@ function TypeLegend() {
     <ul aria-hidden className="flex gap-4 text-sm text-muted-foreground">
       {REQUEST_TYPES.map((type) => (
         <li key={type} className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-[2px]" style={{ backgroundColor: TYPE_CHART_CONFIG[type].color }} />
+          <span className="size-2.5 rounded-[3px]" style={{ backgroundColor: TYPE_CHART_CONFIG[type].color }} />
           {REQUEST_TYPE_LABELS[type]}
         </li>
       ))}
@@ -144,26 +144,26 @@ function PayeeTotalsSection({
   const most = Math.max(0, ...shown.map((payee) => payee.cents), others?.cents ?? 0);
 
   return (
-    <section aria-labelledby="report-payees-heading" className="space-y-3">
+    <section aria-labelledby="report-payees-heading" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div>
-          <h2 id="report-payees-heading" className="text-lg font-semibold">
+          <h2 id="report-payees-heading" className="section-title">
             By payee
           </h2>
           <p className="text-sm text-muted-foreground">{payeeCount(payees.length)}, most paid first</p>
         </div>
         <TypeLegend />
       </div>
-      <ul id="report-payee-totals" className="divide-y rounded-lg border">
+      <ul id="report-payee-totals" className="divide-y">
         {shown.map((payee) => (
           <li key={payee.payeeId}>
             <Link
               href={`/admin/payees/${payee.payeeId}`}
-              className="block space-y-2 px-4 py-3 outline-none hover:bg-muted focus-visible:bg-muted"
+              className="-mx-3 block space-y-2 rounded-2xl px-3 py-4 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
             >
               <span className="flex items-baseline justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="truncate text-sm font-medium">{payee.name}</span>
+                  <span className="truncate font-medium">{payee.name}</span>
                   {!returning.has(payee.payeeId) && <Badge variant="secondary">New</Badge>}
                 </span>
                 <span className="shrink-0 font-semibold tabular-nums">{formatCents(payee.cents)}</span>
@@ -177,9 +177,9 @@ function PayeeTotalsSection({
           </li>
         ))}
         {others && (
-          <li className="space-y-2 px-4 py-3">
+          <li className="space-y-2 py-4">
             <span className="flex items-baseline justify-between gap-3">
-              <span className="text-sm font-medium">Everyone else</span>
+              <span className="font-medium">Everyone else</span>
               <span className="shrink-0 font-semibold tabular-nums">{formatCents(others.cents)}</span>
             </span>
             <TypeBar totals={others} most={most} />
@@ -193,7 +193,7 @@ function PayeeTotalsSection({
       {rest && (
         <Button
           variant="outline"
-          className="h-11 w-full"
+          className="w-full"
           aria-controls="report-payee-totals"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}

@@ -34,10 +34,15 @@ export function ExportMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button ref={trigger} variant="outline" className="h-11">
+          <Button
+            ref={trigger}
+            variant="outline"
+            aria-label="Export"
+            className="@max-2xl/main:w-11 @max-2xl/main:px-0"
+          >
             <DownloadIcon aria-hidden />
-            Export
-            <ChevronDownIcon aria-hidden />
+            <span className="@max-2xl/main:hidden">Export</span>
+            <ChevronDownIcon aria-hidden className="@max-2xl/main:hidden" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-64">

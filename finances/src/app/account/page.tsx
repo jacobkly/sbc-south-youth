@@ -6,13 +6,15 @@ import { PasswordForm } from "@/components/account/password-form";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { NarrowPage } from "@/components/nav/app-shell";
 import { ThemePicker } from "@/components/settings/theme-picker";
-import { Separator } from "@/components/ui/separator";
 import { getCurrentUser, getMfaDevices, needsCode } from "@/lib/auth/current-user";
 import { financeRoleLabel } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
   title: "Account",
 };
+
+/** One line of the details: the label, then the value. */
+const DETAIL = "grid grid-cols-[7.5rem_minmax(0,1fr)] items-baseline gap-4 py-4";
 
 export default async function AccountPage() {
   // The layout already checked access, so the user is active with a finance role.
@@ -22,24 +24,26 @@ export default async function AccountPage() {
   const [devices, owesCode] = await Promise.all([getMfaDevices(), needsCode()]);
 
   return (
-    <NarrowPage className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Account</h1>
+    <NarrowPage className="space-y-12">
+      <h1 className="page-title">Account</h1>
 
       <AvatarForm userId={user.id} name={user.full_name} avatarPath={user.avatar_path} />
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-        <dt className="text-muted-foreground">Email</dt>
-        <dd className="truncate">{user.email}</dd>
-        <dt className="text-muted-foreground">Role</dt>
-        <dd>{financeRoleLabel(user.roles)}</dd>
+      <dl className="divide-y">
+        <div className={DETAIL}>
+          <dt className="text-muted-foreground">Email</dt>
+          <dd className="truncate">{user.email}</dd>
+        </div>
+        <div className={DETAIL}>
+          <dt className="text-muted-foreground">Role</dt>
+          <dd>{financeRoleLabel(user.roles)}</dd>
+        </div>
       </dl>
 
       <AccountForm userId={user.id} fullName={user.full_name} />
 
-      <Separator />
-
       <section className="space-y-4" aria-labelledby="password-heading">
-        <h2 id="password-heading" className="text-lg font-semibold">
+        <h2 id="password-heading" className="section-title">
           Password
         </h2>
         <PasswordForm email={user.email} />
@@ -47,23 +51,15 @@ export default async function AccountPage() {
 
       {/* Owners can turn it on, and anyone else who has a device can still manage it. */}
       {(owner || devices.length > 0) && (
-        <>
-          <Separator />
-          <MfaDevices devices={devices} owner={owner} verified={!owesCode} />
-        </>
+        <MfaDevices devices={devices} owner={owner} verified={!owesCode} />
       )}
 
       {/* Everyone else picks it in Settings, which requesters can't open. */}
       {user.role === "member" && (
-        <>
-          <Separator />
-          <ThemePicker userId={user.id} />
-        </>
+        <ThemePicker userId={user.id} />
       )}
 
-      <Separator />
-
-      <SignOutButton variant="outline" className="h-11 w-full sm:w-auto sm:px-6" />
+      <SignOutButton variant="outline" className="w-full sm:w-auto sm:px-6" />
     </NarrowPage>
   );
 }

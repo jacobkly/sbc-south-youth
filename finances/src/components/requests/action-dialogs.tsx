@@ -320,7 +320,7 @@ function ActionForm({
   return (
     <form
       noValidate
-      className="space-y-4 px-4"
+      className="space-y-4 px-5"
       onSubmit={(event) => {
         event.preventDefault();
         void run();
@@ -391,14 +391,14 @@ function ActionForm({
       {/* "Go back" comes first so a PC focuses it when the dialog opens, but it shows below on phones. */}
       <div className="flex flex-col-reverse gap-2 pt-2 desktop:flex-row desktop:justify-end">
         <SheetClose asChild>
-          <Button type="button" variant="outline" className="h-11 desktop:min-w-28" disabled={pending}>
+          <Button type="button" variant="outline" className="desktop:min-w-28" disabled={pending}>
             Go back
           </Button>
         </SheetClose>
         <Button
           type="submit"
           variant={copy.destructive ? "destructive" : "default"}
-          className="h-11 desktop:min-w-28"
+          className="desktop:min-w-28"
           disabled={pending || receiptBlocked}
         >
           {pending ? "Saving…" : copy.label}

@@ -203,13 +203,12 @@ export function ImportFlow({
       </FormField>
 
       <div className="flex flex-col gap-2 desktop:flex-row">
-        <Button type="submit" className="h-11 px-6" disabled={checking || !text.trim()}>
+        <Button type="submit" disabled={checking || !text.trim()}>
           {checking ? "Checking…" : "Preview import"}
         </Button>
         <Button
           type="button"
           variant="outline"
-          className="h-11 px-6"
           disabled={checking}
           onClick={() => fileRef.current?.click()}
         >
@@ -306,7 +305,7 @@ export function ImportPreview({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {importError && (
         <Alert variant="destructive">
           <CircleAlertIcon />
@@ -315,10 +314,10 @@ export function ImportPreview({
       )}
 
       <section aria-labelledby="import-summary-heading" className="space-y-3">
-        <h2 id="import-summary-heading" className="text-lg font-semibold">
+        <h2 id="import-summary-heading" className="section-title">
           Preview
         </h2>
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 @xl/main:grid-cols-4">
           <SummaryStat label="To import" value={requestCount(toImport.length)} note={formatCents(total)} />
           <SummaryStat label="New payees" value={plan.newPayees.length.toLocaleString("en-US")} />
           <SummaryStat
@@ -334,7 +333,7 @@ export function ImportPreview({
 
       {plan.duplicates.size > 0 && (
         <div className="space-y-2">
-          <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2">
+          <div className="flex min-h-12 items-center justify-between gap-3">
             <Label htmlFor="import-skip-duplicates" className="text-base font-normal desktop:text-sm">
               Skip rows already in the app
             </Label>
@@ -393,12 +392,12 @@ export function ImportPreview({
 
       {rows.length > 0 && <MonthTotals months={monthTotals(rows)} />}
 
-      <div className="space-y-3">
+      <div>
         {plan.newPayees.length > 0 && (
           <Disclosure summary={`New payees (${plan.newPayees.length.toLocaleString("en-US")})`}>
             <ul className="divide-y">
               {plan.newPayees.map((name) => (
-                <li key={name} className="px-4 py-2.5">
+                <li key={name} className="py-2.5">
                   {name}
                 </li>
               ))}
@@ -409,7 +408,7 @@ export function ImportPreview({
           <Disclosure summary={`New tags (${newTags.length.toLocaleString("en-US")})`}>
             <ul className="divide-y">
               {newTags.map((name) => (
-                <li key={name} className="px-4 py-2.5 break-words">
+                <li key={name} className="py-2.5 break-words">
                   {name}
                 </li>
               ))}
@@ -429,10 +428,10 @@ export function ImportPreview({
       </p>
 
       <div className="flex flex-col gap-2 desktop:flex-row">
-        <Button type="button" className="h-11 px-6" disabled={blocked} onClick={confirm}>
+        <Button type="button" disabled={blocked} onClick={confirm}>
           {toImport.length > 0 ? `Import ${requestCount(toImport.length)}` : "Nothing to import"}
         </Button>
-        <Button type="button" variant="outline" className="h-11 px-6" onClick={onBack}>
+        <Button type="button" variant="outline" onClick={onBack}>
           Change the rows
         </Button>
       </div>
@@ -446,13 +445,13 @@ export function ImportPreview({
               {added ? `, plus ${added}` : ""}. To undo it later, you&apos;d undo each request one at a time.
             </SheetDescription>
           </SheetHeader>
-          <div className="flex flex-col-reverse gap-2 px-4 pt-2 desktop:flex-row desktop:justify-end">
+          <div className="flex flex-col-reverse gap-2 px-5 pt-2 desktop:flex-row desktop:justify-end">
             <SheetClose asChild>
-              <Button type="button" variant="outline" className="h-11 desktop:min-w-28" disabled={pending}>
+              <Button type="button" variant="outline" className="desktop:min-w-28" disabled={pending}>
                 Go back
               </Button>
             </SheetClose>
-            <Button type="button" className="h-11 desktop:min-w-28" disabled={pending} onClick={() => void runImport()}>
+            <Button type="button" className="desktop:min-w-28" disabled={pending} onClick={() => void runImport()}>
               {pending ? "Importing…" : "Import"}
             </Button>
           </div>
@@ -468,9 +467,9 @@ export function ImportDone({ result, onImportMore }: { result: ImportResult; onI
       <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
         <span
           aria-hidden
-          className="flex size-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
+          className="text-good"
         >
-          <CircleCheckIcon className="size-6" />
+          <CircleCheckIcon className="size-12" />
         </span>
         <div className="space-y-1" role="status">
           <h2 className="font-semibold">Imported {requestCount(result.requests)}</h2>
@@ -481,10 +480,10 @@ export function ImportDone({ result, onImportMore }: { result: ImportResult; onI
           </p>
         </div>
         <div className="flex w-full flex-col gap-2 desktop:w-auto desktop:flex-row">
-          <Button className="h-11 px-5" asChild>
+          <Button asChild>
             <Link href={queueHref({ ...DEFAULT_QUEUE_FILTERS, tab: "paid" })}>View paid requests</Link>
           </Button>
-          <Button variant="outline" className="h-11 px-5" onClick={onImportMore}>
+          <Button variant="outline" onClick={onImportMore}>
             Import more
           </Button>
         </div>
