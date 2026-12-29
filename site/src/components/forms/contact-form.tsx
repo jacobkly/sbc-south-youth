@@ -1,10 +1,11 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { contactTopics, roleChoices, takedown } from "@/content/forms";
-import { limits } from "@/lib/forms/schemas";
-import { CheckboxCard, ChoiceTiles, PrivacyNote, TextArea, TextField } from "./fields";
-import { MessageForm } from "./message-form";
+import { contactTopics, roleChoices, sent, takedown } from "@/content/forms";
+import { submitMessage } from "@/lib/forms/actions";
+import { checkMessage, limits, readMessageInput } from "@/lib/forms/schemas";
+import { Checkbox, Choices, PrivacyNote, TextArea, TextField } from "./fields";
+import { DoneHeading, FormShell } from "./form-shell";
 
 const noSubscribe = () => () => {};
 
@@ -21,26 +22,33 @@ function useTopic() {
   return id && Object.hasOwn(contactTopics, id) ? contactTopics[id] : null;
 }
 
+function check(data: FormData) {
+  const result = checkMessage("contact", readMessageInput(data));
+  return result.ok ? {} : result.errors;
+}
+
 export function ContactForm() {
   const topic = useTopic();
 
   return (
-    <MessageForm
-      kind="contact"
+    <FormShell
+      action="contact"
       submitLabel="Send message"
       finePrint={<PrivacyNote>We only use this to write back.</PrivacyNote>}
-      sent={{ againLabel: "Send another message", next: { href: "/this-week", label: "See what's on" } }}
+      check={check}
+      send={(data) => submitMessage("contact", data)}
+      done={({ firstName }: { status: "sent"; firstName: string }) => (
+        <div className="grid gap-3">
+          <DoneHeading>{sent.contact.title(firstName)}</DoneHeading>
+          <p>{sent.contact.body}</p>
+        </div>
+      )}
+      className="grid gap-6"
     >
       {(errors) => (
         <>
-          <TextField
-            label="Your name"
-            name="name"
-            autoComplete="name"
-            maxLength={limits.name}
-            error={errors.name}
-          />
-          <div className="grid gap-7 sm:grid-cols-2 sm:gap-4">
+          <TextField label="Your name" name="name" autoComplete="name" maxLength={limits.name} error={errors.name} />
+          <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
             <TextField
               label="Email"
               name="email"
@@ -62,29 +70,27 @@ export function ContactForm() {
               error={errors.phone}
             />
           </div>
-          <ChoiceTiles legend="I'm a…" name="role" choices={roleChoices} error={errors.role} />
+          <Choices legend="I’m a…" name="role" choices={roleChoices} error={errors.role} />
           {/* Remounts once the topic is known, so a link can start the message. */}
           <TextArea
             key={topic?.label ?? "blank"}
             label="Your message"
             name="message"
-            rows={6}
+            rows={5}
             limit={limits.message}
             defaultValue={topic?.message}
-            hint={topic ? `About: ${topic.label}` : undefined}
             error={errors.message}
           />
           {/* A photo link checks it, and it remounts once the topic is known. */}
-          <CheckboxCard
+          <Checkbox
             key={`reason-${topic?.label ?? "blank"}`}
             name="reason"
             value="takedown"
             label={takedown.label}
-            body={takedown.body}
             defaultChecked={topic?.takedown}
           />
         </>
       )}
-    </MessageForm>
+    </FormShell>
   );
 }

@@ -29,6 +29,8 @@ export type WeeklyGathering = {
   weekday: number;
   startTime: string;
   endTime: string;
+  /** Dates it isn't happening, like a holiday. */
+  skips?: readonly string[];
   /** A room or area at the church. Left out when it's just "the church". */
   locationName?: string;
   /** One or two sentences for the schedule and calendar files. */
@@ -88,20 +90,6 @@ export type Announcement = {
   publishAt: string;
   expiresAt: string;
   /** The label is up to 24 characters. */
-  cta?: { label: string; href: string };
-};
-
-/**
- * A Heads up note that's always true, like "bring a friend". It lives in
- * code, never expires, and shows after the posts.
- */
-export type StandingNote = {
-  id: string;
-  title: string;
-  body: string;
-  /** Where its photo comes from. `getStandingNotes()` fills in `photo`. */
-  spot?: PhotoSpot;
-  photo?: Photo;
   cta?: { label: string; href: string };
 };
 

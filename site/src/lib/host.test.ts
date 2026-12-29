@@ -8,7 +8,6 @@ import { matchHas, prepareDestination } from "next/dist/shared/lib/router/utils/
 import { describe, expect, it } from "vitest";
 import { config as proxyConfig } from "@/proxy";
 import { NO_PAGE_PATH, ON_PORTAL_HOST, portalRewrites, publicSiteUrl, siteHeaders } from "./host";
-import { COMING_SOON_PATH, gateRewrites } from "./launch-gate";
 
 type Condition = { type: "host"; value: string };
 type Rule = { source: string; has?: Condition[]; missing?: Condition[] };
@@ -33,9 +32,9 @@ function matches(rule: Rule, host: string, pathname: string): Record<string, str
  * rewrites in next.config's order. Like Next, it runs every rule in turn
  * on the path the rule before it left, not just the first match.
  */
-function route(host: string, pathname: string, { gated }: { gated: boolean }): string {
+function route(host: string, pathname: string): string {
   let path = pathname;
-  for (const rewrite of [...portalRewrites(), ...gateRewrites(gated)]) {
+  for (const rewrite of portalRewrites()) {
     const params = matches(rewrite, host, path);
     if (params === false) continue;
     path = prepareDestination({ appendParamsToQuery: true, destination: rewrite.destination, params, query: {} })
@@ -73,28 +72,27 @@ describe("the portal host", () => {
   });
 });
 
-describe.each([{ gated: false }, { gated: true }])("routing with the gate %o", (gate) => {
+describe("routing on the portal host", () => {
   it.each([
     ["/", "/portal"],
     ["/people", "/portal/people"],
     ["/people/some-id", "/portal/people/some-id"],
-    ["/coming-soon", "/portal/coming-soon"],
     ["/visit", "/portal/visit"],
   ])("serves %s on the portal host from %s", (pathname, page) => {
-    expect(route(PORTAL, pathname, gate)).toBe(page);
-    expect(route("portal.localhost:3001", pathname, gate)).toBe(page);
+    expect(route(PORTAL, pathname)).toBe(page);
+    expect(route("portal.localhost:3001", pathname)).toBe(page);
   });
 
   it("gives the portal host its own robots.txt and no sitemap", () => {
-    expect(route(PORTAL, "/robots.txt", gate)).toBe("/portal/robots.txt");
-    expect(route(PORTAL, "/sitemap.xml", gate)).toBe(PORTAL_404);
+    expect(route(PORTAL, "/robots.txt")).toBe("/portal/robots.txt");
+    expect(route(PORTAL, "/sitemap.xml")).toBe(PORTAL_404);
   });
 
   it("gives the portal host its own home screen app and icons", () => {
-    expect(route(PORTAL, "/manifest.webmanifest", gate)).toBe("/portal/manifest.webmanifest");
+    expect(route(PORTAL, "/manifest.webmanifest")).toBe("/portal/manifest.webmanifest");
     for (const icon of ["icon.png", "apple-icon.png", "icon-512.png"]) {
-      expect(route(PORTAL, `/${icon}`, gate)).toBe(`/portal/icons/${icon}`);
-      expect(route("portal.localhost:3001", `/${icon}`, gate)).toBe(`/portal/icons/${icon}`);
+      expect(route(PORTAL, `/${icon}`)).toBe(`/portal/icons/${icon}`);
+      expect(route("portal.localhost:3001", `/${icon}`)).toBe(`/portal/icons/${icon}`);
     }
   });
 
@@ -105,7 +103,7 @@ describe.each([{ gated: false }, { gated: true }])("routing with the gate %o", (
     // A page path, not a file.
     ["/iconxpng", "/portal/iconxpng"],
   ])("serves %s as %s, not a portal icon", (pathname, page) => {
-    expect(route(PORTAL, pathname, gate)).toBe(page);
+    expect(route(PORTAL, pathname)).toBe(page);
   });
 
   it.each([
@@ -118,7 +116,7 @@ describe.each([{ gated: false }, { gated: true }])("routing with the gate %o", (
   ])(
     "gives %s on the portal host the portal's 404",
     (pathname) => {
-      expect(route(PORTAL, pathname, gate)).toBe(PORTAL_404);
+      expect(route(PORTAL, pathname)).toBe(PORTAL_404);
     },
   );
 
@@ -129,42 +127,33 @@ describe.each([{ gated: false }, { gated: true }])("routing with the gate %o", (
     "/favicon.ico",
     "/opengraph-image.png",
   ])("leaves the file %s alone on the portal host", (pathname) => {
-    expect(route(PORTAL, pathname, gate)).toBe(pathname);
+    expect(route(PORTAL, pathname)).toBe(pathname);
   });
 
   it.each(["/portal", "/portal/", "/portal/people", "/portal/robots.txt", "/portal/icons/icon.png"])(
     "hides %s on every other host",
     (pathname) => {
       for (const host of [PUBLIC, "localhost:3001", "staging.sbcsouthyouth.com"]) {
-        expect(route(host, pathname, gate)).toBe(gate.gated ? COMING_SOON_PATH : NO_PAGE_PATH);
+        expect(route(host, pathname)).toBe(NO_PAGE_PATH);
       }
     },
   );
 
   it("doesn't mistake other pages for the portal", () => {
-    expect(route(PUBLIC, "/portals", gate)).not.toBe(NO_PAGE_PATH);
+    expect(route(PUBLIC, "/portals")).not.toBe(NO_PAGE_PATH);
   });
 });
 
 describe("routing on the public host", () => {
-  it("shows the full site when the gate is open", () => {
-    expect(route(PUBLIC, "/", { gated: false })).toBe("/");
-    expect(route(PUBLIC, "/visit", { gated: false })).toBe("/visit");
-    expect(route(PUBLIC, "/robots.txt", { gated: false })).toBe("/robots.txt");
+  it("shows each page at its own path", () => {
+    for (const pathname of ["/", "/visit", "/robots.txt"]) expect(route(PUBLIC, pathname)).toBe(pathname);
   });
 
   it("keeps the public site's own home screen app and icons", () => {
-    for (const gated of [false, true]) {
-      for (const file of ["/manifest.webmanifest", "/icon.png", "/apple-icon.png"]) {
-        expect(route(PUBLIC, file, { gated })).toBe(file);
-        expect(route("localhost:3001", file, { gated })).toBe(file);
-      }
+    for (const file of ["/manifest.webmanifest", "/icon.png", "/apple-icon.png"]) {
+      expect(route(PUBLIC, file)).toBe(file);
+      expect(route("localhost:3001", file)).toBe(file);
     }
-  });
-
-  it("shows coming soon when the gate is closed", () => {
-    expect(route(PUBLIC, "/", { gated: true })).toBe(COMING_SOON_PATH);
-    expect(route(PUBLIC, "/visit", { gated: true })).toBe(COMING_SOON_PATH);
   });
 });
 
@@ -190,7 +179,7 @@ describe("NO_PAGE_PATH", () => {
 });
 
 describe("siteHeaders", () => {
-  const mode = { dev: false, https: true };
+  const mode = { dev: false, https: true, indexed: true };
   const SUPABASE = "https://example-ref.supabase.co";
   const rulesFor = (host: string, pathname: string, supabaseUrl: string | null = SUPABASE) =>
     siteHeaders(mode, supabaseUrl ?? undefined).filter((rule) => matches(rule, host, pathname) !== false);
@@ -216,6 +205,18 @@ describe("siteHeaders", () => {
     for (const pathname of ["/", "/people", "/robots.txt", "/_next/static/chunks/main.js"]) {
       expect(headersFor(PORTAL, pathname)).toContainEqual({ key: "X-Robots-Tag", value: "noindex, nofollow" });
     }
+  });
+
+  it("keeps search engines off the public site too until it's indexed", () => {
+    const robots = (host: string, indexed: boolean) =>
+      siteHeaders({ ...mode, indexed }, SUPABASE)
+        .filter((rule) => matches(rule, host, "/visit") !== false)
+        .flatMap((rule) => rule.headers)
+        .filter((found) => found.key === "X-Robots-Tag")
+        .map((found) => found.value);
+    expect(robots(PUBLIC, false)).toContain("noindex, nofollow");
+    expect(robots(PUBLIC, true)).toEqual([]);
+    expect(robots(PORTAL, true)).toContain("noindex, nofollow");
   });
 
   it("adds nothing portal-only on the public host", () => {

@@ -35,3 +35,9 @@ export const site = {
 export function formatAddress(address = site.address): string {
   return `${address.street}, ${address.city}, ${address.region} ${address.postalCode}`;
 }
+
+/** The fastest way to reach a leader. */
+export const instagram = site.socials[0].href;
+
+/** The church's own statement of faith. */
+export const beliefsUrl = "https://sbchurch.net/what-we-believe";

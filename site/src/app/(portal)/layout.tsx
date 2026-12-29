@@ -9,7 +9,7 @@ import { cn } from "@/lib/portal/utils";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
-// The site's logo, the same link preview the coming-soon page uses.
+// The site's logo.
 const shareImage = { url: "/opengraph-image.png", width: 1200, height: 630, alt: "SBC South Youth logo" };
 
 export const metadata: Metadata = {

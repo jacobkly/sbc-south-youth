@@ -1,0 +1,43 @@
+/*
+ * The ribbon from the logo, running down the page. Everything is measured in
+ * hundredths of the page width (cqw), so its pieces always line up. It's
+ * always finished: scrolling only brings more of it into view.
+ */
+.front {
+  fill: var(--accent);
+}
+
+.fold {
+  fill: var(--fold);
+}
+
+.wide {
+  display: none;
+}
+
+.mark,
+.band,
+.turn {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Overlaps its neighbors by 3 px, so no hairline shows between them. */
+.band {
+  --down: 0px;
+  top: -3px;
+  height: calc(100% + 6px - var(--down));
+}
+
+@media (min-width: 768px) {
+  .wide {
+    display: block;
+  }
+
+  .phone {
+    display: none;
+  }
+}

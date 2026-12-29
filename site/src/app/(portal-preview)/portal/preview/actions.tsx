@@ -1,10 +1,10 @@
 "use server";
 
 import type { ReactNode } from "react";
-import { AgendaDay } from "@/components/site/agenda-day";
-import { AnnouncementCard } from "@/components/site/announcement-card";
 import { EventPageBody } from "@/components/site/event-page";
-import { Spotlight } from "@/components/site/spotlight";
+import { EventRow } from "@/components/site/event-row";
+import { Notice } from "@/components/site/notice";
+import { PageFrame } from "@/components/site/site-shell";
 import { formatAddress } from "@/content/site";
 import { getEvents } from "@/lib/content/loaders";
 import { todayInLA } from "@/lib/dates";
@@ -46,18 +46,11 @@ export async function renderPreview(raw: unknown): Promise<PreviewResult> {
     if (!preview.ok) return { problem: preview.problem };
     return {
       node: (
-        <>
-          <Section title="On This Week" note="While it's up.">
-            <div className="max-w-[22rem]">
-              <AnnouncementCard post={preview.post} eager />
-            </div>
+        <PageFrame>
+          <Section title="On Events and Home" note="While it's up. Home shows the newest two, pinned ones first.">
+            <Notice post={preview.post} />
           </Section>
-          <Section title="On Home" note="The newest pinned heads-up leads Home, or the newest one if none is pinned.">
-            <div className="h-[30rem] max-w-3xl">
-              <Spotlight post={preview.post} />
-            </div>
-          </Section>
-        </>
+        </PageFrame>
       ),
     };
   }
@@ -68,19 +61,18 @@ export async function renderPreview(raw: unknown): Promise<PreviewResult> {
   if (!preview.ok) return { problem: preview.problem };
 
   const now = new Date();
-  const item = eventItem(preview.event);
   return {
     node: (
-      <>
-        <Section title="On This Week" note="From 8 weeks before it starts until it ends.">
-          <ol className="max-w-3xl">
-            <AgendaDay day={{ date: item.date, items: [item] }} today={todayInLA(now)} />
+      <PageFrame>
+        <Section title="On Events" note="Until it ends.">
+          <ol>
+            <EventRow item={eventItem(preview.event)} today={todayInLA(now)} />
           </ol>
         </Section>
         <Section title="Its page" bleed>
           <EventPageBody view={oneOffEventView(preview.event, now, formatAddress())} />
         </Section>
-      </>
+      </PageFrame>
     ),
   };
 }
@@ -100,7 +92,7 @@ function Section({
   return (
     <section className="border-b border-line py-8 last:border-b-0">
       <header className="page-x mb-5">
-        <h2 className="text-eyebrow text-accent-ink uppercase">{title}</h2>
+        <h2 className="font-sans text-body font-semibold text-accent">{title}</h2>
         {note && <p className="mt-1 text-small text-muted">{note}</p>}
       </header>
       {bleed ? children : <div className="page-x">{children}</div>}

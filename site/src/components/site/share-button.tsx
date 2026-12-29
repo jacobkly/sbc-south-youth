@@ -1,9 +1,8 @@
 "use client";
 
-import { Check, Share } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Button, type ButtonSize, type ButtonVariant } from "@/components/button";
 import { copyText } from "@/lib/clipboard";
+import { textLinkClasses } from "./text-link";
 
 type Status = "idle" | "copied" | "failed";
 
@@ -14,16 +13,10 @@ type Status = "idle" | "copied" | "failed";
 export function ShareButton({
   title,
   path,
-  variant = "secondary",
-  size,
-  className,
 }: {
   title: string;
   /** The page to share, like "/events/beach-day". */
   path: string;
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  className?: string;
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const timer = useRef<number | undefined>(undefined);
@@ -48,10 +41,9 @@ export function ShareButton({
 
   return (
     <>
-      <Button variant={variant} size={size} className={className} onClick={share}>
-        {status === "copied" ? <Check aria-hidden /> : <Share aria-hidden />}
+      <button type="button" onClick={share} className={`${textLinkClasses} cursor-pointer`}>
         {status === "copied" ? "Link copied" : status === "failed" ? "Couldn't copy" : "Share"}
-      </Button>
+      </button>
       <span aria-live="polite" className="sr-only">
         {status === "copied" ? "Link copied" : status === "failed" ? "Couldn't copy the link. Copy it from the address bar." : ""}
       </span>

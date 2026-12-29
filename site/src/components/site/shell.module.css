@@ -1,0 +1,192 @@
+/* Fills any screen up to 2560 px, then stays centered. Sizes inside are in hundredths of this width (cqw). */
+.root {
+  container-type: inline-size;
+  max-width: 2560px;
+  margin-inline: auto;
+}
+
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow: clip;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+  z-index: 60;
+  padding: 1rem;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.skip:focus {
+  left: 0;
+}
+
+.header {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(1rem + env(safe-area-inset-top)) var(--gutter) 1rem;
+  font-weight: 500;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.logo svg {
+  width: 1.9rem;
+}
+
+.nav {
+  display: none;
+  gap: 2.25rem;
+}
+
+.nav a,
+.menuButton {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.nav a:hover,
+.nav [aria-current] {
+  color: var(--accent);
+}
+
+.menuButton {
+  margin-right: -0.75rem;
+  padding-inline: 0.75rem;
+  cursor: pointer;
+}
+
+/* The phone menu: the whole screen, and only links. */
+.menu {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow-y: auto;
+}
+
+.menu[open] {
+  display: flex;
+  flex-direction: column;
+  animation: open 200ms ease-out;
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+  }
+}
+
+.menuTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(1rem + env(safe-area-inset-top)) var(--gutter) 1rem;
+  font-weight: 500;
+}
+
+.menuLinks {
+  display: grid;
+  margin-block: auto;
+  padding: 1rem var(--gutter) calc(2rem + env(safe-area-inset-bottom));
+}
+
+.menuLinks a {
+  padding-block: 0.6rem;
+  font-family: var(--font-unbounded), sans-serif;
+  font-weight: 600;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+.menuLinks [aria-current] {
+  color: var(--accent);
+}
+
+.footer {
+  position: relative;
+  display: grid;
+  gap: 3.5rem;
+  margin-top: auto;
+  padding: clamp(2.5rem, 5cqw, 7rem) var(--gutter) calc(3rem + env(safe-area-inset-bottom));
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.footer a:focus-visible {
+  outline-color: var(--bg);
+}
+
+.footer h2 {
+  max-width: 10ch;
+  font-size: clamp(2rem, 5cqw, 7rem);
+  line-height: 1.02;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: 1.75rem;
+}
+
+.pages {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 0 2.5rem;
+  justify-content: start;
+  font-weight: 500;
+}
+
+.pages a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.pages a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+@media (min-width: 768px) {
+  .nav {
+    display: flex;
+  }
+
+  .menuButton {
+    display: none;
+  }
+
+  .footer {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu[open] {
+    animation: none;
+  }
+}

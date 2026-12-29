@@ -104,21 +104,23 @@ type HeaderRule = {
  * preview. The public site's lets its pages load Cloudflare Turnstile for
  * the message forms instead. Every public page allows it, since a link
  * opens a form page without a reload, and the page keeps the policy it
- * loaded with.
+ * loaded with. Until the site is indexed, every page also tells search
+ * engines to leave it out.
  */
-export function siteHeaders(mode: HeaderMode, supabaseUrl: string | undefined): HeaderRule[] {
+export function siteHeaders({ indexed, ...mode }: HeaderMode & { indexed: boolean }, supabaseUrl: string | undefined): HeaderRule[] {
   const supabase = supabaseUrl ? [new URL(supabaseUrl).origin] : [];
+  const noindex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
   const portal = { ...mode, connect: supabase, images: ["blob:", ...supabase], framesSelf: true };
   return [
     {
       source: "/:path*",
       missing: ON_PORTAL_HOST,
-      headers: securityHeaders({ ...mode, images: supabase, turnstile: true }),
+      headers: [...securityHeaders({ ...mode, images: supabase, turnstile: true }), ...(indexed ? [] : [noindex])],
     },
     {
       source: "/:path*",
       has: ON_PORTAL_HOST,
-      headers: [...securityHeaders(portal), { key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      headers: [...securityHeaders(portal), noindex],
     },
     // Comes last, so its framing headers replace the ones above. The editors frame it.
     { source: PREVIEW_PATH, has: ON_PORTAL_HOST, headers: securityHeaders({ ...portal, framedBySelf: true }) },

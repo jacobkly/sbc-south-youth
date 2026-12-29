@@ -1,10 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { give } from "./give";
 import { home } from "./home";
 import { pages } from "./pages";
-import { gatherings } from "./schedule";
 
 /** Every `.ts` and `.tsx` file under `dir`, skipping tests and local-only dev pages. */
 function sourceFiles(dir: string): string[] {
@@ -22,8 +20,8 @@ describe("site copy", () => {
     const headings = [
       ...Object.values(pages).map((page) => page.heading),
       home.hero.title,
-      home.highlights.title,
       home.friday.title,
+      home.believe.title,
     ];
     expect(headings.filter((heading) => heading.endsWith("."))).toEqual([]);
 
@@ -58,22 +56,5 @@ describe("site copy", () => {
         .map((line) => `${path}: ${line.trim()}`),
     );
     expect(told).toEqual([]);
-  });
-
-  it("puts the real Friday start time in the home headline", () => {
-    const friday = gatherings.find((gathering) => gathering.weekday === 5);
-    const [hours, minutes] = (friday?.startTime ?? "").split(":").map(Number);
-    expect(home.hero.title).toBe(`Fridays at ${hours % 12 || 12}:${String(minutes).padStart(2, "0")}`);
-  });
-
-  it("starts the home Friday timeline at the real start time", () => {
-    const friday = gatherings.find((gathering) => gathering.weekday === 5);
-    const [hours, minutes] = (friday?.startTime ?? "").split(":").map(Number);
-    expect(home.friday.stops[0].time).toBe(`${hours % 12 || 12}:${String(minutes).padStart(2, "0")} PM`);
-  });
-
-  it("gives every Give example a whole-dollar amount", () => {
-    const amounts = give.impact.map((item) => item.dollars);
-    expect(amounts.filter((dollars) => !Number.isInteger(dollars) || dollars <= 0)).toEqual([]);
   });
 });

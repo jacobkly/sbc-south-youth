@@ -56,7 +56,7 @@ describe("placementBadge", () => {
 describe("placementLabel", () => {
   it("names the place in full", () => {
     expect(placementLabel(LIBRARY, events)).toBe("Not on the site");
-    expect(placementLabel("spot:youth-cafe", events)).toBe("This Week: The Youth Cafe");
+    expect(placementLabel("spot:youth-cafe", events)).toBe("Get Involved: The Youth Cafe");
     expect(placementLabel(`event:${RETREAT}`, events)).toBe("Cover of Weekend Retreat");
   });
 
@@ -147,21 +147,20 @@ describe("postPhotoOptions", () => {
 describe("emptySpots", () => {
   it("lists the spots without a photo by page, leaving out filled ones", () => {
     const pages = emptySpots(photos);
-    expect(pages[0]).toEqual(["This Week", ["Bring a friend, also on Home", "The Youth Cafe"]]);
-    expect(pages.flatMap(([, labels]) => labels)).not.toContain("Top of the page");
+    expect(pages[0]).toEqual(["Home", ["Sunday church", "Bottom of the page"]]);
     expect(pages.flatMap(([, labels]) => labels)).toHaveLength(PHOTO_SPOTS.length - 1);
   });
 
   it("drops a page once every spot on it has a photo", () => {
-    const give = ["give-food", "give-birthdays", "give-volleyball", "give-band"].map((spot) => ({
+    const home = ["sunday-service", "home-end"].map((spot) => ({
       id: spot,
       spot,
       eventId: null,
       postId: null,
       post: null,
     }));
-    const pages = emptySpots([hero, ...give]).map(([page]) => page);
-    expect(pages).toEqual(["This Week", "Plan a Visit", "Parents & Safety"]);
+    const pages = emptySpots([hero, ...home]).map(([page]) => page);
+    expect(pages).toEqual(["Plan a Visit", "Events", "About", "Parents", "Get Involved"]);
   });
 
   it("lists every spot when nothing is placed", () => {

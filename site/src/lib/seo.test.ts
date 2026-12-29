@@ -1,31 +1,25 @@
 import { describe, expect, it } from "vitest";
 import type { SiteEvent, WeeklyGathering } from "./content/types";
-import { PAGE_PATHS, eventPaths, isIndexable, robotsFor, sitemapEntries } from "./seo";
-
-const live = { VERCEL: "1", VERCEL_ENV: "production", SITE_LIVE: "true" };
+import { isIndexable } from "./indexing";
+import { PAGE_PATHS, eventPaths, robotsFor, sitemapEntries } from "./seo";
 
 describe("isIndexable", () => {
-  it("indexes only the live production site", () => {
-    expect(isIndexable(live)).toBe(true);
-  });
-
-  it("keeps search engines out of the gated site, previews, and local builds", () => {
-    expect(isIndexable({ VERCEL: "1", VERCEL_ENV: "production" })).toBe(false);
-    expect(isIndexable({ VERCEL: "1", VERCEL_ENV: "preview", SITE_LIVE: "true" })).toBe(false);
-    expect(isIndexable({ VERCEL: "1", SITE_LIVE: "true" })).toBe(false);
-    expect(isIndexable({ SITE_LIVE: "true" })).toBe(false);
+  it("keeps search engines out until it's turned on", () => {
     expect(isIndexable({})).toBe(false);
+    expect(isIndexable({ VERCEL_ENV: "production" })).toBe(false);
+    expect(isIndexable({ SITE_INDEXED: "false" })).toBe(false);
+    expect(isIndexable({ SITE_INDEXED: "true" })).toBe(true);
   });
 });
 
 describe("robotsFor", () => {
-  it("disallows everything when the site isn't indexable", () => {
-    expect(robotsFor({ VERCEL: "1", VERCEL_ENV: "production" })).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+  it("lets crawlers in while the site is hidden, so they see each page's noindex", () => {
+    expect(robotsFor({})).toEqual({ rules: { userAgent: "*", allow: "/" } });
   });
 
-  it("allows the live site and points to the sitemap", () => {
-    expect(robotsFor(live)).toEqual({
-      rules: { userAgent: "*", allow: "/", disallow: "/coming-soon" },
+  it("points to the sitemap once search is on", () => {
+    expect(robotsFor({ SITE_INDEXED: "true" })).toEqual({
+      rules: { userAgent: "*", allow: "/" },
       sitemap: "https://sbcsouthyouth.com/sitemap.xml",
     });
   });

@@ -1,96 +1,141 @@
-import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { ButtonLink } from "@/components/button";
-import { InlineScript } from "@/components/inline-script";
-import { BentoGrid } from "@/components/site/bento-grid";
-import { FeedGuard } from "@/components/site/feed-guard";
-import { FridayTimeline } from "@/components/site/friday-timeline";
-import { HeroMedia } from "@/components/site/hero-media";
-import { NextUpCard } from "@/components/site/next-up-card";
-import { QuickActions } from "@/components/site/quick-actions";
-import { RevealScript } from "@/components/site/reveal";
+import { DirectionsLink } from "@/components/site/directions-link";
+import { MonthCalendar, everyWeek } from "@/components/site/month-calendar";
+import { Notice } from "@/components/site/notice";
+import { Photo } from "@/components/site/photo";
+import { Band, BigMark, Turn } from "@/components/site/ribbon";
+import { TextLink } from "@/components/site/text-link";
 import { home } from "@/content/home";
-import { site } from "@/content/site";
-import { getPhotos } from "@/lib/content/loaders";
-import { FEED_ID, inlineCall, refreshFeed } from "@/lib/feed-dom";
+import { friday, sunday } from "@/content/schedule";
+import { beliefsUrl, formatAddress, site } from "@/content/site";
+import { getAnnouncements, getEvents, getPhotos } from "@/lib/content/loaders";
+import { todayInLA } from "@/lib/dates";
+import { featuredItems, itemDateLabel, liveAnnouncements } from "@/lib/feed";
+import { formatClock } from "@/lib/schedule";
+import s from "./home.module.css";
 
 // The title, description, and link preview come from the root layout.
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-// Production shows /coming-soon here until launch (see src/lib/launch-gate.ts).
-export default function HomePage() {
+/** One ribbon runs down the whole page, so each section carries its own stretch of it. */
+export default async function HomePage() {
+  const { spots } = await getPhotos();
+
   return (
-    // The feed root, so Next Up and the highlights drop what's over and keep "Tonight" current.
-    <div id={FEED_ID} className="pb-16 lg:pb-24">
-      <Hero />
-      <QuickActions />
-      <FridayTimeline />
-      <div className="mt-14 lg:mt-16 xl:mt-20">
-        <BentoGrid />
-      </div>
-      <RevealScript />
-      <InlineScript html={inlineCall(refreshFeed)} />
-      <FeedGuard />
+    <>
+      <section className={s.hero} aria-labelledby="home-title">
+        <Photo photo={spots["home-hero"]} art="room" eager className={s.heroPhoto} />
+        <BigMark className={s.mark} />
+        <Band at="first" className={s.heroBand} />
+        <h1 id="home-title">{home.hero.title}</h1>
+        <div className={s.heroGo}>
+          <ButtonLink href="/visit">Plan a visit</ButtonLink>
+          <p>Youth, {everyWeek(friday)}</p>
+        </div>
+      </section>
+
+      <section className={s.friday}>
+        <Band at="first" />
+        <h2>{home.friday.title}</h2>
+        <p>{home.friday.who}</p>
+      </section>
+
+      <section className={s.sunday}>
+        <Turn to="sunday" className={s.toSunday} />
+        <Photo
+          photo={spots["sunday-service"]}
+          art="sunday"
+          sizes="(min-width: 768px) 62vw, 100vw"
+          className={s.sundayPhoto}
+        />
+        <div className={s.sundayText}>
+          <Band at="second" className={s.onlyPhone} />
+          <h2>Church, {everyWeek(sunday)}</h2>
+          <p>
+            {home.sunday.who} There’s a Slavic service at {formatClock(sunday.slavicStartTime)} too.
+          </p>
+          <address>
+            {site.address.street}
+            <br />
+            {site.address.city}, {site.address.region} {site.address.postalCode}
+          </address>
+          <DirectionsLink address={formatAddress()} />
+        </div>
+      </section>
+
+      <section className={s.dates} aria-label="Dates">
+        <Band at="second" />
+        <News />
+        <MonthCalendar />
+      </section>
+
+      <BigEvent />
+
+      <section className={s.believe}>
+        <Band at="third" />
+        <h2>{home.believe.title}</h2>
+        <p>{home.believe.body}</p>
+        <TextLink href={beliefsUrl}>What we believe</TextLink>
+      </section>
+
+      <section className={s.end} aria-hidden="true">
+        <Photo photo={spots["home-end"]} art="court" className={s.fill} />
+        <Band at="third" className={s.band} />
+        <Turn to="end" className={s.atBottom} />
+      </section>
+    </>
+  );
+}
+
+/** The two heads-ups that matter most right now, if there are any. */
+async function News() {
+  "use cache";
+  cacheLife("feed");
+
+  const news = liveAnnouncements(await getAnnouncements(), new Date()).slice(0, 2);
+  if (news.length === 0) return null;
+  return (
+    <div className={s.news}>
+      {news.map((post) => (
+        <Notice key={post.id} post={post} />
+      ))}
     </div>
   );
 }
 
-/**
- * A night-service poster in both themes: full-bleed on phones, with the
- * photo up top fading into black, and a rounded card on desktop, with the
- * photo behind everything. The scrims keep white text at AA or better.
- */
-async function Hero() {
-  const { spots } = await getPhotos();
-  const photoHeight = "h-[min(30rem,62svh)] lg:h-auto";
+/** The next event featured in the portal, like winter camp, or room for the ribbon to cross. */
+async function BigEvent() {
+  "use cache";
+  cacheLife("feed");
 
+  const now = new Date();
+  const event = featuredItems(await getEvents(), now)[0];
+  if (!event) {
+    return (
+      <div className={s.noEvent} aria-hidden="true">
+        <Band at="second" className={s.band} />
+        <Turn to="event" className={s.atBottom} />
+      </div>
+    );
+  }
+
+  const facts = [event.locationName, event.costNote].filter(Boolean);
   return (
-    <section data-theme="dark" aria-labelledby="home-title" className="lg:page-x lg:pt-4">
-      <div className="relative isolate overflow-hidden bg-bg text-fg lg:flex lg:min-h-[min(80svh,calc(100svh-7rem))] lg:items-end lg:rounded-card">
-        <HeroMedia
-          photo={spots["home-hero"]}
-          className={`absolute inset-x-0 top-0 -z-10 lg:inset-0 ${photoHeight}`}
-        />
-        {/* Phones: clear at the top, then solid black where the text starts. */}
-        <div
-          aria-hidden
-          className={`absolute inset-x-0 top-0 -z-10 bg-linear-to-b from-bg/20 via-bg/80 via-50% to-bg lg:hidden ${photoHeight}`}
-        />
-        {/* Desktop: dark behind the headline and Next Up, the photo clear up top. */}
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 hidden bg-linear-to-t from-bg/90 via-bg/45 via-45% to-bg/5 lg:block"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 hidden bg-linear-to-r from-bg/75 via-bg/25 via-55% to-transparent lg:block"
-        />
-        {/* Faded out on phones, so it doesn't end in a hard line where the page starts. */}
-        <div
-          aria-hidden
-          className="grain pointer-events-none absolute inset-0 -z-10 opacity-[0.05] mask-b-from-40% mask-b-to-90% lg:mask-none"
-        />
-
-        <div className="grid w-full gap-10 px-5 pt-[min(15rem,34svh)] pb-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end lg:gap-12 lg:p-12 xl:grid-cols-[minmax(0,1fr)_24rem] xl:p-14 2xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:p-16 3xl:p-20">
-          <div className="animate-rise motion-reduce:animate-none">
-            <p className="text-eyebrow text-accent-ink uppercase">{site.campus}</p>
-            <h1 id="home-title" className="mt-3 max-w-[11ch] font-display text-display text-balance">
-              {home.hero.title}
-            </h1>
-            <p className="mt-5 max-w-md text-pretty text-fg/85 lg:max-w-lg lg:text-lg 2xl:max-w-xl 2xl:text-xl">{home.hero.lede}</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <ButtonLink href="/visit" size="lg">
-                Plan a visit <ArrowRight aria-hidden />
-              </ButtonLink>
-              <ButtonLink href="/this-week" size="lg" variant="light">
-                This week
-              </ButtonLink>
-            </div>
-          </div>
-          <div className="animate-rise [animation-delay:120ms] motion-reduce:animate-none sm:max-w-md lg:max-w-none">
-            <NextUpCard />
-          </div>
-        </div>
+    <section className={s.bigEvent}>
+      <Photo photo={event.photo} art="camp" className={s.fill} />
+      <Band at="second" className={s.band} />
+      <Turn to="event" className={s.atBottom} />
+      <h2>{event.title}</h2>
+      <p className={s.when}>{itemDateLabel(event, todayInLA(now))}</p>
+      <ul>
+        {facts.map((fact) => (
+          <li key={fact}>{fact}</li>
+        ))}
+      </ul>
+      <div className={s.go}>
+        <ButtonLink href={`/events/${event.slug}`}>See the details</ButtonLink>
       </div>
     </section>
   );

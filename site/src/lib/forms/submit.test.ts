@@ -1,7 +1,6 @@
 import { createHmac } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { failures } from "@/content/forms";
-import { site } from "@/content/site";
 import type { FormEnv } from "@/lib/env";
 import { ELAPSED_FIELD, HONEYPOT_FIELD, MIN_FILL_MS, TURNSTILE_FIELD } from "./guard";
 import type { MessageKind } from "./schemas";
@@ -183,7 +182,7 @@ describe("handleMessage", () => {
       status: "failed",
       message: failures.notChecked,
     });
-    expect(failures.notChecked).toContain(site.email);
+    expect(failures.notChecked).toContain("Instagram");
     expect(saved).toEqual([]);
   });
 
@@ -213,14 +212,14 @@ describe("handleMessage", () => {
   it.each([
     ["Turnstile", { turnstileSecret: null }],
     ["the address salt", { ipSalt: null }],
-  ])("saves nothing, points to email, and reports it when %s isn't set up", async (_, missing) => {
+  ])("saves nothing, points to Instagram, and reports it when %s isn't set up", async (_, missing) => {
     const { deps, saved, verified, reports } = fakes({ env: () => ({ ...READY, ...missing }) });
 
     expect(await handleMessage("contact", form(person), deps)).toEqual({
       status: "failed",
       message: failures.notSetUp,
     });
-    expect(failures.notSetUp).toContain(site.email);
+    expect(failures.notSetUp).toContain("Instagram");
     expect(saved).toEqual([]);
     expect(verified).toEqual([]);
     expect(reports).toEqual([

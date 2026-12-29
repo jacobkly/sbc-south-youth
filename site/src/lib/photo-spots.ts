@@ -19,15 +19,13 @@ export type PhotoSpotInfo = {
 // In the order the site's nav goes, so each page's spots stay together.
 export const PHOTO_SPOTS = [
   { spot: "home-hero", page: "Home", label: "Top of the page", short: "Home" },
-  { spot: "bring-a-friend", page: "This Week", label: "Bring a friend, also on Home", short: "Bring a friend" },
-  { spot: "youth-cafe", page: "This Week", label: "The Youth Cafe", short: "Youth Cafe" },
+  { spot: "sunday-service", page: "Home", label: "Sunday church", short: "Sunday church" },
+  { spot: "home-end", page: "Home", label: "Bottom of the page", short: "Home" },
   { spot: "weekly-youth", page: "Plan a Visit", label: "Friday youth", short: "Friday youth" },
-  { spot: "entrance", page: "Plan a Visit", label: "The entrance, also on Parents", short: "Entrance" },
-  { spot: "parents-photos", page: "Parents & Safety", label: "Photos and your student", short: "Parents" },
-  { spot: "give-food", page: "Give", label: "Friday night food", short: "Give" },
-  { spot: "give-birthdays", page: "Give", label: "Birthday treats", short: "Give" },
-  { spot: "give-volleyball", page: "Give", label: "Volleyball days", short: "Give" },
-  { spot: "give-band", page: "Give", label: "Wide photo, big screens only", short: "Give" },
+  { spot: "events-top", page: "Events", label: "Top of the page", short: "Events" },
+  { spot: "about-top", page: "About", label: "Top of the page", short: "About" },
+  { spot: "parents-photos", page: "Parents", label: "Top of the page", short: "Parents" },
+  { spot: "youth-cafe", page: "Get Involved", label: "The Youth Cafe", short: "Youth Cafe" },
 ] as const satisfies readonly PhotoSpotInfo[];
 
 export type PhotoSpot = (typeof PHOTO_SPOTS)[number]["spot"];

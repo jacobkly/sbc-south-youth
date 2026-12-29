@@ -2,45 +2,28 @@
  * The Privacy page. The form lists must match what the forms actually
  * ask for, so update this file whenever a form field changes.
  *
- * TODO(leadership): approve the wording, the retention period, and the
+ * TODO(leadership): approve the wording, how long we keep things, and the
  * date below.
  */
 
-export type FormPrivacy = {
-  name: string;
-  href: string;
-  collects: string[];
-  why: string;
-};
+export type FormPrivacy = { name: string; collects: string; why: string; kept: string };
 
 export const privacy = {
-  updated: "2026-09-28",
-  retentionMonths: 12,
+  updated: "2026-12-29",
 
   forms: [
     {
       name: "Contact",
-      href: "/contact",
-      collects: ["Name", "Email", "Phone (optional)", "Student, parent, or other", "Your message"],
-      why: "So we can write back.",
+      collects: "Your name, your email, a phone number if you give one, who you are, and your message.",
+      why: "So we can write back. Only the leaders who answer messages can read it.",
+      kept: "We delete it 12 months after we’ve answered.",
     },
     {
-      name: "Plan a visit",
-      href: "/visit#coming",
-      collects: ["Name", "Email or phone", "A note (optional)"],
-      why: "So a leader can look out for you on your first night.",
-    },
-    {
-      name: "Join the group chat",
-      href: "/connect#join",
-      collects: ["Name", "Email or phone", "High school, college, or not in school (optional)"],
-      why: "So a leader can add you to the chat.",
-    },
-    {
-      name: "Serve",
-      href: "/connect#serve",
-      collects: ["Name", "Email or phone", "Areas you'd like to help in", "A note (optional)"],
-      why: "So a leader can follow up.",
+      name: "Event sign-ups",
+      collects:
+        "Your name, phone number, email if you give one, age group, and an emergency contact. If you’re under 18, a parent’s name and phone number too.",
+      why: "So we can save your spot, and reach the right person if something happens. Only the people running sign-ups can read it.",
+      kept: "We delete it 60 days after the event.",
     },
   ] satisfies FormPrivacy[],
 };

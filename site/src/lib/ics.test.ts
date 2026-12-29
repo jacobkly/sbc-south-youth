@@ -123,6 +123,14 @@ describe("calendarFile", () => {
     expect(lines).toContain("URL:https://sbcsouthyouth.com/events/pizza");
   });
 
+  it("leaves out the weeks a weekly night is off", () => {
+    const { when } = weekly;
+    if (when.kind !== "weekly") throw new Error("expected a weekly night");
+    const lines = unfold(calendarFile([{ ...weekly, when: { ...when, skips: ["2026-11-25"] } }], { stamp }));
+    expect(lines).toContain("EXDATE;TZID=America/Los_Angeles:20261125T190000");
+    expect(unfold(calendarFile([weekly], { stamp })).some((line) => line.startsWith("EXDATE"))).toBe(false);
+  });
+
   it("keeps a weekly night at the same LA time across daylight saving", () => {
     const lines = unfold(calendarFile([weekly], { stamp }));
     expect(lines).toContain("DTSTART;TZID=America/Los_Angeles:20261028T190000");

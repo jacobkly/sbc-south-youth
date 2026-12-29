@@ -48,7 +48,7 @@ describe("PHOTO_SPOTS", () => {
 describe("isPhotoSpot", () => {
   it("knows the site's spots", () => {
     expect(isPhotoSpot("home-hero")).toBe(true);
-    expect(isPhotoSpot("give-band")).toBe(true);
+    expect(isPhotoSpot("youth-cafe")).toBe(true);
   });
 
   it("turns away anything else", () => {
@@ -62,7 +62,7 @@ describe("isPhotoSpot", () => {
 describe("spotsByPage", () => {
   it("lists every spot once, under its page, in the site's order", () => {
     const pages = spotsByPage();
-    expect(pages.map(([page]) => page)).toEqual(["Home", "This Week", "Plan a Visit", "Parents & Safety", "Give"]);
+    expect(pages.map(([page]) => page)).toEqual(["Home", "Plan a Visit", "Events", "About", "Parents", "Get Involved"]);
     expect(pages.flatMap(([, spots]) => spots)).toEqual(PHOTO_SPOTS);
   });
 });

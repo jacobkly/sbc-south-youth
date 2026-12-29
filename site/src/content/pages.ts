@@ -17,59 +17,58 @@ export type PageCopy = {
 };
 
 export const pages = {
-  thisWeek: {
-    path: "/this-week",
-    title: "This Week",
-    description: "Friday nights, events, and announcements for the next few weeks.",
-    heading: "Events and news",
-  },
   visit: {
     path: "/visit",
     title: "Plan a Visit",
-    description: "Fridays at 7:30 pm. Where to park, which doors to use, and what your first night looks like.",
+    description: "Youth is Fridays at 7:30 PM. Where to park, what the night looks like, and what to expect.",
     heading: "Your first Friday",
   },
-  connect: {
-    path: "/connect",
-    title: "Connect & Serve",
-    description: "Join the group chat once you're coming regularly, and find a place to serve.",
-    heading: "After your first Friday",
+  thisWeek: {
+    path: "/this-week",
+    title: "Events",
+    description: "What’s coming up at SBC South Youth, and a calendar you can add to your phone.",
+    heading: "What’s coming up",
+  },
+  about: {
+    path: "/about",
+    title: "About",
+    description: "What we believe, who youth is for, and when the whole church meets.",
+    heading: "About us",
   },
   parents: {
     path: "/parents",
-    title: "Parents & Safety",
-    description:
-      "How we look after students, what a typical night looks like, drop-off and pick-up, and how to reach a leader.",
-    heading: "What parents should know",
+    title: "Parents",
+    description: "Pick-up times, who leads youth, and how to reach us.",
+    heading: "For parents",
   },
-  leaders: {
-    path: "/leaders",
-    title: "Leaders",
-    description: "The people who lead youth on Friday nights.",
-    heading: "Youth leaders",
-  },
-  give: {
-    path: "/give",
-    title: "Give",
-    description: "Give to SBC South Youth, and see what your gift pays for: Friday night food, birthdays, and events.",
-    heading: "Food, birthdays, and volleyball",
+  connect: {
+    path: "/connect",
+    title: "Get Involved",
+    description: "Ways to serve, Bible studies, and the group chat.",
+    heading: "Get involved",
   },
   contact: {
     path: "/contact",
     title: "Contact",
-    description: "Questions about Fridays, events, or anything else? Send us a message.",
-    heading: "Send us a message",
+    description: "Message SBC South Youth on Instagram, or write to us here.",
+    heading: "Say hi",
+  },
+  give: {
+    path: "/give",
+    title: "Give",
+    description: "How to give to SBC South Youth, and what it goes toward.",
+    heading: "Give",
   },
   privacy: {
     path: "/privacy",
     title: "Privacy",
-    description: "What our forms collect, why we ask, and how long we keep it.",
+    description: "What our forms ask for, why, and how long we keep it.",
     heading: "Privacy",
   },
   links: {
     path: "/links",
     title: "Links",
-    description: "This week, plan a visit, join the chat, and everywhere else to find SBC South Youth.",
+    description: "Plan a visit, see what’s coming up, and find SBC South Youth on Instagram.",
     heading: "SBC South Youth",
   },
 } satisfies Record<string, PageCopy>;

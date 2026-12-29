@@ -36,15 +36,15 @@ npm run build
 - **Heads-ups and events** live in the database's `site` schema. The server reads them with the secret key through `site.public_posts()` and `site.public_events()`, which return only what's live. Pages get them from `src/lib/content/loaders.ts`, which caches them for 5 minutes under the `posts` and `events` tags. Site editors write heads-ups and events in the portal, and each change refreshes the `posts` or `events` tag, so Home, This Week, event pages, and the calendar feed show it on their next load.
 - **An event's page** is `/events/<slug>`. The slug follows the title while the event is a draft, and the portal keeps it fixed once the event is published, so shared links keep working. Its short description goes into the page's meta description, after the day, time, and place, for link previews and search results.
 - **Without the database,** a build still finishes, and pages show their empty states. Once the site is running, a failed read keeps serving the last good page until the database answers again.
-- **A cancelled event** keeps its page, with a banner and the reason, and drops off This Week and Home. Only a published event can be cancelled, and a trigger blocks cancelling a draft, which is deleted instead. Putting a cancelled event back on clears its reason.
+- **A cancelled event** keeps its page, with a banner and the reason, and drops off Events and Home. Only a published event can be cancelled, and a trigger blocks cancelling a draft, which is deleted instead. Putting a cancelled event back on clears its reason.
 - **The calendar feed** (`/calendar.ics`) lists the weekly nights and every event that ended less than 30 days ago or hasn't ended yet. Each event's UID comes from its id (`event-<id>@sbcsouthyouth.com`), and its `SEQUENCE` goes up with every edit, so subscribed calendars update it in place. A cancelled event stays in the feed as `STATUS:CANCELLED`, with "Cancelled:" in its title. The feed is cached for 15 minutes, and an event change refreshes it through the `events` tag.
 - **Fake events and heads-ups** come from `supabase/seed.sql`. The seed has no photos, so pages show generated art until you add some in the portal.
 
 ## Form messages
 
-The Visit, Join, Serve, and Contact forms check their answers on the page and again in a server action, with the same rules from `src/lib/forms/schemas.ts`. The action (`src/lib/forms/actions.ts`) hands each send to `src/lib/forms/submit.ts`, which runs the steps below and is tested with fakes.
+The Contact form is the site's one message form, since most people write on Instagram. The database and the portal still take the older Visit, Join, and Serve messages. The form checks its answers on the page and again in a server action, with the same rules from `src/lib/forms/schemas.ts`. The action (`src/lib/forms/actions.ts`) hands each send to `src/lib/forms/submit.ts`, which runs the steps below and is tested with fakes.
 
-- **Bots:** a hidden honeypot field and a minimum fill time catch simple bots, which get the same "sent" a person does. Cloudflare Turnstile checks everyone else. Its widget (`src/components/forms/turnstile.tsx`) runs out of sight as soon as a form shows and only asks for a click when Cloudflare wants one, and the server checks the token with Cloudflare before saving. When the check fails or never loads, the form says it didn't send and offers the email instead.
+- **Bots:** a hidden honeypot field and a minimum fill time catch simple bots, which get the same "sent" a person does. Cloudflare Turnstile checks everyone else. Its widget (`src/components/forms/turnstile.tsx`) runs out of sight as soon as a form shows and only asks for a click when Cloudflare wants one, and the server checks the token with Cloudflare before saving. When the check fails or never loads, the form says it didn't send and points to Instagram instead.
 - **Saving:** the server calls `site.submit_message()` with the secret key. It checks the fields again, keeps only the ones each form takes, and queues the alert email. A full outbox never stops a message saving. The Contact form's "take down a photo" box, which `/contact?topic=photo-removal` checks, files the message as a takedown.
 - **Rate limit:** the server sends an HMAC of the sender's IP address keyed with `FORM_IP_SALT`, never the address. A 6th message in an hour from the same hash is refused with HTTP 429, the form says to try again in an hour, and the hashes are deleted after 24 hours.
 - **Alerts:** each message emails `YOUTH_INBOX_EMAIL` with the whole message and a link to it in the portal. Its Reply-To is the sender's email, so a leader can answer from the email, or the email says to call or text when the sender left only a phone number. The server sends it with Next's `after()` once the person has their answer, because the database's nudge only reaches production. With email off, no alert is queued, and the message waits for the daily digest.
@@ -74,14 +74,13 @@ Site photos live in Supabase, so site editors can change them from the portal wi
 - **Showing:** `src/components/site/photo.tsx` draws a plain `<img>` with both files in its `srcset`, so the browser picks the size it needs straight from Storage, and nothing goes through Next's image optimizer. A spot with no photo shows generated art instead, everywhere, launch included. Link previews draw an event's or Home's photo into the image, but they can only read JPEG, so a WebP photo falls back to the art there.
 - **Security headers:** the portal's policy lets images load from the Supabase project, for photos and profile pictures, and from `blob:`, for previews of a picked photo. The public site's allows its own images and the Supabase project, for placed photos. The headers come from `next.config.ts`, so restart `npm run dev` after changing them.
 
-## Launch gate
+## Search engines
 
-Until launch, production shows the coming-soon page for every page. Previews and local builds show the full site.
+Anyone with a link can open the site, but it stays out of search results until it's ready.
 
-- The gate is decided at build time in `src/lib/launch-gate.ts`: a Vercel build that isn't a preview is gated unless `SITE_LIVE` is `true`.
-- The gate never applies to the portal host, so leaders can use the portal before the site launches.
-- To launch, set `SITE_LIVE=true` on the site's Vercel project (Production) and redeploy.
-- To check the gate locally, build with `VERCEL=1 VERCEL_ENV=production npm run build`, then `npm start`.
+- Until `SITE_INDEXED=true` is set where the site is built, every public response carries `X-Robots-Tag: noindex, nofollow`, each page says the same in its metadata, and the sitemap is empty. `src/lib/indexing.ts` decides it at build time.
+- `robots.txt` lets crawlers in either way. A search engine has to load a page to see its noindex, and apps that show link previews obey `robots.txt` too.
+- The portal is never indexed.
 
 ## Leader portal
 
@@ -162,12 +161,12 @@ Vercel previews of the `dev` branch are staging. Staging shares production's dat
 
 ## Environment variables
 
-The public site needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` for heads-ups, events, and form messages, and the Turnstile keys and `FORM_IP_SALT` for the forms to save. Without them it still builds, with no heads-ups or events showing, generated art in place of photos, and forms that point people to the email instead. Pages show a placeholder when any other one is missing. `.env.example` explains each variable in more detail.
+The public site needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` for heads-ups, events, and form messages, and the Turnstile keys and `FORM_IP_SALT` for the forms to save. Without them it still builds, with no heads-ups or events showing, generated art in place of photos, and forms that point people to Instagram instead. Pages show a placeholder when any other one is missing. `.env.example` explains each variable in more detail.
 
 | Variable | Used for |
 | --- | --- |
-| `SITE_LIVE` | `true` opens the launch gate (read at build time) |
-| `GIVE_CASHTAG` | The Cash App cashtag on the Give page, like `$ExampleYouth`. Without it, Give shows a "coming soon" card and the Give buttons stay hidden |
+| `SITE_INDEXED` | `true` lets search engines list the site (read at build time) |
+| `GIVE_CASHTAG` | The Cash App cashtag on the Give page, like `$ExampleYouth`. Without it, the Give page says to ask a leader |
 | `CHURCH_TEXT_NUMBER` | A church-owned number that takes texts, for "let us know you're coming". Never a leader's personal cell |
 | `NEXT_PUBLIC_SUPABASE_URL` | The Supabase project's URL (heads-ups, events, photos, and the portal) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The publishable key. Safe in the browser, since row-level security decides access |
