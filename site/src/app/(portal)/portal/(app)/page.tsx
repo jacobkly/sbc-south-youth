@@ -37,6 +37,8 @@ export default async function PortalHome() {
   const firstName = user.full_name.trim().split(/\s+/)[0];
   const isOwner = user.roles.includes("owner");
   const financesUrl = canUseFinances(user.roles) ? readPortalEnv().financesUrl : null;
+  // storage_summary() leaves out requesters and the Attendance role, which have nothing to upload here.
+  const storage = hasRole(user.roles, "finance_viewer", "site_editor", "site_messages");
 
   return (
     <div className="space-y-12">
@@ -77,19 +79,21 @@ export default async function PortalHome() {
         </section>
 
         <div className="space-y-12">
-          <section aria-labelledby="storage-heading" className="space-y-4">
-            <div className="space-y-1">
-              <h2 id="storage-heading" className="section-title">
-                Storage
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                The free plan&apos;s space for files and data, shared by the site and finances.
-              </p>
-            </div>
-            <Suspense fallback={<StorageBarSkeleton />}>
-              <HomeStorage />
-            </Suspense>
-          </section>
+          {storage && (
+            <section aria-labelledby="storage-heading" className="space-y-4">
+              <div className="space-y-1">
+                <h2 id="storage-heading" className="section-title">
+                  Storage
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  The free plan&apos;s space for files and data, shared by the site and finances.
+                </p>
+              </div>
+              <Suspense fallback={<StorageBarSkeleton />}>
+                <HomeStorage />
+              </Suspense>
+            </section>
+          )}
 
           {isOwner && (
             <section aria-labelledby="backup-heading" className="space-y-4">
