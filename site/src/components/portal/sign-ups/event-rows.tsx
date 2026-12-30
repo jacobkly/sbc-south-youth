@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
 import { cn } from "cn";
-import { LinkRow, ROW, ROW_DETAIL, ROW_PRESS, ROW_TITLE, StatusWord } from "@/components/portal/rows";
+import { ROW, ROW_DETAIL, ROW_PRESS, ROW_TITLE, StatusWord } from "@/components/portal/rows";
 import type { IsoDate } from "@/lib/dates";
 import { whenLabel } from "@/lib/portal/events/list";
 import { signUpsHref, spotsText, stateOf, toCheckText, type SignUpEvent } from "@/lib/portal/sign-ups/list";
-import type { EventBasics } from "@/lib/portal/sign-ups/queries";
 
 /** Events that have sign-ups, each opening its list of people. */
 export function SignUpEventRows({ events, now, today }: { events: SignUpEvent[]; now: Date; today: IsoDate }) {
@@ -33,23 +32,6 @@ export function SignUpEventRows({ events, now, today }: { events: SignUpEvent[];
           </li>
         );
       })}
-    </ul>
-  );
-}
-
-/** Coming events without sign-ups, each opening the form that starts them. */
-export function OtherEventRows({ events, today }: { events: EventBasics[]; today: IsoDate }) {
-  return (
-    <ul>
-      {events.map((event) => (
-        <li key={event.id}>
-          <LinkRow
-            href={`/forms/${event.id}/settings`}
-            title={event.title}
-            detail={`${whenLabel(event, today)}${event.status === "draft" ? " · Draft" : ""}`}
-          />
-        </li>
-      ))}
     </ul>
   );
 }

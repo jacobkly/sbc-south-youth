@@ -16,6 +16,7 @@ import { EventPhoto } from "@/components/portal/events/event-photo";
 import { describedBy, FormField } from "@/components/portal/form-field";
 import type { AddedPhoto } from "@/components/portal/photos/photo-upload";
 import { PreviewPane } from "@/components/portal/preview/preview-pane";
+import { firstSignUpError, SignUpFields, SignUpSwitch } from "@/components/portal/sign-ups/sign-up-fields";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
 import { Input } from "@/components/portal/ui/input";
@@ -33,6 +34,13 @@ import { formValues, type SaveIntent } from "@/lib/portal/events/save";
 import { checkEvent, checkWhen, EVENT_LIMITS, type EventErrors, type EventValues } from "@/lib/portal/events/schema";
 import { slugify } from "@/lib/portal/events/slug";
 import { removePhoto } from "@/lib/portal/photos/actions";
+import {
+  checkSettings,
+  settingsValues,
+  signUpCost,
+  type SettingsErrors,
+  type SettingsValues,
+} from "@/lib/portal/sign-ups/settings";
 
 type Done = Extract<SaveResult, { status: "done" }>;
 
@@ -69,6 +77,8 @@ const characters = (value: string, limit: number) =>
  * Writes an event, or changes one. Moving the start moves the end with it,
  * so the event keeps its length. A draft's link follows its title until
  * it's published, then stays put so shared links and calendars keep working.
+ * On a wide screen the preview sits beside the form and follows along.
+ * Everywhere else it's a tab.
  */
 export function EventForm({
   id,
@@ -79,6 +89,7 @@ export function EventForm({
   slug,
   nightsOff,
   otherFeatured,
+  signUps: initialSignUps,
   nowIso,
   siteUrl,
   copied,
@@ -99,6 +110,8 @@ export function EventForm({
   nightsOff: IsoDate[];
   /** The other events that could have the big spot on Home. */
   otherFeatured: FeaturedEvent[];
+  /** Its sign-ups, and how many people have a spot. Null for anyone but an owner, who can't see them. */
+  signUps: { values: SettingsValues; taken: number } | null;
   /** The server's clock, so the first render matches it. */
   nowIso: string;
   /** The public site, for its link and the event's page. */
@@ -114,6 +127,8 @@ export function EventForm({
   const [youthPick, setYouthPick] = useState<boolean | null>(null);
   // The photo the saved event has. Any other one here is only uploaded so far.
   const savedPhoto = useRef(initialPhoto?.id ?? null);
+  const [signUps, setSignUps] = useState(initialSignUps?.values ?? null);
+  const [signUpErrors, setSignUpErrors] = useState<SettingsErrors>({});
   const [errors, setErrors] = useState<EventErrors>({});
   const [alert, setAlert] = useState<string | null>(null);
   const [saved, setSaved] = useState<Done | null>(null);
@@ -122,6 +137,7 @@ export function EventForm({
   const [tab, setTab] = useState("edit");
   // The preview loads the first time it's opened, then stays ready.
   const [previewed, setPreviewed] = useState(false);
+  const { tabsRef, beside } = useBeside();
   const [pending, startTransition] = useTransition();
   const doneHeading = useRef<HTMLHeadingElement>(null);
   const startingOver = useRef(false);
@@ -145,10 +161,23 @@ export function EventForm({
   const link = `${host}/events/${slug ?? slugify(values.title)}`;
   const dayNote = "errors" in times ? "" : `, ${formatLongDate(laDateOf(times.starts_at), todayInLA(now))}`;
   const published = state === "upcoming" || state === "happening";
+  const taken = initialSignUps?.taken ?? 0;
+  const takesSignUps = signUps?.isOpen === true;
+  // With sign-ups on, their price is the cost, here and on the site.
+  const shown = signUps && takesSignUps ? { ...values, costNote: signUpCost(signUps) } : values;
 
   function set<K extends keyof EventValues>(field: K, value: EventValues[K]) {
     setValues((current) => ({ ...current, [field]: value }));
     if (field in FIELD_IDS) clearError(field as keyof EventErrors);
+    setSaved(null);
+  }
+
+  function setSignUp<K extends keyof SettingsValues>(field: K, value: SettingsValues[K]) {
+    setSignUps((current) => current && { ...current, [field]: value });
+    // Taking the price out makes it free, which settles a missing way to pay too.
+    setSignUpErrors((current) =>
+      field === "isOpen" ? {} : { ...current, [field]: undefined, ...(field === "price" && { howToPay: undefined }) },
+    );
     setSaved(null);
   }
 
@@ -171,13 +200,16 @@ export function EventForm({
     });
   }
 
-  function showErrors(found: EventErrors) {
-    setErrors(found);
-    const first = FIELD_ORDER.find((field) => found[field]);
-    if (!first) return;
+  function showErrors(found: EventErrors, foundSignUps: SettingsErrors) {
     // The field has to be on screen to take focus.
-    flushSync(() => setTab("edit"));
-    document.getElementById(FIELD_IDS[first])?.focus();
+    flushSync(() => {
+      setErrors(found);
+      setSignUpErrors(foundSignUps);
+      setTab("edit");
+    });
+    const field = FIELD_ORDER.find((each) => found[each]);
+    const first = field ? FIELD_IDS[field] : firstSignUpError(foundSignUps);
+    if (first) document.getElementById(first)?.focus();
   }
 
   function openTab(next: string) {
@@ -198,9 +230,13 @@ export function EventForm({
   function submit(intent: SaveIntent) {
     setAlert(null);
     setSaved(null);
-    const check = checkEvent(values, { now: new Date() });
-    if (!check.ok) {
-      showErrors(check.errors);
+    const check = checkEvent(shown, { now: new Date() });
+    // Its last day depends on when the event starts, so that waits until the times are right.
+    const signUpCheck =
+      signUps && takesSignUps && !("errors" in times) ? checkSettings(signUps, times.starts_at, taken) : null;
+    const signUpProblems = signUpCheck && !signUpCheck.ok ? signUpCheck.errors : {};
+    if (!check.ok || Object.keys(signUpProblems).length > 0) {
+      showErrors(check.ok ? {} : check.errors, signUpProblems);
       return;
     }
 
@@ -208,12 +244,19 @@ export function EventForm({
     startTransition(async () => {
       let result: SaveResult;
       try {
-        result = await saveEvent(id, values, intent, photo?.id ?? null, nights.length > 0 ? youthPick : null);
+        result = await saveEvent(
+          id,
+          values,
+          intent,
+          photo?.id ?? null,
+          nights.length > 0 ? youthPick : null,
+          signUps,
+        );
       } catch {
         setAlert("Couldn't save the event. Check your connection and try again.");
         return;
       }
-      if (result.status === "invalid") showErrors(result.errors);
+      if (result.status === "invalid") showErrors(result.errors, result.signUpErrors ?? {});
       else if (result.status === "failed") setAlert(result.message);
       else if (id === null) setDone(result);
       else {
@@ -229,6 +272,8 @@ export function EventForm({
     setValues(formValues(null));
     setPhoto(null);
     setYouthPick(null);
+    setSignUps(initialSignUps && settingsValues(null));
+    setSignUpErrors({});
     setErrors({});
     setAlert(null);
     setTab("edit");
@@ -254,6 +299,25 @@ export function EventForm({
   const busy = readOnly || pending;
   const startError = errors.startDate ?? errors.startTime;
   const endError = errors.endDate ?? errors.endTime;
+  const costField = (
+    <FormField
+      id={FIELD_IDS.costNote}
+      label="Cost"
+      optional
+      hint="Like “Free” or “$40, due Nov 1”."
+      error={errors.costNote}
+    >
+      <Input
+        id={FIELD_IDS.costNote}
+        autoComplete="off"
+        maxLength={EVENT_LIMITS.costNote}
+        value={values.costNote}
+        aria-invalid={errors.costNote ? true : undefined}
+        aria-describedby={describedBy(FIELD_IDS.costNote, errors.costNote, true)}
+        onChange={(event) => set("costNote", event.target.value)}
+      />
+    </FormField>
+  );
 
   return (
     <div className="space-y-7">
@@ -267,13 +331,23 @@ export function EventForm({
       )}
 
       <form noValidate onSubmit={(event) => event.preventDefault()} className="space-y-12">
-        <Tabs value={tab} onValueChange={openTab} className="gap-7">
-          <TabsList variant="text">
-            <TabsTrigger value="edit">Edit</TabsTrigger>
-            <TabsTrigger value="preview">Preview</TabsTrigger>
-          </TabsList>
+        <Tabs
+          value={tab}
+          onValueChange={openTab}
+          className="gap-7 @5xl/main:grid @5xl/main:grid-cols-[minmax(0,1fr)_25rem] @5xl/main:gap-x-16 @5xl/main:gap-y-12"
+        >
+          <div ref={tabsRef} className="@5xl/main:hidden">
+            <TabsList variant="text">
+              <TabsTrigger value="edit">Edit</TabsTrigger>
+              <TabsTrigger value="preview">Preview</TabsTrigger>
+            </TabsList>
+          </div>
 
-          <TabsContent value="edit" forceMount className="text-base data-[state=inactive]:hidden">
+          <TabsContent
+            value="edit"
+            forceMount
+            className="text-base data-[state=inactive]:hidden @5xl/main:data-[state=inactive]:block"
+          >
             <fieldset disabled={busy} className="min-w-0 space-y-12">
               <FormField
                 id={FIELD_IDS.title}
@@ -403,7 +477,7 @@ export function EventForm({
 
               <section aria-labelledby="event-where-heading" className="space-y-7">
                 <h2 id="event-where-heading" className="section-title">
-                  Where and how much
+                  {signUps ? "Where" : "Where and how much"}
                 </h2>
 
                 <FormField
@@ -444,24 +518,34 @@ export function EventForm({
                   />
                 </FormField>
 
-                <FormField
-                  id={FIELD_IDS.costNote}
-                  label="Cost"
-                  optional
-                  hint="Like “Free” or “$40, due Nov 1”."
-                  error={errors.costNote}
-                >
-                  <Input
-                    id={FIELD_IDS.costNote}
-                    autoComplete="off"
-                    maxLength={EVENT_LIMITS.costNote}
-                    value={values.costNote}
-                    aria-invalid={errors.costNote ? true : undefined}
-                    aria-describedby={describedBy(FIELD_IDS.costNote, errors.costNote, true)}
-                    onChange={(event) => set("costNote", event.target.value)}
-                  />
-                </FormField>
+                {!signUps && costField}
               </section>
+
+              {signUps && (
+                <section aria-labelledby="event-sign-ups-heading" className="space-y-7">
+                  <h2 id="event-sign-ups-heading" className="section-title">
+                    Cost and sign-ups
+                  </h2>
+                  <SignUpSwitch
+                    on={takesSignUps}
+                    taken={taken}
+                    disabled={busy}
+                    onChange={(on) => setSignUp("isOpen", on)}
+                  />
+                  {takesSignUps ? (
+                    <SignUpFields
+                      values={signUps}
+                      errors={signUpErrors}
+                      lastDay={"errors" in times ? undefined : laDateOf(times.starts_at)}
+                      taken={taken}
+                      disabled={busy}
+                      onChange={setSignUp}
+                    />
+                  ) : (
+                    costField
+                  )}
+                </section>
+              )}
 
               <section aria-labelledby="event-about-heading" className="space-y-7">
                 <h2 id="event-about-heading" className="section-title">
@@ -537,84 +621,103 @@ export function EventForm({
             </fieldset>
           </TabsContent>
 
-          <TabsContent value="preview" forceMount className="text-base data-[state=inactive]:hidden">
-            {previewed && (
+          <TabsContent
+            value="preview"
+            forceMount
+            className="text-base data-[state=inactive]:hidden @5xl/main:sticky @5xl/main:top-10 @5xl/main:col-start-2 @5xl/main:row-span-2 @5xl/main:row-start-1 @5xl/main:block! @5xl/main:max-h-[calc(100dvh-5rem)] @5xl/main:self-start @5xl/main:overflow-y-auto @5xl/main:[scrollbar-width:thin]"
+          >
+            {(previewed || beside) && (
               <PreviewPane
-                request={{ kind: "event", values, id, slug, photoId: photo?.id ?? null }}
-                active={tab === "preview"}
+                request={{ kind: "event", values: shown, id, slug, photoId: photo?.id ?? null }}
+                active={beside || tab === "preview"}
+                live={beside}
               />
             )}
           </TabsContent>
-        </Tabs>
 
-        {/* Saving works from either tab. */}
-        <fieldset disabled={busy} className="min-w-0 space-y-7">
-          <p className="break-words text-muted-foreground">
-            {!published && `Publishing puts it on Events and on the calendar${dayNote}. `}
-            {published ? "Its page stays at " : "Its page will be "}
-            <span className="font-medium text-foreground">{link}</span>
-            {published
-              ? ", even if the title changes, so links people shared keep working."
-              : state === "draft" || id === null
-                ? ". It follows the title until it's published."
-                : "."}
-          </p>
-
-          {alert && (
-            <Alert variant="destructive">
-              <CircleAlertIcon />
-              <AlertDescription>{alert}</AlertDescription>
-            </Alert>
-          )}
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button type="button" size="lg" onClick={() => submit("publish")}>
+          {/* Saving works from either tab. */}
+          <fieldset disabled={busy} className="mt-5 min-w-0 space-y-7 @5xl/main:mt-0">
+            <p className="break-words text-muted-foreground">
+              {!published && `Publishing puts it on Events and on the calendar${dayNote}. `}
+              {published ? "Its page stays at " : "Its page will be "}
+              <span className="font-medium text-foreground">{link}</span>
               {published
-                ? pending && doing === "publish"
-                  ? "Saving…"
-                  : "Save changes"
-                : pending && doing === "publish"
-                  ? "Publishing…"
-                  : "Publish"}
-            </Button>
-            {!published && (
-              <Button type="button" size="lg" variant="outline" onClick={() => submit("draft")}>
-                {pending && doing === "draft" ? "Saving…" : "Save draft"}
-              </Button>
-            )}
-          </div>
-
-          {saved && (
-            <p role="status" className="flex items-start gap-2 text-sm text-muted-foreground">
-              <CircleCheckIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>
-                {saved.message}
-                {saved.state !== "draft" && (
-                  <>
-                    {" "}
-                    <a
-                      href={`${siteUrl}/events/${saved.slug}`}
-                      target="_blank"
-                      rel="noopener"
-                      className="font-medium text-foreground underline underline-offset-4"
-                    >
-                      See it on the site
-                    </a>
-                  </>
-                )}
-              </span>
+                ? ", even if the title changes, so links people shared keep working."
+                : state === "draft" || id === null
+                  ? ". It follows the title until it's published."
+                  : "."}
             </p>
-          )}
-          {saved && <SaveProblem result={saved} />}
-        </fieldset>
+
+            {alert && (
+              <Alert variant="destructive">
+                <CircleAlertIcon />
+                <AlertDescription>{alert}</AlertDescription>
+              </Alert>
+            )}
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button type="button" size="lg" onClick={() => submit("publish")}>
+                {published
+                  ? pending && doing === "publish"
+                    ? "Saving…"
+                    : "Save changes"
+                  : pending && doing === "publish"
+                    ? "Publishing…"
+                    : "Publish"}
+              </Button>
+              {!published && (
+                <Button type="button" size="lg" variant="outline" onClick={() => submit("draft")}>
+                  {pending && doing === "draft" ? "Saving…" : "Save draft"}
+                </Button>
+              )}
+            </div>
+
+            {saved && (
+              <p role="status" className="flex items-start gap-2 text-sm text-muted-foreground">
+                <CircleCheckIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>
+                  {saved.message}
+                  {saved.state !== "draft" && (
+                    <>
+                      {" "}
+                      <a
+                        href={`${siteUrl}/events/${saved.slug}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="font-medium text-foreground underline underline-offset-4"
+                      >
+                        See it on the site
+                      </a>
+                    </>
+                  )}
+                </span>
+              </p>
+            )}
+            {saved && <SaveProblem result={saved} />}
+          </fieldset>
+        </Tabs>
       </form>
     </div>
   );
 }
 
+/** Whether there's room for the preview beside the form, which is when its tabs go away. The CSS decides. */
+function useBeside() {
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [beside, setBeside] = useState(false);
+  useEffect(() => {
+    const tabs = tabsRef.current;
+    if (!tabs) return;
+    const observer = new ResizeObserver(() => setBeside(tabs.offsetParent === null));
+    observer.observe(tabs);
+    return () => observer.disconnect();
+  }, []);
+  return { tabsRef, beside };
+}
+
 /** The event saved, but something that goes with it didn't. One notice, whichever it was. */
 function SaveProblem({ result }: { result: Done }) {
-  const problems = [result.photoProblem, result.youthProblem].filter((text) => text !== null);
+  const problems = [result.photoProblem, result.youthProblem, result.signUpProblem].filter((text) => text !== null);
   if (problems.length === 0) return null;
   return (
     <Alert variant="destructive">

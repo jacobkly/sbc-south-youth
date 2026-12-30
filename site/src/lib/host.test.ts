@@ -88,7 +88,7 @@ describe("the portal's old addresses", () => {
     ["/posts/new", "/events"],
     ["/photos", "/events"],
     ["/sign-ups", "/forms"],
-    ["/sign-ups/one/settings", "/forms/one/settings"],
+    ["/sign-ups/one/add", "/forms/one/add"],
     ["/email", "/system/email"],
   ])("sends %s to %s", (from, to) => {
     expect(redirected(PORTAL, from)?.replace(/\/$/, "")).toBe(to);

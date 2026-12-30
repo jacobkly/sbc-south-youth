@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { HomeEvents } from "@/components/portal/home/events-card";
+import { HomeComing, HomeEvents } from "@/components/portal/home/events-card";
 import { HomeHeadcount } from "@/components/portal/home/headcount-card";
 import { HomeLately, LatelySkeleton } from "@/components/portal/home/lately";
 import { HomeMessages } from "@/components/portal/home/messages-card";
@@ -46,33 +46,41 @@ export default async function PortalHome() {
 
       {/* What's waiting comes first, and what people have been doing sits beside it on a PC. */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-12 @4xl/main:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] @4xl/main:gap-x-16">
-        <section aria-labelledby="hello">
-          <h2 id="hello" className="page-title">
-            {firstName ? `Hi, ${firstName}` : "Welcome"}
-          </h2>
-          <ul className="mt-4 space-y-1">
-            {hasRole(user.roles, "site_messages") && <HomeMessages />}
-            {isOwner && (
-              <Suspense fallback={null}>
-                <HomeSignUps />
-              </Suspense>
-            )}
-            {hasRole(user.roles, "site_editor") && <HomeEvents />}
-            {hasRole(user.roles, "attendance", "finance_viewer") && (
-              <HomeHeadcount canEdit={hasRole(user.roles, "attendance")} />
-            )}
-            {financesUrl && (
-              <li>
-                <LinkRow
-                  href={financesUrl}
-                  outside
-                  title="Finances"
-                  detail="Reimbursements, receipts, and reports"
-                />
-              </li>
-            )}
-          </ul>
-        </section>
+        <div className="space-y-12">
+          <section aria-labelledby="hello">
+            <h2 id="hello" className="page-title">
+              {firstName ? `Hi, ${firstName}` : "Welcome"}
+            </h2>
+            <ul className="mt-4 space-y-1">
+              {hasRole(user.roles, "site_messages") && <HomeMessages />}
+              {isOwner && (
+                <Suspense fallback={null}>
+                  <HomeSignUps />
+                </Suspense>
+              )}
+              {hasRole(user.roles, "site_editor") && <HomeEvents />}
+              {hasRole(user.roles, "attendance", "finance_viewer") && (
+                <HomeHeadcount canEdit={hasRole(user.roles, "attendance")} />
+              )}
+              {financesUrl && (
+                <li>
+                  <LinkRow
+                    href={financesUrl}
+                    outside
+                    title="Finances"
+                    detail="Reimbursements, receipts, and reports"
+                  />
+                </li>
+              )}
+            </ul>
+          </section>
+
+          {hasRole(user.roles, "site_editor") && (
+            <Suspense fallback={null}>
+              <HomeComing />
+            </Suspense>
+          )}
+        </div>
 
         {lately && (
           <section aria-labelledby="lately-heading" className="space-y-2">

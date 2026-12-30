@@ -25,6 +25,43 @@ export function EventBadges({
   );
 }
 
+/** Events as rows, each opening its own page. */
+export function EventRows({
+  events,
+  names,
+  now,
+}: {
+  events: EventRow[];
+  /** Everyone's names by id, for who added each one. Leave it out to not say. */
+  names?: ReadonlyMap<string, string>;
+  now: Date;
+}) {
+  const today = todayInLA(now);
+  return (
+    <ul>
+      {events.map((event) => {
+        const by = event.created_by && names?.get(event.created_by);
+        return (
+          <li key={event.id}>
+            <Link href={`/events/${event.id}`} className={cn(ROW, ROW_PRESS)}>
+              <span className="min-w-0 flex-1 space-y-1">
+                <span className={cn("line-clamp-2 text-pretty", ROW_TITLE)}>{event.title}</span>
+                <span className={cn("block", ROW_DETAIL)}>
+                  {whenLabel(event, today)}
+                  {event.location_name && ` · ${event.location_name}`}
+                </span>
+                {by && <span className={cn("block", ROW_DETAIL)}>Added by {by}</span>}
+                <EventBadges event={event} now={now} />
+              </span>
+              <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /**
  * One group of events, each opening its own page. Nothing at all when the
  * group is empty. On a PC the groups flow down two columns.
@@ -46,7 +83,6 @@ export function EventSection({
   now: Date;
 }) {
   if (events.length === 0) return null;
-  const today = todayInLA(now);
   return (
     <section aria-labelledby={`${id}-heading`} className="break-inside-avoid space-y-4 pb-12 last:pb-0">
       <div className="space-y-1">
@@ -56,27 +92,7 @@ export function EventSection({
         </h2>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
-      <ul>
-        {events.map((event) => {
-          const by = event.created_by && names.get(event.created_by);
-          return (
-            <li key={event.id}>
-              <Link href={`/events/${event.id}`} className={cn(ROW, ROW_PRESS)}>
-                <span className="min-w-0 flex-1 space-y-1">
-                  <span className={cn("line-clamp-2 text-pretty", ROW_TITLE)}>{event.title}</span>
-                  <span className={cn("block", ROW_DETAIL)}>
-                    {whenLabel(event, today)}
-                    {event.location_name && ` · ${event.location_name}`}
-                  </span>
-                  {by && <span className={cn("block", ROW_DETAIL)}>Added by {by}</span>}
-                  <EventBadges event={event} now={now} />
-                </span>
-                <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <EventRows events={events} names={names} now={now} />
     </section>
   );
 }

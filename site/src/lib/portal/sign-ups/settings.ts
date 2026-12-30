@@ -1,5 +1,5 @@
 import { formatDate, isIsoDate, laDateOf, type IsoDate } from "@/lib/dates";
-import { centsToInput, parseCents } from "@/lib/money";
+import { centsToInput, formatPrice, parseCents } from "@/lib/money";
 
 /**
  * The rules behind an event's sign-up settings, kept apart from the database
@@ -22,10 +22,11 @@ export type SignUpSettings = {
   ask_other: boolean;
 };
 
-/** The form's fields, as it holds them. */
+/** The event editor's sign-up fields, as it holds them. */
 export type SettingsValues = {
+  /** Whether people need to sign up. The rest only counts when they do. */
   isOpen: boolean;
-  costs: boolean;
+  /** Empty when it's free. */
   price: string;
   howToPay: string;
   spots: string;
@@ -43,12 +44,17 @@ export function isFree(settings: Pick<SignUpSettings, "price_cents" | "how_to_pa
   return settings.price_cents === null && settings.how_to_pay === null;
 }
 
-/** What the form starts with. A new event's sign-ups start closed, for 15 and up, and cost money like camp does. */
+/** What the event page says it costs when people sign up for it. */
+export function signUpCost(values: Pick<SettingsValues, "price">): string {
+  const cents = parseCents(values.price.trim());
+  return cents === null ? "Free" : formatPrice(cents);
+}
+
+/** What the editor starts with. Most events don't need sign-ups, so they start off, for 15 and up once they're on. */
 export function settingsValues(settings: SignUpSettings | null): SettingsValues {
   if (!settings) {
     return {
       isOpen: false,
-      costs: true,
       price: "",
       howToPay: "",
       spots: "",
@@ -61,7 +67,6 @@ export function settingsValues(settings: SignUpSettings | null): SettingsValues 
   }
   return {
     isOpen: settings.is_open,
-    costs: !isFree(settings),
     price: settings.price_cents === null ? "" : centsToInput(settings.price_cents),
     howToPay: settings.how_to_pay ?? "",
     spots: settings.spots === null ? "" : String(settings.spots),
@@ -73,15 +78,21 @@ export function settingsValues(settings: SignUpSettings | null): SettingsValues 
   };
 }
 
-/** The settings to save, or what's wrong with each. `taken` is how many people already have a spot. */
+/** The same sign-ups for a new event like it. Its last day belonged to the old dates. */
+export function copySettings(values: SettingsValues): SettingsValues {
+  return { ...values, closesOn: "" };
+}
+
+/**
+ * The settings to save once people need to sign up, or what's wrong with
+ * each. `taken` is how many people already have a spot.
+ */
 export function checkSettings(values: unknown, startsAt: string, taken: number): SettingsCheck {
   const source = values && typeof values === "object" ? (values as Record<string, unknown>) : {};
   const text = (key: keyof SettingsValues) => {
     const value = source[key];
     return typeof value === "string" ? value.trim() : "";
   };
-  const isOpen = source.isOpen === true;
-  const costs = source.costs !== false;
   const price = parseCents(text("price"));
   const howToPay = text("howToPay");
   const spots = text("spots").replace(/,/g, "");
@@ -89,15 +100,16 @@ export function checkSettings(values: unknown, startsAt: string, taken: number):
   const closesOn = text("closesOn");
   const errors: SettingsErrors = {};
 
+  // No price means it's free, so a way to pay left in the form doesn't count.
+  const costs = text("price") !== "";
   if (costs) {
-    if (!text("price")) errors.price = "Enter what it costs.";
-    else if (price === null) errors.price = "Enter an amount, like 40.";
+    if (price === null) errors.price = "Enter an amount, like 40, or leave it empty if it's free.";
     else if (price > SIGN_UP_LIMITS.priceCents) errors.price = "That's more than $1,000. Check the price.";
 
     if (howToPay.length > SIGN_UP_LIMITS.howToPay) {
       errors.howToPay = `Keep it to ${SIGN_UP_LIMITS.howToPay} characters. This has ${howToPay.length}.`;
-    } else if (isOpen && !howToPay) {
-      errors.howToPay = "Say how to pay before you open sign-ups.";
+    } else if (!howToPay) {
+      errors.howToPay = "Say how to pay.";
     }
   }
 
@@ -122,12 +134,12 @@ export function checkSettings(values: unknown, startsAt: string, taken: number):
   return {
     ok: true,
     row: {
-      is_open: isOpen,
+      is_open: true,
       min_age: Number(minAge),
       spots: spots ? Number(spots) : null,
       closes_on: closesOn || null,
       price_cents: costs ? price : null,
-      how_to_pay: (costs && howToPay) || null,
+      how_to_pay: costs ? howToPay : null,
       ask_emergency: source.askEmergency !== false,
       ask_food: source.askFood !== false,
       ask_other: source.askOther !== false,

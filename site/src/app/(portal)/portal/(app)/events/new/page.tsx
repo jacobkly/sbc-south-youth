@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EventForm } from "@/components/portal/events/event-form";
-import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { SplitPage } from "@/components/portal/nav/app-shell";
 import { BackLink } from "@/components/portal/nav/back-link";
 import { todayInLA } from "@/lib/dates";
 import { readPortalEnv } from "@/lib/env";
@@ -11,6 +11,8 @@ import { loadNightsOff } from "@/lib/portal/calendar/queries";
 import { loadEvent, loadOtherFeatured } from "@/lib/portal/events/queries";
 import { copyValues, formValues } from "@/lib/portal/events/save";
 import { hasRole } from "@/lib/portal/roles";
+import { loadEventSignUps } from "@/lib/portal/sign-ups/queries";
+import { copySettings } from "@/lib/portal/sign-ups/settings";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
@@ -27,11 +29,15 @@ export default async function NewEventPage({ searchParams }: PageProps<"/portal/
   const source = typeof from === "string" ? await loadEvent(from) : null;
 
   const now = new Date();
-  const [nightsOff, otherFeatured] = await Promise.all([loadNightsOff(todayInLA(now)), loadOtherFeatured(null, now)]);
+  const [nightsOff, otherFeatured, signUps] = await Promise.all([
+    loadNightsOff(todayInLA(now)),
+    loadOtherFeatured(null, now),
+    hasRole(me.roles, "owner") ? loadEventSignUps(source?.id ?? null) : null,
+  ]);
   const env = readPortalEnv();
 
   return (
-    <NarrowPage className="space-y-8">
+    <SplitPage className="space-y-8">
       <div className="space-y-2">
         <BackLink fallbackHref="/events" fallbackLabel="Events" />
         <h1 className="page-title">{source ? "New event like it" : "New event"}</h1>
@@ -51,12 +57,13 @@ export default async function NewEventPage({ searchParams }: PageProps<"/portal/
         slug={null}
         nightsOff={nightsOff}
         otherFeatured={otherFeatured}
+        signUps={signUps && { values: copySettings(signUps.values), taken: 0 }}
         nowIso={now.toISOString()}
         siteUrl={publicSiteUrl(env.portalUrl)}
         copied={source !== null}
         // Staging shares production's data, so it doesn't change events.
         readOnly={env.appEnv === "staging"}
       />
-    </NarrowPage>
+    </SplitPage>
   );
 }

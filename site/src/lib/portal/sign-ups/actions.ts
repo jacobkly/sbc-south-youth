@@ -6,8 +6,7 @@ import { actionError } from "@/lib/portal/errors";
 import { createClient } from "@/lib/supabase/server";
 import { STATUSES, statusMessage, type RegistrationStatus } from "./list";
 import { checkPerson, type PersonErrors, type PersonValues } from "./person";
-import { countTaken, loadEventSettings, loadPerson } from "./queries";
-import { checkSettings, type SettingsErrors, type SettingsValues } from "./settings";
+import { loadEventSettings, loadPerson } from "./queries";
 
 /**
  * Sign-up changes run as the signed-in owner, so RLS, the triggers, and the
@@ -15,11 +14,6 @@ import { checkSettings, type SettingsErrors, type SettingsValues } from "./setti
  * make sure the last spot goes to one person. Each change refreshes the
  * site's cached sign-ups, since a spot taken or freed can fill or reopen them.
  */
-
-export type SettingsResult =
-  | { status: "invalid"; errors: SettingsErrors }
-  | { status: "failed"; message: string }
-  | { status: "done"; message: string };
 
 export type SignUpResult = { status: "failed"; message: string } | { status: "done"; message: string };
 
@@ -33,32 +27,6 @@ const GONE = "That sign-up isn't here anymore. Go back to Forms and try again.";
 
 function failed(message: string): { status: "failed"; message: string } {
   return { status: "failed", message };
-}
-
-/** Saves an event's sign-up settings, and gives it sign-ups if it had none. */
-export async function saveSettings(eventId: string, values: SettingsValues): Promise<SettingsResult> {
-  const owner = await requireRole("owner", REFUSAL);
-  if ("refused" in owner) return failed(owner.refused);
-
-  const found = await loadEventSettings(eventId);
-  if (!found) return failed("That event isn't here anymore. Go back to Forms and try again.");
-  const { event, settings } = found;
-
-  const check = checkSettings(values, event.starts_at, settings ? await countTaken(event.id) : 0);
-  if (!check.ok) return { status: "invalid", errors: check.errors };
-
-  const table = (await createClient()).schema("site").from("event_signups");
-  const { error } = settings
-    ? await table.update(check.row).eq("event_id", event.id)
-    : await table.insert({ event_id: event.id, ...check.row });
-  if (error) {
-    const fallback = "Couldn't save the settings. Check your connection and try again.";
-    return failed(await actionError("Save sign-up settings", error, fallback));
-  }
-
-  updateTag("events");
-  refresh();
-  return { status: "done", message: check.row.is_open ? "Saved. Sign-ups are on." : "Saved. Sign-ups are off." };
 }
 
 /** Gives someone a spot, takes it back, puts them on the waitlist, or cancels their sign-up. */

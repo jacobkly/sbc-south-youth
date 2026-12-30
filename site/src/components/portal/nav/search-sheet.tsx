@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SearchIcon } from "lucide-react";
+import { SearchIcon, XIcon } from "lucide-react";
 import { useNav } from "@/components/portal/nav/nav-actions";
 import { initials } from "@/components/portal/nav/user-avatar";
+import { Button } from "@/components/portal/ui/button";
 import { Input } from "@/components/portal/ui/input";
 import { ResponsiveSheetContent } from "@/components/portal/ui/responsive-sheet";
 import { Sheet, SheetClose, SheetDescription, SheetTitle } from "@/components/portal/ui/sheet";
@@ -103,7 +104,7 @@ function SearchBody({ user }: { user: NavUser }) {
     <>
       <form
         role="search"
-        className="sticky top-0 z-10 bg-popover p-4 pr-16"
+        className="sticky top-0 z-10 flex items-center gap-2 bg-popover p-4"
         onSubmit={(event) => {
           event.preventDefault();
           // Enter goes to the only place that matches. Otherwise it just puts the keyboard away.
@@ -115,22 +116,28 @@ function SearchBody({ user }: { user: NavUser }) {
           if (!isDesktop() && document.activeElement instanceof HTMLElement) document.activeElement.blur();
         }}
       >
-        <SearchIcon
-          className="pointer-events-none absolute top-1/2 left-8 size-5 -translate-y-1/2 text-muted-foreground"
-          aria-hidden
-        />
-        <Input
-          type="search"
-          name="q"
-          enterKeyHint="search"
-          autoComplete="off"
-          aria-label="Search the portal"
-          placeholder="Search"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          className="rounded-full border-transparent bg-muted pl-12 dark:bg-muted"
-        />
-        <SheetClose ref={closeRef} className="hidden" tabIndex={-1} aria-hidden />
+        <div className="relative min-w-0 flex-1">
+          <SearchIcon
+            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            type="search"
+            name="q"
+            enterKeyHint="search"
+            autoComplete="off"
+            aria-label="Search the portal"
+            placeholder="Search"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            className="rounded-full border-transparent bg-muted pl-12 dark:bg-muted"
+          />
+        </div>
+        <SheetClose asChild>
+          <Button ref={closeRef} variant="secondary" size="icon" aria-label="Close" className="size-12 shrink-0">
+            <XIcon className="size-5" />
+          </Button>
+        </SheetClose>
       </form>
 
       <div className="space-y-5 px-2 pb-2" aria-busy={term !== "" && !settled}>
@@ -207,7 +214,8 @@ export function SearchSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <ResponsiveSheetContent
-        className="gap-0 touch:h-[92dvh] desktop:h-[min(40rem,85dvh)]"
+        ownClose
+        className="gap-0 touch:h-[92dvh] desktop:h-[min(40rem,85dvh)] desktop:max-w-xl"
         onOpenAutoFocus={(event) => {
           // With a keyboard, straight to typing. On a phone the places show first, without the keyboard over them.
           if (!isDesktop() || !(event.currentTarget instanceof HTMLElement)) return;

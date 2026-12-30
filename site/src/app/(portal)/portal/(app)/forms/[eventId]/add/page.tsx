@@ -19,7 +19,7 @@ export default async function AddPersonPage({ params }: PageProps<"/portal/forms
   const found = await loadEventSettings((await params).eventId);
   if (!found) notFound();
   const { event, settings } = found;
-  if (!settings) redirect(`/forms/${event.id}/settings`);
+  if (!settings) redirect(`/events/${event.id}`);
   const room = hasRoom(settings, { taken: await countTaken(event.id) });
   const readOnly = readPortalEnv().appEnv === "staging";
 

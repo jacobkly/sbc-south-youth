@@ -2,7 +2,7 @@ import "server-only";
 import { isId } from "@/lib/portal/photos/schema";
 import { createClient } from "@/lib/supabase/server";
 import { countPeople, type Registration, type SignUpEvent } from "./list";
-import type { SignUpSettings } from "./settings";
+import { settingsValues, type SettingsValues, type SignUpSettings } from "./settings";
 
 /**
  * What the Forms screens read, as the signed-in owner. RLS decides what
@@ -39,7 +39,7 @@ async function loadStates(eventId: string) {
   return data;
 }
 
-/** Every event that has sign-ups, with how many people are where. */
+/** Every event that takes sign-ups or has any, with how many people are where. */
 export async function loadSignUpEvents(): Promise<SignUpEvent[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -47,28 +47,14 @@ export async function loadSignUpEvents(): Promise<SignUpEvent[]> {
     .from("event_signups")
     .select(`${SETTINGS}, events!inner(${EVENT})`);
   if (error) throw error;
-  return Promise.all(
-    data.map(async ({ events, ...settings }) => ({
-      ...events,
-      settings,
-      counts: countPeople(await loadStates(events.id), settings),
-    })),
+  const events = await Promise.all(
+    data.map(async ({ events, ...settings }) => {
+      const people = await loadStates(events.id);
+      return { ...events, settings, counts: countPeople(people, settings), anyone: people.length > 0 };
+    }),
   );
-}
-
-/** Coming events and drafts, which could start taking sign-ups. */
-export async function loadComingEvents(now: Date): Promise<EventBasics[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .schema("site")
-    .from("events")
-    .select(EVENT)
-    .neq("status", "cancelled")
-    .gt("starts_at", now.toISOString())
-    .order("starts_at")
-    .order("id");
-  if (error) throw error;
-  return data;
+  // Nobody can sign up for a draft yet, or once sign-ups are off, so those only count with people in them.
+  return events.filter(({ settings, status, anyone }) => anyone || (settings.is_open && status !== "draft"));
 }
 
 /** One event with its settings, which are null until it takes sign-ups. Null when there's no such event. */
@@ -85,6 +71,12 @@ export async function loadEventSettings(
   if (event.error) throw event.error;
   if (settings.error) throw settings.error;
   return event.data && { event: event.data, settings: settings.data };
+}
+
+/** What the event editor starts with: its sign-ups, and how many people have a spot. Null id for a new event. */
+export async function loadEventSignUps(id: string | null): Promise<{ values: SettingsValues; taken: number }> {
+  const settings = id ? ((await loadEventSettings(id))?.settings ?? null) : null;
+  return { values: settingsValues(settings), taken: id && settings ? await countTaken(id) : 0 };
 }
 
 /** How many people have a spot. */

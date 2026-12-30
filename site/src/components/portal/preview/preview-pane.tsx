@@ -12,6 +12,8 @@ import type { PreviewRequest } from "@/lib/portal/preview/preview";
 
 /** How long the frame gets to load before the pane gives up on it. */
 const FRAME_TIMEOUT_MS = 15_000;
+/** How long typing has to stop before a preview beside the form catches up. */
+const PAUSE_MS = 500;
 
 type Status = { state: "loading" } | { state: "shown" } | { state: "problem"; problem: string };
 
@@ -19,9 +21,10 @@ type Status = { state: "loading" } | { state: "shown" } | { state: "problem"; pr
  * The editors' Preview tab: the draft as the public site will show it, in
  * a frame that has the site's styles, so none of them reach the portal.
  * It sends the draft each time the tab opens with new values, and sizes
- * the frame to fit, so the page scrolls as one.
+ * the frame to fit, so the page scrolls as one. When it's `live`, beside
+ * the form on a wide screen, it follows along as they type.
  */
-export function PreviewPane({ request, active }: { request: PreviewRequest; active: boolean }) {
+export function PreviewPane({ request, active, live }: { request: PreviewRequest; active: boolean; live: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null);
   /** Goes up each time the frame says it's ready, so a reloaded frame gets the draft again. */
   const [ready, setReady] = useState(0);
@@ -66,11 +69,16 @@ export function PreviewPane({ request, active }: { request: PreviewRequest; acti
 
   useEffect(() => {
     if (ready === 0 || !active || sent.current.key === key) return;
-    const id = sent.current.id + 1;
-    sent.current = { id, key };
-    setStatus({ state: "loading" });
-    tell(frame.current, { type: "preview:show", id, request: JSON.parse(key) });
-  }, [ready, active, key]);
+    const send = () => {
+      const id = sent.current.id + 1;
+      sent.current = { id, key };
+      setStatus({ state: "loading" });
+      tell(frame.current, { type: "preview:show", id, request: JSON.parse(key) });
+    };
+    if (!live || sent.current.key === "") return send();
+    const timer = setTimeout(send, PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [ready, active, live, key]);
 
   const problem = timedOut ? "The preview didn't load. Check your connection and try again." : null;
   const shownProblem = problem ?? (status.state === "problem" ? status.problem : null);
@@ -120,7 +128,7 @@ export function PreviewPane({ request, active }: { request: PreviewRequest; acti
         aria-busy={loading}
         className={cn(
           "-mx-5 overflow-hidden transition-opacity sm:mx-0 sm:rounded-xl sm:border motion-reduce:transition-none",
-          loading && everShown && "opacity-60",
+          loading && everShown && !live && "opacity-60",
           !everShown && "sm:border-0",
         )}
       >

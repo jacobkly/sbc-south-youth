@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { checkSettings, isFree, settingsValues, type SettingsValues } from "./settings";
+import { checkSettings, copySettings, isFree, settingsValues, signUpCost, type SettingsValues } from "./settings";
 
 // Thursday, February 18, 2027 at midnight in Los Angeles.
 const STARTS = "2027-02-18T08:00:00Z";
 const camp: SettingsValues = {
   isOpen: true,
-  costs: true,
   price: "40",
   howToPay: "Pay the fake account.",
   spots: "40",
@@ -35,31 +34,27 @@ describe("checkSettings", () => {
     });
   });
 
-  it("takes no last day, no limit, and no way to pay while sign-ups are closed", () => {
-    expect(check({ isOpen: false, closesOn: "", spots: "", howToPay: " " })).toMatchObject({
-      ok: true,
-      row: { is_open: false, closes_on: null, spots: null, how_to_pay: null },
-    });
+  it("takes no last day and no limit", () => {
+    expect(check({ closesOn: "", spots: "" })).toMatchObject({ ok: true, row: { closes_on: null, spots: null } });
   });
 
-  it("opens a free event without a price or a way to pay, and drops any left in the form", () => {
-    expect(check({ costs: false, price: "abc" })).toMatchObject({
+  it("is free without a price, and drops a way to pay left in the form", () => {
+    expect(check({ price: " " })).toMatchObject({
       ok: true,
       row: { is_open: true, price_cents: null, how_to_pay: null },
     });
   });
 
-  it("needs to know how to pay before sign-ups open", () => {
+  it("needs to know how to pay once there's a price", () => {
     expect(check({ howToPay: "" })).toEqual({
       ok: false,
-      errors: { howToPay: "Say how to pay before you open sign-ups." },
+      errors: { howToPay: "Say how to pay." },
     });
   });
 
   it.each([
-    ["", "Enter what it costs."],
-    ["0", "Enter an amount, like 40."],
-    ["forty", "Enter an amount, like 40."],
+    ["0", "Enter an amount, like 40, or leave it empty if it's free."],
+    ["forty", "Enter an amount, like 40, or leave it empty if it's free."],
     ["1000.01", "That's more than $1,000. Check the price."],
   ])("refuses %j as the price", (price, message) => {
     expect(check({ price })).toEqual({ ok: false, errors: { price: message } });
@@ -96,20 +91,37 @@ describe("checkSettings", () => {
   });
 
   it("reports every problem at once, whatever it's sent", () => {
-    const result = checkSettings(null, STARTS, 0);
-    expect(result.ok === false && Object.keys(result.errors).sort()).toEqual(["minAge", "price"]);
+    const result = check({ price: "forty", howToPay: "", minAge: "", spots: "none" });
+    expect(result.ok === false && Object.keys(result.errors).sort()).toEqual(["howToPay", "minAge", "price", "spots"]);
+    expect(checkSettings(null, STARTS, 0).ok).toBe(false);
   });
 });
 
 describe("settingsValues", () => {
-  it("starts a new event closed, for 15 and up", () => {
-    expect(settingsValues(null)).toMatchObject({ isOpen: false, costs: true, minAge: "15", spots: "" });
+  it("starts a new event without sign-ups, for 15 and up", () => {
+    expect(settingsValues(null)).toMatchObject({ isOpen: false, price: "", minAge: "15", spots: "" });
   });
 
   it("round-trips saved settings", () => {
     const result = check({});
     if (!result.ok) throw new Error("The camp's settings should pass.");
     expect(settingsValues(result.row)).toEqual(camp);
+  });
+});
+
+describe("copySettings", () => {
+  it("keeps everything but the last day, which went with the old dates", () => {
+    expect(copySettings(camp)).toEqual({ ...camp, closesOn: "" });
+  });
+});
+
+describe("signUpCost", () => {
+  it.each([
+    ["40", "$40"],
+    ["12.50", "$12.50"],
+    ["", "Free"],
+  ])("shows a price of %j as %s", (price, cost) => {
+    expect(signUpCost({ price })).toBe(cost);
   });
 });
 

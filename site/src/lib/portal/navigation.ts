@@ -31,7 +31,6 @@ const RECORD_LABELS: [RegExp, string][] = [
   [/^\/forms\/person\/[^/]+$/, "Sign-up"],
   [/^\/forms\/person\/[^/]+\/edit$/, "Edit answers"],
   [/^\/forms\/[^/]+$/, "Forms"],
-  [/^\/forms\/[^/]+\/settings$/, "Sign-up settings"],
   [/^\/forms\/[^/]+\/add$/, "Add someone"],
   [/^\/forms\/[^/]+\/print$/, "Print list"],
 ];

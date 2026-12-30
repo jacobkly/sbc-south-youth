@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { PrinterIcon, SettingsIcon, UserPlusIcon } from "lucide-react";
+import { PencilIcon, PrinterIcon, UserPlusIcon } from "lucide-react";
 import { BackLink } from "@/components/portal/nav/back-link";
 import { StatusWord } from "@/components/portal/rows";
 import { PeopleList, type ListedPerson } from "@/components/portal/sign-ups/people-list";
@@ -62,12 +62,13 @@ export default async function EventSignUpsPage({ params, searchParams }: PagePro
   const found = await loadEventSettings((await params).eventId);
   if (!found) notFound();
   const { event, settings } = found;
-  // No sign-ups yet, so start with their settings.
-  if (!settings) redirect(`/forms/${event.id}/settings`);
+  // No sign-ups yet. The event's own page turns them on.
+  if (!settings) redirect(`/events/${event.id}`);
 
   const people = await loadPeople(event.id);
   const now = new Date();
   const free = isFree(settings);
+  const editable = event.status !== "cancelled" && Date.parse(event.ends_at) > now.getTime();
   const counts = countPeople(people, settings);
   const summary = { ...event, settings, counts };
   const state = stateOf(summary, now);
@@ -104,12 +105,14 @@ export default async function EventSignUpsPage({ params, searchParams }: PagePro
                 </Link>
               </Button>
             )}
-            <Button asChild variant="outline">
-              <Link href={`/forms/${event.id}/settings`}>
-                <SettingsIcon aria-hidden />
-                Settings
-              </Link>
-            </Button>
+            {editable && (
+              <Button asChild variant="outline">
+                <Link href={`/events/${event.id}`}>
+                  <PencilIcon aria-hidden />
+                  Edit event
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </div>

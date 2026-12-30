@@ -5,7 +5,7 @@ import { ArrowUpRightIcon, CalendarXIcon, CopyPlusIcon } from "lucide-react";
 import { EventActions } from "@/components/portal/events/event-actions";
 import { EventForm } from "@/components/portal/events/event-form";
 import { PastHeading } from "@/components/portal/events/past-heading";
-import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { NarrowPage, SplitPage } from "@/components/portal/nav/app-shell";
 import { BackLink } from "@/components/portal/nav/back-link";
 import { TakePhotoDown } from "@/components/portal/photos/remove-photo";
 import { DETAIL, StatusWord, type Tone } from "@/components/portal/rows";
@@ -22,6 +22,7 @@ import { loadEvent, loadOtherFeatured } from "@/lib/portal/events/queries";
 import { formValues } from "@/lib/portal/events/save";
 import { loadEventPhoto, type PhotoRef } from "@/lib/portal/photos/queries";
 import { hasRole } from "@/lib/portal/roles";
+import { loadEventSignUps } from "@/lib/portal/sign-ups/queries";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 const STATE_TONES: Record<EventState, Tone> = {
@@ -46,10 +47,11 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
   const event = await loadEvent((await params).id);
   if (!event) notFound();
   const now = new Date();
-  const [photo, nightsOff, otherFeatured] = await Promise.all([
+  const [photo, nightsOff, otherFeatured, signUps] = await Promise.all([
     loadEventPhoto(event.id),
     loadNightsOff(todayInLA(now)),
     loadOtherFeatured(event.id, now),
+    hasRole(me.roles, "owner") ? loadEventSignUps(event.id) : null,
   ]);
 
   const state = eventState(event, now);
@@ -61,10 +63,12 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
   // A cancelled or past event stays as it was. Changing one starts from putting it back on, or a copy.
   const editable = state === "draft" || state === "upcoming" || state === "happening";
   const when = whenLabel(event, todayInLA(now));
+  // The editor has its preview beside it on a wide screen. What can't be edited is one column to read.
+  const Page = editable ? SplitPage : NarrowPage;
 
   // The parts keep their places whatever the state, so the actions keep their message after cancelling.
   return (
-    <NarrowPage className="space-y-8">
+    <Page className="space-y-8">
       <div className="space-y-2">
         <BackLink fallbackHref="/events" fallbackLabel="Events" />
         {editable ? (
@@ -105,6 +109,7 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
           slug={state === "draft" ? null : event.slug}
           nightsOff={nightsOff}
           otherFeatured={otherFeatured}
+          signUps={signUps}
           nowIso={now.toISOString()}
           siteUrl={siteUrl}
           copied={false}
@@ -129,7 +134,7 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
           </p>
         </div>
       )}
-    </NarrowPage>
+    </Page>
   );
 }
 

@@ -8,6 +8,9 @@ import { findNightsOff } from "@/lib/portal/calendar/queries";
 import { actionError, reportPortalError } from "@/lib/portal/errors";
 import { currentCover, setCover, takeDownCover } from "@/lib/portal/photos/event-cover";
 import { isId } from "@/lib/portal/photos/schema";
+import { hasRole } from "@/lib/portal/roles";
+import { planSignUps, saveSignUps } from "@/lib/portal/sign-ups/save";
+import { signUpCost, type SettingsErrors, type SettingsValues } from "@/lib/portal/sign-ups/settings";
 import { createClient } from "@/lib/supabase/server";
 import type { EventRow, EventState } from "./list";
 import { loadEvent, takenSlugs } from "./queries";
@@ -23,7 +26,7 @@ import { slugify, uniqueSlug } from "./slug";
  */
 
 export type SaveResult =
-  | { status: "invalid"; errors: EventErrors }
+  | { status: "invalid"; errors: EventErrors; signUpErrors?: SettingsErrors }
   | { status: "failed"; message: string }
   | {
       status: "done";
@@ -35,6 +38,8 @@ export type SaveResult =
       photoProblem: string | null;
       /** The event saved, but regular youth that Friday didn't change, and why. */
       youthProblem: string | null;
+      /** The event saved, but its sign-ups didn't, and why. */
+      signUpProblem: string | null;
     };
 
 export type EventActionResult = { status: "failed"; message: string } | { status: "done"; message: string };
@@ -56,7 +61,9 @@ function failed(message: string): { status: "failed"; message: string } {
  * `photoId` is the photo it should have, or null for none. `youthOn` is
  * whether regular youth still meets on the Friday it lands on, or null to
  * leave that as it is. It only changes once the event is out, so a draft
- * never takes youth off the calendar without saying why.
+ * never takes youth off the calendar without saying why. `signUps` is
+ * whether people need to sign up and how, for owners, or null to leave
+ * that as it is.
  */
 export async function saveEvent(
   id: string | null,
@@ -64,6 +71,7 @@ export async function saveEvent(
   intent: "publish" | "draft",
   photoId: string | null,
   youthOn: boolean | null,
+  signUps: SettingsValues | null,
 ): Promise<SaveResult> {
   const editor = await requireRole("site_editor", REFUSAL);
   if ("refused" in editor) return failed(editor.refused);
@@ -71,13 +79,19 @@ export async function saveEvent(
   if (photoId !== null && !isId(photoId)) return failed("The photo didn't come through right. Upload it again.");
   if (youthOn !== null && typeof youthOn !== "boolean") return failed("Pick whether regular youth is still on.");
 
+  if (signUps !== null && !hasRole(editor.me.roles, "owner")) return failed("Only owners can change sign-ups.");
+
   const existing = id === null ? null : await loadEvent(id);
   if (id !== null && !existing) return failed(GONE);
 
   const now = new Date();
-  const plan = planSave(values, intent, existing, now);
+  // With sign-ups on, their price is the event's cost, so the two never disagree.
+  const costed = signUps?.isOpen === true ? { ...values, costNote: signUpCost(signUps) } : values;
+  const plan = planSave(costed, intent, existing, now);
   if (plan.kind === "invalid") return { status: "invalid", errors: plan.errors };
   if (plan.kind === "refuse") return failed(plan.message);
+  const signUpPlan = signUps && (await planSignUps(existing?.id ?? null, signUps, plan.row.starts_at));
+  if (signUpPlan?.kind === "invalid") return { status: "invalid", errors: {}, signUpErrors: signUpPlan.errors };
 
   const fallback = "Couldn't save the event. Check your connection and try again.";
   const table = await events();
@@ -96,6 +110,7 @@ export async function saveEvent(
   const publishing = existing?.status !== "published";
   const { id: savedId, slug } = saved.data;
   const photoProblem = await setCover(await createClient(), savedId, photoId);
+  const signUpProblem = signUpPlan && (await saveSignUps(savedId, signUpPlan));
 
   const nights = eventNights(plan.row, now);
   const out = plan.row.status === "published";
@@ -111,7 +126,7 @@ export async function saveEvent(
   if (existing?.status === "published") {
     message += await leftOff(eventNights(existing, now).filter((night) => !nights.includes(night)), now);
   }
-  return { status: "done", id: savedId, slug, state: plan.state, message, photoProblem, youthProblem };
+  return { status: "done", id: savedId, slug, state: plan.state, message, photoProblem, youthProblem, signUpProblem };
 }
 
 /** Turns regular youth on or off for the nights an event lands on. Says why when it couldn't. */
