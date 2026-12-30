@@ -1,17 +1,18 @@
--- Nights with no youth. Site editors turn them off and on, and the public
--- site gets the dates through a function only the secret key can call.
+-- Nights with no youth. Site editors turn them off and on, the Attendance
+-- role reads them, and the public site gets the dates through a function only the secret key can call.
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(19);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-00000000b901', 'editor@example.test', '{"full_name": "Site Editor"}'),
-  ('00000000-0000-4000-8000-00000000b902', 'messages@example.test', '{"full_name": "Messages Person"}');
+  ('00000000-0000-4000-8000-00000000b902', 'messages@example.test', '{"full_name": "Messages Person"}'),
+  ('00000000-0000-4000-8000-00000000b903', 'attendance@example.test', '{"full_name": "Attendance Person"}');
 update public.users set roles = '{site_editor}' where id = '00000000-0000-4000-8000-00000000b901';
-update public.users set roles = '{site_messages,attendance,finance_viewer}'
-where id = '00000000-0000-4000-8000-00000000b902';
+update public.users set roles = '{site_messages,finance_viewer}' where id = '00000000-0000-4000-8000-00000000b902';
+update public.users set roles = '{attendance}' where id = '00000000-0000-4000-8000-00000000b903';
 
 delete from site.nights_off;
 delete from public.activity_log where entity_type = 'night_off';
@@ -41,6 +42,13 @@ select results_eq(
   $$ select action, entity_name from public.activity_log where entity_type = 'night_off' and actor_id is not null $$,
   $$ values ('night_off.created', '2030-01-04') $$, 'Activity says which night'
 );
+
+-- Attendance, which leaves them out of the counts it asks for.
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-00000000b903", "role": "authenticated", "aal": "aal2"}', true);
+select isnt_empty($$ select 1 from site.nights_off where night = '2030-01-04' $$, 'Attendance sees which nights are off');
+select throws_ok($$ insert into site.nights_off (night) values ('2030-01-11') $$, '42501', null, 'but can''t turn one off');
+delete from site.nights_off where night = '2030-01-04';
+select isnt_empty($$ select 1 from site.nights_off where night = '2030-01-04' $$, 'or back on');
 
 -- Everyone else.
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-00000000b902", "role": "authenticated", "aal": "aal2"}', true);

@@ -6,7 +6,10 @@ import {
   lastFriday,
   latestText,
   leftOutText,
+  missingText,
+  nightsMissing,
   planSave,
+  recentFridays,
   savedMessage,
   suggestedNight,
   summarize,
@@ -242,6 +245,71 @@ describe("suggestedNight", () => {
 
   it("ignores counts on other nights of the week", () => {
     expect(suggestedNight(TODAY, ["2026-10-03"])).toBe("2026-10-02");
+  });
+
+  it("skips Fridays with no youth", () => {
+    expect(suggestedNight(TODAY, [], ["2026-10-02"])).toBe("2026-09-25");
+  });
+
+  it("settles on the latest Friday with youth when none are left to add", () => {
+    const [latest, ...rest] = recentFridays(TODAY);
+    expect(suggestedNight(TODAY, rest, [latest!])).toBe("2026-09-25");
+  });
+});
+
+describe("recentFridays", () => {
+  it("gives the last eight, newest first, today included", () => {
+    expect(recentFridays("2026-10-02")).toEqual([
+      "2026-10-02",
+      "2026-09-25",
+      "2026-09-18",
+      "2026-09-11",
+      "2026-09-04",
+      "2026-08-28",
+      "2026-08-21",
+      "2026-08-14",
+    ]);
+  });
+});
+
+describe("nightsMissing", () => {
+  const first = "2026-01-02";
+
+  it("gives the past month's Fridays without a count, newest first", () => {
+    expect(nightsMissing(TODAY, [first, "2026-09-25"])).toEqual(["2026-10-02", "2026-09-18", "2026-09-11"]);
+  });
+
+  it("gives nothing once they're all counted", () => {
+    expect(nightsMissing(TODAY, ["2026-10-02", "2026-09-25", "2026-09-18", "2026-09-11"])).toEqual([]);
+  });
+
+  it("leaves out Fridays with no youth", () => {
+    expect(nightsMissing(TODAY, [first, "2026-09-25", "2026-09-18"], ["2026-10-02", "2026-09-11"])).toEqual([]);
+  });
+
+  it("waits until the day after, since youth hasn't happened yet on a Friday", () => {
+    const counted = [first, "2026-09-25", "2026-09-18", "2026-09-11", "2026-09-04"];
+    expect(nightsMissing("2026-10-02", counted)).toEqual([]);
+    expect(nightsMissing("2026-10-03", counted)).toEqual(["2026-10-02"]);
+  });
+
+  it("asks for nothing from before the first count", () => {
+    expect(nightsMissing(TODAY, [])).toEqual([]);
+    expect(nightsMissing(TODAY, ["2026-09-25"])).toEqual(["2026-10-02"]);
+  });
+});
+
+describe("missingText", () => {
+  it("names the Friday when it's just one", () => {
+    expect(missingText(["2026-10-02"], TODAY)).toBe("Fri, Oct 2 still needs a count");
+  });
+
+  it("counts them when there are more", () => {
+    expect(missingText(["2026-10-02", "2026-09-25"], TODAY)).toBe("2 Fridays still need a count");
+  });
+
+  it("says nothing when none are missing", () => {
+    expect(missingText([], TODAY)).toBeNull();
   });
 });
 

@@ -44,6 +44,9 @@ const FRIDAY = 5;
 /** How many Fridays back the form looks for one that still needs its count. */
 const LOOK_BACK = 8;
 
+/** How many Fridays back Home asks about. A week that never got counted stops coming up after a month. */
+const ASK_BACK = 4;
+
 /** How many of the latest nights the average covers. */
 const AVERAGE_NIGHTS = 8;
 
@@ -111,19 +114,47 @@ export function lastFriday(today: IsoDate): IsoDate {
   return addDays(today, -((weekdayOf(today) - FRIDAY + 7) % 7));
 }
 
+/** The last eight Fridays, newest first, today included. */
+export function recentFridays(today: IsoDate): IsoDate[] {
+  const latest = lastFriday(today);
+  return Array.from({ length: LOOK_BACK }, (_, week) => addDays(latest, -7 * week));
+}
+
 /**
  * The night the form starts on: the latest Friday without a count, so
- * catching up on missed weeks is one save after another. When the last
- * eight Fridays all have one, it's the latest Friday.
+ * catching up on missed weeks is one save after another. It skips Fridays
+ * with no youth. When the last eight all have a count, it's the latest one.
  */
-export function suggestedNight(today: IsoDate, counted: readonly IsoDate[]): IsoDate {
-  const latest = lastFriday(today);
-  const taken = new Set(counted);
-  for (let week = 0; week < LOOK_BACK; week++) {
-    const friday = addDays(latest, -7 * week);
-    if (!taken.has(friday)) return friday;
-  }
-  return latest;
+export function suggestedNight(
+  today: IsoDate,
+  counted: readonly IsoDate[],
+  off: readonly IsoDate[] = [],
+): IsoDate {
+  const fridays = recentFridays(today).filter((friday) => !off.includes(friday));
+  return fridays.find((friday) => !counted.includes(friday)) ?? fridays[0] ?? lastFriday(today);
+}
+
+/**
+ * The past month's Fridays that still need a count, newest first. It leaves
+ * out today, Fridays with no youth, and any from before the first count.
+ */
+export function nightsMissing(
+  today: IsoDate,
+  counted: readonly IsoDate[],
+  off: readonly IsoDate[] = [],
+): IsoDate[] {
+  return recentFridays(addDays(today, -1))
+    .slice(0, ASK_BACK)
+    .filter((friday) => counted.some((night) => night < friday))
+    .filter((friday) => !counted.includes(friday) && !off.includes(friday));
+}
+
+/** Which Fridays still need a count, in words, or null when none do. */
+export function missingText(missing: readonly IsoDate[], today: IsoDate): string | null {
+  const [latest] = missing;
+  if (!latest) return null;
+  if (missing.length > 1) return `${missing.length} Fridays still need a count`;
+  return `${formatWeekdayDate(latest, today)} still needs a count`;
 }
 
 export type HeadcountSummary = {

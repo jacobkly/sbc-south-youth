@@ -15,7 +15,7 @@ export async function loadNightsOff(today: IsoDate): Promise<IsoDate[]> {
   return data.map(({ night }) => night);
 }
 
-/** Which of these nights are off. */
+/** Which of these nights are off, for site editors and the Attendance role. */
 export async function findNightsOff(nights: readonly IsoDate[]): Promise<IsoDate[]> {
   if (nights.length === 0) return [];
   const supabase = await createClient();

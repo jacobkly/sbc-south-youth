@@ -9,9 +9,10 @@ import { SectionHeading } from "@/components/portal/nav/section-heading";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
 import { todayInLA } from "@/lib/dates";
 import { readPortalEnv } from "@/lib/env";
-import { summarize } from "@/lib/portal/attendance/headcount";
+import { recentFridays, summarize } from "@/lib/portal/attendance/headcount";
 import { loadHeadcounts } from "@/lib/portal/attendance/queries";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
+import { findNightsOff } from "@/lib/portal/calendar/queries";
 import { hasRole } from "@/lib/portal/roles";
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default async function AttendancePage() {
   const canEdit = hasRole(me.roles, "attendance");
   const readOnly = readPortalEnv().appEnv === "staging";
   const today = todayInLA();
-  const counts = await loadHeadcounts();
+  const [counts, off] = await Promise.all([loadHeadcounts(), canEdit ? findNightsOff(recentFridays(today)) : []]);
   const summary = summarize(counts);
 
   return (
@@ -50,7 +51,7 @@ export default async function AttendancePage() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-12 @4xl/main:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] @4xl/main:gap-x-16">
         {(canEdit || summary) && (
           <div className="space-y-12">
-            {canEdit && <HeadcountForm counts={counts} today={today} readOnly={readOnly} />}
+            {canEdit && <HeadcountForm counts={counts} off={off} today={today} readOnly={readOnly} />}
             {summary && <HeadcountTiles summary={summary} today={today} />}
           </div>
         )}

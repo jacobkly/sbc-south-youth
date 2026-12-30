@@ -8,6 +8,8 @@ import { saveHeadcount, type SaveResult } from "@/lib/portal/attendance/actions"
 import {
   checkHeadcount,
   countedHint,
+  missingText,
+  nightsMissing,
   suggestedNight,
   type Headcount,
   type HeadcountErrors,
@@ -25,19 +27,20 @@ const OFFLINE = "Couldn't reach the portal. Check your connection and try again.
  */
 export function HeadcountForm({
   counts,
+  off,
   today,
   readOnly,
 }: {
   counts: Headcount[];
+  /** Recent Fridays with no youth, which don't need a count. */
+  off: readonly IsoDate[];
   /** Today in Los Angeles, worked out on the server. */
   today: IsoDate;
   readOnly: boolean;
 }) {
+  const nights = counts.map(({ night }) => night);
   const [values, setValues] = useState<HeadcountValues>(() => ({
-    night: suggestedNight(
-      today,
-      counts.map(({ night }) => night),
-    ),
+    night: suggestedNight(today, nights, off),
     total: "",
     note: "",
     combined: false,
@@ -46,6 +49,7 @@ export function HeadcountForm({
   const [message, setMessage] = useState<{ kind: "saved" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const counted = countedHint(values.night, counts, today);
+  const missing = missingText(nightsMissing(today, nights, off), today);
 
   const change: HeadcountChange = (field, value) => {
     setValues((current) => ({ ...current, [field]: value }));
@@ -85,7 +89,7 @@ export function HeadcountForm({
         return;
       }
       const saved = values.night.trim();
-      const next = suggestedNight(today, [...counts.map(({ night }) => night), saved]);
+      const next = suggestedNight(today, [...nights, saved], off);
       setValues({ night: next, total: "", note: "", combined: false });
       setMessage({ kind: "saved", text: result.message });
       // Ready for the next night's number.
@@ -95,9 +99,12 @@ export function HeadcountForm({
 
   return (
     <section aria-labelledby="add-heading" className="space-y-6">
-      <h2 id="add-heading" className="section-title">
-        Add a night
-      </h2>
+      <div className="space-y-1">
+        <h2 id="add-heading" className="section-title">
+          Add a night
+        </h2>
+        {missing && <p className="font-medium text-info">{missing}</p>}
+      </div>
       <form
         noValidate
         className="space-y-7"

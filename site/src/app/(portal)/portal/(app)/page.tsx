@@ -58,7 +58,9 @@ export default async function PortalHome() {
               </Suspense>
             )}
             {hasRole(user.roles, "site_editor") && <HomeEvents />}
-            {hasRole(user.roles, "attendance", "finance_viewer") && <HomeHeadcount />}
+            {hasRole(user.roles, "attendance", "finance_viewer") && (
+              <HomeHeadcount canEdit={hasRole(user.roles, "attendance")} />
+            )}
             {financesUrl && (
               <li>
                 <LinkRow
