@@ -57,9 +57,17 @@ export async function checkSender(data: FormData, deps: SenderDeps): Promise<Sen
   return { ok: true, env, ipHash: hashAddress(deps.ip, ipSalt) };
 }
 
-/** The sender's address. Vercel sets x-real-ip itself, so a sender can't pick their own. */
-export async function senderAddress(): Promise<string | null> {
-  const sent = await headers();
+/**
+ * The sender's address, from the headers the host adds. Cloudflare always
+ * sets cf-connecting-ip itself, so it comes first: a sender can make up
+ * the other two, which are for a host without Cloudflare in front.
+ */
+export function addressFrom(sent: Pick<Headers, "get">): string | null {
   const forwarded = sent.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return sent.get("x-real-ip")?.trim() || forwarded || null;
+  return sent.get("cf-connecting-ip")?.trim() || sent.get("x-real-ip")?.trim() || forwarded || null;
+}
+
+/** The address of whoever sent this request. */
+export async function senderAddress(): Promise<string | null> {
+  return addressFrom(await headers());
 }

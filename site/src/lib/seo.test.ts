@@ -6,7 +6,7 @@ import { PAGE_PATHS, eventPaths, robotsFor, sitemapEntries } from "./seo";
 describe("isIndexable", () => {
   it("keeps search engines out until it's turned on", () => {
     expect(isIndexable({})).toBe(false);
-    expect(isIndexable({ VERCEL_ENV: "production" })).toBe(false);
+    expect(isIndexable({ NODE_ENV: "production" })).toBe(false);
     expect(isIndexable({ SITE_INDEXED: "false" })).toBe(false);
     expect(isIndexable({ SITE_INDEXED: "true" })).toBe(true);
   });

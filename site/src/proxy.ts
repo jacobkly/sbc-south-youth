@@ -14,9 +14,9 @@ export const config = {
   // lib/host. A test keeps the two the same.
   matcher: [
     {
-      // Every path except Next's own files, Vercel's scripts, and anything
-      // with a file extension (icons, robots.txt, the manifest).
-      source: "/((?!_next/|_vercel/)(?!.*\\.[^/]+$).*)",
+      // Every path except Next's own files and anything with a file
+      // extension (icons, robots.txt, the manifest).
+      source: "/((?!_next/)(?!.*\\.[^/]+$).*)",
       has: [{ type: "host", value: "portal(?:-[a-z0-9-]+)?\\..+" }],
     },
   ],

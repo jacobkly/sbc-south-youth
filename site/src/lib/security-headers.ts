@@ -17,7 +17,7 @@ const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 export type HeaderMode = {
   /** The dev server, which needs eval for React's error overlay and a socket for reloads. */
   dev: boolean;
-  /** Served over HTTPS on Vercel. A local `next start` is plain HTTP. */
+  /** Served over HTTPS, so browsers may upgrade any plain HTTP request. See servedOverHttps. */
   https: boolean;
   /** Other origins the page's scripts may call. Only the portal has one: Supabase. */
   connect?: string[];
@@ -30,6 +30,15 @@ export type HeaderMode = {
   /** The public site, whose message forms load and frame Cloudflare Turnstile. */
   turnstile?: boolean;
 };
+
+/**
+ * Whether this build is for a real host, which is always HTTPS. The dev
+ * server and a build on the local Supabase stack are plain HTTP, and
+ * upgrading their requests would break them on a phone.
+ */
+export function servedOverHttps({ dev, supabaseUrl }: { dev: boolean; supabaseUrl: string | undefined }): boolean {
+  return !dev && Boolean(supabaseUrl?.startsWith("https://"));
+}
 
 export function contentSecurityPolicy(mode: HeaderMode): string {
   const { dev, https, connect = [], images = [], framesSelf, framedBySelf, turnstile } = mode;

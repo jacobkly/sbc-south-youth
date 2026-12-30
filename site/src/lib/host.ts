@@ -39,11 +39,10 @@ export function publicSiteUrl(portalUrl: string): string {
 }
 
 /**
- * Every path except the root, Next's own files, Vercel's scripts, and
- * anything with a file extension (icons, the share image, robots.txt,
- * calendar files).
+ * Every path except the root, Next's own files, and anything with a file
+ * extension (icons, the share image, robots.txt, calendar files).
  */
-export const PAGE_PATH = String.raw`/:path((?!_next/|_vercel/)(?!.*\.[^/]+$).+)`;
+export const PAGE_PATH = String.raw`/:path((?!_next/)(?!.*\.[^/]+$).+)`;
 
 /**
  * Where a rewrite sends a path that shouldn't exist. Folders starting with

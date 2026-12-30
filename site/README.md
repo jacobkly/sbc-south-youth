@@ -137,10 +137,10 @@ Everything the apps send goes through `public.email_log`, which is also the outb
 
 ### Errors
 
-Vercel's free plan keeps runtime logs for only a short time, so the server also writes each unexpected error to `public.app_errors`, and owners see the last 30 days on their Dashboard, with repeats folded together.
+The host's own logs are out of owners' reach and may not last, so the server also writes each unexpected error to `public.app_errors`, and owners see the last 30 days on their Dashboard, with repeats folded together.
 
 - **Reporting:** `reportError()` in `src/lib/errors/report.ts` writes an error to the console and the error log once the response has gone. Portal actions use `actionError()` from `src/lib/portal/errors.ts`, which shows the person the same message as before and reports only what isn't a refusal the form already explains. `src/instrumentation.ts` reports whatever a page, route, or action throws, named by its route's pattern, like "Portal page /events/[id]". Turnstile and the email code also report setup problems, like a refused secret or a missing inbox, since every form or digest fails until they're fixed. Redirects, 404s, and emails the email log already marks failed aren't errors.
-- **What's kept:** where it happened, one line of message, a code, who hit it, and whether it came from staging. Never a stack, and email addresses and phone numbers come out of the message first. A page error's message is hidden in production, so its code is the digest that matches Vercel's logs.
+- **What's kept:** where it happened, one line of message, a code, who hit it, and whether it came from staging. Never a stack, and email addresses and phone numbers come out of the message first. A page error's message is hidden in production, so its code is the digest that matches the server's own logs.
 - **Limits:** only the secret key can write, through `report_error()`, which keeps at most 100 an hour so a loop of failures can't fill the database. Only owners read it, and a nightly job deletes errors after 30 days.
 
 ### Home screen app
@@ -173,7 +173,7 @@ For local email, set `EMAIL_FROM` and `EMAIL_LOCAL_INBOX=http://127.0.0.1:54324`
 
 ### Staging
 
-Vercel previews of the `dev` branch are staging. Staging shares production's data, so the portal shows a banner, refuses every change, and sends each email to `OWNER_ALERT_EMAIL` instead of the real recipient. The public forms still save, marked as staging tests.
+A copy of the site with `APP_ENV=staging` is staging. Staging shares production's data, so the portal shows a banner, refuses every change, and sends each email to `OWNER_ALERT_EMAIL` instead of the real recipient. The public forms still save, marked as staging tests.
 
 ## Environment variables
 
@@ -187,7 +187,7 @@ The public site needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` for h
 | `NEXT_PUBLIC_SUPABASE_URL` | The Supabase project's URL (heads-ups, events, photos, and the portal) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The publishable key. Safe in the browser, since row-level security decides access |
 | `NEXT_PUBLIC_AUTH_COOKIE_NAME`, `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` | The sign-in cookie's name and domain. Leave both empty to keep it on the portal's own host. Set the domain the same in both apps to share one sign-in |
-| `APP_ENV` | `production` or `staging`. Empty means production, except on Vercel previews, which are staging |
+| `APP_ENV` | `production` or `staging`. Empty means production, so a staging copy must set it |
 | `FINANCES_URL`, `PORTAL_URL` | Where the portal links to finances and to itself. Default to the real addresses. With one sign-in, finances' copies must match |
 | `SUPABASE_SECRET_KEY` | Server only. Reads the site's heads-ups, events, and photos, saves form messages, calls the email functions, writes the error log, and creates, bans, and unbans invited accounts. Never a `NEXT_PUBLIC_` variable |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Sending email. Without both, email is off |
@@ -195,6 +195,6 @@ The public site needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` for h
 | `RESEND_WEBHOOK_SECRET` | Checks that webhook calls came from Resend |
 | `EMAIL_DRAIN_SECRET` | Checks that drain calls came from the database. Must match `email_drain_secret` in Supabase Vault |
 | `EMAIL_LOCAL_INBOX` | Local only: send email to Mailpit instead of Resend |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile on the forms. The secret is server only, and production refuses Cloudflare's test secret |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile on the forms. The secret is server only, and the live site refuses Cloudflare's test secret |
 | `FORM_IP_SALT` | Keys the hash of each sender's address for the forms' hourly limit. At least 32 random characters |
 | `YOUTH_INBOX_EMAIL` | Gets an email for each form message, with Reply-To set to the sender |

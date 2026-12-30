@@ -10,7 +10,6 @@ node_modules
 
 # Not needed to build.
 .git
-.vercel
 coverage
 npm-debug.log*
 Dockerfile

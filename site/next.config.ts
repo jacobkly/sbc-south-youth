@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { ON_PORTAL_HOST, portalRewrites, siteHeaders } from "./src/lib/host";
 import { isIndexable } from "./src/lib/indexing";
+import { servedOverHttps } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   // Lets a phone on the home network load the dev server by the PC's LAN IP.
@@ -35,8 +36,9 @@ const nextConfig: NextConfig = {
     return [{ source: "/leaders", missing: ON_PORTAL_HOST, destination: "/about", permanent: true }];
   },
   async headers() {
-    const mode = { dev: process.env.NODE_ENV === "development", https: process.env.VERCEL === "1", indexed: isIndexable(process.env) };
-    return siteHeaders(mode, process.env.NEXT_PUBLIC_SUPABASE_URL);
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const dev = process.env.NODE_ENV === "development";
+    return siteHeaders({ dev, https: servedOverHttps({ dev, supabaseUrl }), indexed: isIndexable(process.env) }, supabaseUrl);
   },
 };
 
