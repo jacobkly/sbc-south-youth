@@ -72,7 +72,7 @@
   cursor: pointer;
 }
 
-/* The phone menu: the whole screen, and only links. */
+/* The phone menu: the whole screen, and only links, near the top right where a thumb already is. */
 .menu {
   width: 100%;
   max-width: none;
@@ -106,12 +106,13 @@
 
 .menuLinks {
   display: grid;
-  margin-block: auto;
-  padding: 1rem var(--gutter) calc(2rem + env(safe-area-inset-bottom));
+  justify-items: end;
+  padding: 0.5rem var(--gutter) calc(2rem + env(safe-area-inset-bottom));
 }
 
 .menuLinks a {
   padding-block: 0.6rem;
+  text-align: right;
   font-family: var(--font-unbounded), sans-serif;
   font-weight: 600;
   font-size: 1.75rem;

@@ -133,6 +133,8 @@ const FIXED_TITLES: Partial<Record<string, string>> = {
   "export.downloaded": "Report downloaded",
   "activity.exported": "Activity downloaded",
   "backup.completed": "Backup saved",
+  "night_off.created": "Youth turned off",
+  "night_off.deleted": "Youth back on",
 };
 
 /** How anything else the log takes reads, like "event.created" as "Event added". */
@@ -808,7 +810,7 @@ function subjectOf(row: FeedRow, ctx: FeedContext): string | null {
     const kind = row.entity_name && Object.hasOwn(KIND_LABELS, row.entity_name) ? row.entity_name : null;
     return kind ? `${formatLabel(KIND_LABELS, kind)} message` : "A message";
   }
-  if (row.entity_type === "headcount" && row.entity_name && isIsoDate(row.entity_name)) {
+  if ((row.entity_type === "headcount" || row.entity_type === "night_off") && row.entity_name && isIsoDate(row.entity_name)) {
     return formatWeekdayDate(row.entity_name, ctx.today);
   }
   return row.entity_name;
@@ -832,6 +834,7 @@ function linkOf(row: FeedRow, ctx: FeedContext): ItemLink | null {
     return { href: `${ctx.financesUrl}/admin/income${tab}`, label: "Open in Finances" };
   }
   if (row.entity_type === "message" && row.entity_id) return { href: `/messages/${row.entity_id}`, label: "Open message" };
+  if (row.entity_type === "night_off") return { href: "/calendar", label: "Open calendar" };
   if (row.entity_type === "event_signup") return { href: "/sign-ups", label: "Open sign-ups" };
   if (row.entity_type === "registration" && row.entity_id && row.action !== "registration.deleted") {
     return { href: `/sign-ups/person/${row.entity_id}`, label: "Open sign-up" };
@@ -917,6 +920,7 @@ const COUNT_NOUNS: Partial<Record<string, readonly [string, string]>> = {
   cafe_payback: ["church payback", "church paybacks"],
   tag: ["tag", "tags"],
   headcount: ["headcount", "headcounts"],
+  night_off: ["night", "nights"],
   event_signup: ["event's sign-up settings", "events' sign-up settings"],
   registration: ["sign-up", "sign-ups"],
 };

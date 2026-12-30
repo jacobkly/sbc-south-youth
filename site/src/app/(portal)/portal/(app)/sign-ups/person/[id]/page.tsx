@@ -110,9 +110,23 @@ export default async function PersonPage({ params }: PageProps<"/portal/sign-ups
         phone={person.emergency_phone}
         note={null}
       />
+      {person.food_note && <Note id="food" heading="Food" text={person.food_note} />}
+      {person.other_note && <Note id="other" heading="Anything else" text={person.other_note} />}
 
       <p className="text-sm text-muted-foreground">These answers are deleted 60 days after the event.</p>
     </NarrowPage>
+  );
+}
+
+/** Something they added in their own words. */
+function Note({ id, heading, text }: { id: string; heading: string; text: string }) {
+  return (
+    <section aria-labelledby={`${id}-heading`} className="space-y-3">
+      <h2 id={`${id}-heading`} className="text-lg font-semibold">
+        {heading}
+      </h2>
+      <p className="break-words whitespace-pre-line">{text}</p>
+    </section>
   );
 }
 

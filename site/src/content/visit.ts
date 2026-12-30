@@ -7,11 +7,11 @@ export const visit = {
   /** What a night looks like, in order. */
   night: [
     { title: "Worship", body: "We start by singing together." },
-    { title: "One message about Jesus", body: "Everyone hears it together. Service ends around 9." },
-    { title: "Food and hanging out", body: "The cafe opens, there’s food, and people stay until 9:30 or 10." },
+    { title: "Messages about Jesus", body: "Everyone hears them together. Service ends around 9." },
+    { title: "The cafe and hanging out", body: "The cafe’s open, and sometimes there’s food. People stay until 9:30 or 10." },
   ],
 
-  meetALeader: "You don’t need to sign up or bring anything. When you walk in, ask anyone to point you to a leader.",
+  meetALeader: "You don’t need to sign up or bring anything. When you walk in, just ask. If you want to talk to a leader, anyone can point you to one.",
 
   faq: [
     { question: "What should I wear?", answer: "Whatever you’d wear to school or to hang out with friends." },
@@ -22,7 +22,7 @@ export const visit = {
     },
     {
       question: "What if I have allergies?",
-      answer: "We don’t keep track of allergies, so check before you eat or bring your own food.",
+      answer: "We don’t keep track of allergies, so check before you eat.",
     },
   ] satisfies FaqItem[],
 };

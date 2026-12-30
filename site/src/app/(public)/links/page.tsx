@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LogoMark } from "@/components/site/logo";
 import { everyWeek } from "@/components/site/month-calendar";
+import { OutLink } from "@/components/site/out-link";
 import { pages } from "@/content/pages";
 import { friday } from "@/content/schedule";
 import { instagram, site } from "@/content/site";
@@ -37,9 +38,9 @@ export default function LinksPage() {
             Give
           </Link>
         )}
-        <a href={instagram} className={linkClasses}>
+        <OutLink href={instagram} className={linkClasses}>
           Instagram
-        </a>
+        </OutLink>
         <Link href="/" className={linkClasses}>
           The whole site
         </Link>

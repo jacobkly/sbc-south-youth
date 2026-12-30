@@ -35,6 +35,12 @@ export const pages = {
     description: "What we believe, who youth is for, and when the whole church meets.",
     heading: "About us",
   },
+  beliefs: {
+    path: "/what-we-believe",
+    title: "What We Believe",
+    description: "What SBC South Youth and Seattle Bethany Church believe, in plain words.",
+    heading: "What we believe",
+  },
   parents: {
     path: "/parents",
     title: "Parents",
@@ -50,7 +56,7 @@ export const pages = {
   contact: {
     path: "/contact",
     title: "Contact",
-    description: "Message SBC South Youth on Instagram, or write to us here.",
+    description: "How to reach SBC South Youth.",
     heading: "Say hi",
   },
   give: {

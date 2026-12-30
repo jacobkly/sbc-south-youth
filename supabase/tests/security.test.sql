@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(51);
+select plan(52);
 
 select tables_are(
   'public',
@@ -17,7 +17,7 @@ select tables_are(
 
 select tables_are(
   'site',
-  array['posts', 'events', 'messages', 'form_rate_limits', 'photos', 'event_signups', 'registrations'],
+  array['posts', 'events', 'messages', 'form_rate_limits', 'photos', 'event_signups', 'registrations', 'nights_off'],
   'site has only the known tables (add new ones here once they have RLS and tests)'
 );
 
@@ -274,6 +274,7 @@ select ok(
   and exists (select 1 from site.photos where id = '00000000-0000-4000-8000-00000000a504')
   and exists (select 1 from site.event_signups where event_id = '00000000-0000-4000-8000-00000000a502')
   and exists (select 1 from site.registrations where id = '00000000-0000-4000-8000-00000000a506')
+  and exists (select 1 from site.nights_off)
   and exists (select 1 from storage.objects where bucket_id = 'receipts'),
   'every table has a row for the deactivated admin to be refused'
 );

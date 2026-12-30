@@ -23,6 +23,8 @@ export type Registration = Pick<
   | "guardian_agreed"
   | "emergency_name"
   | "emergency_phone"
+  | "food_note"
+  | "other_note"
   | "status"
   | "paid_at"
   | "cancelled_at"

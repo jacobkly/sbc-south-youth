@@ -3,6 +3,7 @@ import { PageBody, PageHead, Part } from "@/components/site/page-parts";
 import { TextLink } from "@/components/site/text-link";
 import { pages } from "@/content/pages";
 import { privacy } from "@/content/privacy";
+import { contactForm, instagram } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata(pages.privacy);
@@ -35,7 +36,9 @@ export default function PrivacyPage() {
         </Part>
         <Part title="Photos and your choices">
           <p>You can ask us to take a photo down, or to see, fix, or delete anything you’ve sent us.</p>
-          <TextLink href="/contact?topic=photo-removal">Ask us to remove a photo</TextLink>
+          <TextLink href={contactForm ? "/contact?topic=photo-removal" : instagram}>
+            {contactForm ? "Ask us to remove a photo" : "Message us on Instagram"}
+          </TextLink>
         </Part>
         <p className="text-small text-muted">Last updated {updated}.</p>
       </PageBody>

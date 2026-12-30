@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { buttonClasses } from "@/components/button";
 import { CopyButton } from "@/components/site/copy-button";
+import { OutLink } from "@/components/site/out-link";
 import { PageBody, PageHead } from "@/components/site/page-parts";
 import { QrCode } from "@/components/site/qr-code";
 import { give } from "@/content/give";
@@ -32,9 +33,9 @@ function CashApp({ cashtag }: { cashtag: string }) {
   return (
     <>
       <div className="flex flex-wrap gap-3">
-        <a href={url} className={buttonClasses()}>
+        <OutLink href={url} className={buttonClasses()}>
           Give with Cash App
-        </a>
+        </OutLink>
         <CopyButton text={cashtag} label={`Copy ${cashtag}`} />
       </div>
       <QrCode value={url} label={`QR code that opens Cash App to ${cashtag}`} className="hidden w-44 md:block" />

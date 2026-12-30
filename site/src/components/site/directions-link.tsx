@@ -2,6 +2,7 @@
 
 import type { MouseEvent } from "react";
 import { directionsUrl, isAppleMobile } from "@/lib/directions";
+import { OutLink } from "./out-link";
 import { textLinkClasses } from "./text-link";
 
 /**
@@ -11,12 +12,15 @@ import { textLinkClasses } from "./text-link";
  */
 export function DirectionsLink({ address }: { address: string }) {
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
-    if (isAppleMobile(navigator)) event.currentTarget.href = directionsUrl(address, "apple");
+    if (!isAppleMobile(navigator)) return;
+    event.currentTarget.href = directionsUrl(address, "apple");
+    // The Maps app opens on its own, so a new tab would only be left behind empty.
+    event.currentTarget.target = "_self";
   }
 
   return (
-    <a href={directionsUrl(address, "google")} onClick={handleClick} className={textLinkClasses}>
+    <OutLink href={directionsUrl(address, "google")} onClick={handleClick} className={textLinkClasses}>
       Get directions
-    </a>
+    </OutLink>
   );
 }

@@ -697,6 +697,29 @@ describe("sign-ups", () => {
   });
 });
 
+describe("nights off", () => {
+  it("says youth was turned off or back on, which night, and links to the calendar", () => {
+    const night = (action: string) =>
+      row({
+        action,
+        scope: "site",
+        entity_type: "night_off",
+        entity_id: "00000000-0000-4000-8000-00000000f300",
+        entity_name: "2026-12-25",
+        created_at: "2026-10-02T17:00:00Z",
+        changes: { night: action.endsWith("created") ? { from: null, to: "2026-12-25" } : { from: "2026-12-25", to: null } },
+      });
+    const entryOf = (action: string) => buildActivityDays([night(action)], context())[0].entries[0];
+    expect(entryOf("night_off.created")).toMatchObject({
+      title: "Youth turned off",
+      subject: "Fri, Dec 25",
+      link: { href: "/calendar" },
+    });
+    expect(entryOf("night_off.deleted").title).toBe("Youth back on");
+    expect(eventChanges(night("night_off.created"))).toEqual([]);
+  });
+});
+
 describe("headcounts", () => {
   const at = "2026-10-02T17:00:00Z";
   const USHER = "00000000-0000-4000-8000-000000000004";

@@ -1,0 +1,16 @@
+import "server-only";
+import type { IsoDate } from "@/lib/dates";
+import { createClient } from "@/lib/supabase/server";
+
+/** The coming nights that are off, as the signed-in site editor. RLS gives anyone else nothing. */
+export async function loadNightsOff(today: IsoDate): Promise<IsoDate[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .schema("site")
+    .from("nights_off")
+    .select("night")
+    .gte("night", today)
+    .order("night");
+  if (error) throw error;
+  return data.map(({ night }) => night);
+}

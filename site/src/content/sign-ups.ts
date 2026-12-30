@@ -16,6 +16,8 @@ export const signUps = {
   // TODO(leadership): approve the permission wording.
   agreed: "They know I’m signing up and said yes.",
   emergency: "Just in case",
+  food: "Anything we should know about food?",
+  other: "Anything else we should know?",
   finePrint: "Only the people running this see your answers.",
 
   done: {

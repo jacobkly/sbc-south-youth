@@ -7,6 +7,7 @@ import { instagram, site } from "@/content/site";
 import { isActive } from "@/lib/nav";
 import { LogoMark } from "./logo";
 import { mainNav, menuNav } from "./nav-items";
+import { OutLink } from "./out-link";
 import s from "./shell.module.css";
 
 function Logo() {
@@ -36,7 +37,7 @@ export function SiteHeader() {
             {item.label}
           </Link>
         ))}
-        <a href={instagram}>Instagram</a>
+        <OutLink href={instagram}>Instagram</OutLink>
       </nav>
       <button type="button" className={s.menuButton} aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
         Menu
@@ -56,7 +57,7 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
-          <a href={instagram}>Instagram</a>
+          <OutLink href={instagram}>Instagram</OutLink>
         </nav>
       </dialog>
     </header>

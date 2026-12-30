@@ -8,9 +8,10 @@ import { Photo } from "@/components/site/photo";
 import { Band, BigMark, Turn } from "@/components/site/ribbon";
 import { TextLink } from "@/components/site/text-link";
 import { home } from "@/content/home";
+import { pages } from "@/content/pages";
 import { friday, sunday } from "@/content/schedule";
 import { signUps as signUpCopy } from "@/content/sign-ups";
-import { beliefsUrl, formatAddress, site } from "@/content/site";
+import { formatAddress, site } from "@/content/site";
 import { getAnnouncements, getEvents, getPhotos, getSignUps } from "@/lib/content/loaders";
 import { todayInLA } from "@/lib/dates";
 import { featuredItems, itemDateLabel, liveAnnouncements } from "@/lib/feed";
@@ -79,7 +80,7 @@ export default async function HomePage() {
         <Band at="third" />
         <h2>{home.believe.title}</h2>
         <p>{home.believe.body}</p>
-        <TextLink href={beliefsUrl}>What we believe</TextLink>
+        <TextLink href={pages.beliefs.path}>What we believe</TextLink>
       </section>
 
       <section className={s.end} aria-hidden="true">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { buttonClasses } from "@/components/button";
 import { instagram, site } from "@/content/site";
 import { footerNav } from "./nav-items";
+import { OutLink } from "./out-link";
 import s from "./shell.module.css";
 import { TextLink } from "./text-link";
 
@@ -12,9 +13,9 @@ export function SiteFooter() {
       <div>
         <h2 className="font-display text-h2">Questions? Just DM us</h2>
         <div className={s.actions}>
-          <a href={instagram} className={buttonClasses({ variant: "dark" })}>
+          <OutLink href={instagram} className={buttonClasses({ variant: "dark" })}>
             Message us on Instagram
-          </a>
+          </OutLink>
           <TextLink href="/parents">Parents, start here</TextLink>
         </div>
       </div>
@@ -24,7 +25,7 @@ export function SiteFooter() {
             {item.label}
           </Link>
         ))}
-        <a href={site.church.href}>{site.church.name}</a>
+        <OutLink href={site.church.href}>{site.church.name}</OutLink>
       </nav>
     </footer>
   );

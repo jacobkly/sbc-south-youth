@@ -14,7 +14,17 @@ import { isPhone, limits } from "@/lib/forms/schemas";
 export const ageGroups = ["minor", "adult"] as const;
 export type AgeGroup = (typeof ageGroups)[number];
 
-const personFields = ["first_name", "last_name", "phone", "email", "age", "emergency_name", "emergency_phone"] as const;
+const personFields = [
+  "first_name",
+  "last_name",
+  "phone",
+  "email",
+  "age",
+  "emergency_name",
+  "emergency_phone",
+  "food_note",
+  "other_note",
+] as const;
 const guardianFields = ["guardian_name", "guardian_phone", "guardian_agreed"] as const;
 const fields = [...personFields, ...guardianFields] as const;
 
@@ -34,6 +44,8 @@ export type Registration = {
   guardian_agreed?: true;
   emergency_name: string;
   emergency_phone: string;
+  food_note?: string;
+  other_note?: string;
 };
 
 export type RegistrationCheck =
@@ -45,7 +57,8 @@ export function readRegistration(data: FormData): RegistrationInput {
   const input: RegistrationInput = {};
   for (const field of fields) {
     const value = data.get(field);
-    const text = typeof value === "string" ? value.trim() : "";
+    // Browsers send a line break as \r\n, but a textarea counts it as one.
+    const text = typeof value === "string" ? value.replace(/\r\n?/g, "\n").trim() : "";
     if (text) input[field] = text;
   }
   return input;
@@ -59,6 +72,8 @@ const name = (missing: string) =>
 const phone = (missing: string) =>
   z.string({ error: missing }).check(z.refine(isPhone, "Add the area code, like 555-555-0123."));
 
+const note = z.optional(z.string().check(z.maxLength(limits.note, `Keep it under ${limits.note} characters.`)));
+
 const person = {
   first_name: name("Add your first name."),
   last_name: name("Add your last name."),
@@ -66,6 +81,8 @@ const person = {
   email: z.optional(z.email(badEmail).check(z.maxLength(limits.email, badEmail))),
   emergency_name: name("Add someone we can call."),
   emergency_phone: phone("Add their phone number."),
+  food_note: note,
+  other_note: note,
 };
 
 const adult = z.object({ ...person, age: z.enum(ageGroups, "Pick your age.") });

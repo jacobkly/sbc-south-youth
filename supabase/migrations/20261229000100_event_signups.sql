@@ -42,6 +42,9 @@ create table site.registrations (
   guardian_agreed boolean not null default false,
   emergency_name text not null check (char_length(btrim(emergency_name)) between 1 and 80),
   emergency_phone text not null check (char_length(emergency_phone) between 10 and 25),
+  -- Both optional, in their own words: food to watch out for, and anything else.
+  food_note text check (char_length(btrim(food_note)) between 1 and 500),
+  other_note text check (char_length(btrim(other_note)) between 1 and 500),
   status site.registration_status not null default 'waitlisted',
   paid_at timestamptz,
   cancelled_at timestamptz,
@@ -270,6 +273,8 @@ declare
   v_agreed boolean := false;
   v_emergency_name text := nullif(btrim(p_answers ->> 'emergency_name', v_space), '');
   v_emergency_phone text := nullif(btrim(p_answers ->> 'emergency_phone', v_space), '');
+  v_food text := nullif(btrim(p_answers ->> 'food_note', v_space), '');
+  v_other text := nullif(btrim(p_answers ->> 'other_note', v_space), '');
   v_signups site.event_signups;
   v_state text;
   v_key text;
@@ -321,6 +326,10 @@ begin
     raise exception 'Add an emergency contact''s name and phone number.' using errcode = '22023';
   end if;
 
+  if greatest(char_length(v_food), char_length(v_other)) > 500 then
+    raise exception 'Keep each note under 500 characters.' using errcode = '22023';
+  end if;
+
   -- One at a time for each event, so nobody signs up as the last spot goes.
   select * into v_signups from site.event_signups s where s.event_id = p_event_id for update;
   v_state := site.signup_state(p_event_id);
@@ -361,10 +370,10 @@ begin
 
   insert into site.registrations (
     event_id, first_name, last_name, phone, email, is_minor, guardian_name, guardian_phone, guardian_agreed,
-    emergency_name, emergency_phone
+    emergency_name, emergency_phone, food_note, other_note
   ) values (
     p_event_id, v_first, v_last, v_phone, v_email, v_minor, v_guardian_name, v_guardian_phone, v_agreed,
-    v_emergency_name, v_emergency_phone
+    v_emergency_name, v_emergency_phone, v_food, v_other
   );
 
   return jsonb_build_object('status', 'waitlisted', 'how_to_pay', v_signups.how_to_pay);

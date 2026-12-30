@@ -70,6 +70,13 @@ export async function publicPhotos(): Promise<PhotoRow[]> {
   return data;
 }
 
+/** The dates with no youth, soonest first. */
+export async function publicNightsOff(): Promise<string[]> {
+  const { data, error } = await admin().schema("site").rpc("public_nights_off");
+  if (error) throw failure("Couldn't read the nights off", error);
+  return data.map(({ night }) => night);
+}
+
 /** The published events that take sign-ups, and whether each one still does. */
 export async function publicSignUps(): Promise<SignUpsRow[]> {
   const { data, error } = await admin().schema("site").rpc("public_signups");

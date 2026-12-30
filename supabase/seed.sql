@@ -291,21 +291,22 @@ select site.submit_registration(
     'first_name', p.first_name, 'last_name', 'Example', 'phone', '555-555-01' || p.n,
     'email', p.email, 'is_minor', p.minor,
     'guardian_name', 'Parent of ' || p.first_name, 'guardian_phone', '555-555-02' || p.n, 'guardian_agreed', true,
-    'emergency_name', 'Aunt of ' || p.first_name, 'emergency_phone', '555-555-03' || p.n
+    'emergency_name', 'Aunt of ' || p.first_name, 'emergency_phone', '555-555-03' || p.n,
+    'food_note', p.food
   ),
   repeat('a', 64)
 )
 from (values
-  (10, 'Maya', 'maya@example.test', true),
-  (11, 'Leo', null, true),
-  (12, 'Nadia', 'nadia@example.test', false),
-  (13, 'Owen', null, true),
-  (14, 'Priya', null, false),
-  (15, 'Theo', 'theo@example.test', true),
-  (16, 'Lena', null, false),
-  (17, 'Marcus', null, true),
-  (18, 'Ivy', 'ivy@example.test', true)
-) as p (n, first_name, email, minor);
+  (10, 'Maya', 'maya@example.test', true, 'No peanuts, please.'),
+  (11, 'Leo', null, true, null),
+  (12, 'Nadia', 'nadia@example.test', false, null),
+  (13, 'Owen', null, true, null),
+  (14, 'Priya', null, false, 'I don''t eat meat.'),
+  (15, 'Theo', 'theo@example.test', true, null),
+  (16, 'Lena', null, false, null),
+  (17, 'Marcus', null, true, null),
+  (18, 'Ivy', 'ivy@example.test', true, null)
+) as p (n, first_name, email, minor, food);
 
 -- They all arrived in one transaction, so spread them out for the list's order.
 update site.registrations r

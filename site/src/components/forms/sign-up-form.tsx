@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/button";
+import { OutLink } from "@/components/site/out-link";
 import { Part } from "@/components/site/page-parts";
 import { signUps } from "@/content/sign-ups";
 import { instagram } from "@/content/site";
@@ -10,7 +11,7 @@ import { signUp } from "@/lib/sign-ups/actions";
 import { checkRegistration, readRegistration } from "@/lib/sign-ups/registration";
 import { ageChoices } from "@/lib/sign-ups/sign-ups";
 import type { SignUpResult } from "@/lib/sign-ups/submit";
-import { Checkbox, Choices, PrivacyNote, TextField } from "./fields";
+import { Checkbox, Choices, PrivacyNote, TextArea, TextField } from "./fields";
 import { DoneHeading, FormShell } from "./form-shell";
 
 function check(data: FormData) {
@@ -130,6 +131,15 @@ function OnePerson({ eventId, minAge, onAnother }: { eventId: string; minAge: nu
                 error={errors.emergency_phone}
               />
             </div>
+            <TextArea label={signUps.food} optional name="food_note" rows={2} limit={limits.note} error={errors.food_note} />
+            <TextArea
+              label={signUps.other}
+              optional
+              name="other_note"
+              rows={2}
+              limit={limits.note}
+              error={errors.other_note}
+            />
           </Part>
         </>
       )}
@@ -150,9 +160,9 @@ function Done({ sent, onAnother }: { sent: Extract<SignUpResult, { status: "sent
       </ol>
       <p>
         {done.screenshot} {done.questions}{" "}
-        <a href={instagram} className="underline underline-offset-4">
+        <OutLink href={instagram} className="underline underline-offset-4">
           on Instagram
-        </a>
+        </OutLink>
         .
       </p>
       <Button variant="secondary" onClick={onAnother}>

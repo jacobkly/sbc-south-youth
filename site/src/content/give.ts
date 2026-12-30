@@ -5,6 +5,6 @@
  * TODO(leadership): approve the wording, and add receipts and taxes.
  */
 export const give = {
-  why: "Gifts to youth go toward food on Friday nights, birthday treats, and drinks and gear for volleyball.",
+  why: "Gifts to youth go toward food on some Fridays, birthday treats, and drinks and gear for volleyball.",
   notYet: "We don’t take gifts online yet. Ask any leader how to give.",
 };

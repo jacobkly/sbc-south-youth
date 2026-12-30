@@ -29,7 +29,7 @@ export type WeeklyGathering = {
   weekday: number;
   startTime: string;
   endTime: string;
-  /** Dates it isn't happening, like a holiday. */
+  /** Dates it isn't happening, like a holiday. `getSchedule()` fills them in. */
   skips?: readonly string[];
   /** A room or area at the church. Left out when it's just "the church". */
   locationName?: string;

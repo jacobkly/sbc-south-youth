@@ -87,6 +87,7 @@ export function TextArea({
   optional,
   limit,
   defaultValue,
+  rows,
   ...textarea
 }: FieldProps & ComponentProps<"textarea"> & { limit: number; defaultValue?: string }) {
   const id = useId();
@@ -98,11 +99,12 @@ export function TextArea({
       <textarea
         id={id}
         defaultValue={defaultValue}
+        rows={rows}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(hint && `${id}-hint`, error && `${id}-error`)}
         // Counted like the server counts it: trimmed, with one character per line break.
         onChange={(event) => setLength(event.currentTarget.value.trim().length)}
-        className={`${inputClasses} min-h-36 resize-y py-3.5 leading-normal`}
+        className={`${inputClasses} ${rows ? "" : "min-h-36"} resize-y py-3.5 leading-normal`}
         {...textarea}
       />
       {left < limit * 0.2 && (

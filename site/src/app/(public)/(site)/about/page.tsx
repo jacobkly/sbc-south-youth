@@ -5,7 +5,6 @@ import { TextLink } from "@/components/site/text-link";
 import { about } from "@/content/about";
 import { pages } from "@/content/pages";
 import { friday, sunday } from "@/content/schedule";
-import { beliefsUrl } from "@/content/site";
 import { getPhotos } from "@/lib/content/loaders";
 import { pageMetadata } from "@/lib/metadata";
 import { formatClock } from "@/lib/schedule";
@@ -23,7 +22,7 @@ export default async function AboutPage() {
           {about.believe.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
-          <TextLink href={beliefsUrl}>Read all of it</TextLink>
+          <TextLink href={pages.beliefs.path}>Read all of it</TextLink>
         </Part>
         <Part title="Fridays">
           <p className="font-semibold">{everyWeek(friday)}</p>

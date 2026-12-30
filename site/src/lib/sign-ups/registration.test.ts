@@ -88,6 +88,21 @@ describe("checkRegistration", () => {
     });
   });
 
+  it("takes the two optional notes, up to 500 characters each", () => {
+    const notes = { food_note: "No peanuts", other_note: "x".repeat(500) };
+    expect(checkRegistration({ ...adult, ...notes })).toMatchObject({ ok: true, registration: notes });
+    expect(checkRegistration({ ...minor, food_note: "x".repeat(501), other_note: "x".repeat(501) })).toEqual({
+      ok: false,
+      errors: { food_note: "Keep it under 500 characters.", other_note: "Keep it under 500 characters." },
+    });
+  });
+
+  it("counts a line break as one character, like the page does", () => {
+    const data = new FormData();
+    data.append("food_note", "No peanuts\r\nNo milk");
+    expect(readRegistration(data).food_note).toBe("No peanuts\nNo milk");
+  });
+
   it("refuses an age that isn't one of the two", () => {
     expect(checkRegistration({ ...adult, age: "12" })).toEqual({ ok: false, errors: { age: "Pick your age." } });
   });

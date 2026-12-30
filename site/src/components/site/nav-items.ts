@@ -6,7 +6,7 @@ export type NavItem = NavTarget & { label: string };
 export const mainNav: NavItem[] = [
   { href: "/visit", label: "Visit" },
   { href: "/this-week", label: "Events", also: ["/events"] },
-  { href: "/about", label: "About" },
+  { href: "/about", label: "About", also: ["/what-we-believe"] },
   { href: "/parents", label: "Parents" },
 ];
 

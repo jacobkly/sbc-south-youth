@@ -8,16 +8,14 @@ export const friday: WeeklyGathering = {
   weekday: 5,
   startTime: "19:30",
   endTime: "21:00",
-  // New Year's Day. Add a date here when there's no youth, so the calendar crosses it out.
-  skips: ["2027-01-01"],
-  description: "Worship and a message, then food, the cafe, and hanging out until 9:30 or 10.",
+  description: "Worship and messages about Jesus, then the cafe and hanging out until 9:30 or 10. Sometimes there’s food.",
   spot: "weekly-youth",
 };
 
 /**
  * The nights that repeat every week. Pages read these through
- * `getSchedule()`, never from here. A cancelled night is posted as an
- * announcement instead of changing this file.
+ * `getSchedule()`, never from here, since it adds the dates a site editor
+ * marked off in the portal.
  */
 export const gatherings: WeeklyGathering[] = [friday];
 

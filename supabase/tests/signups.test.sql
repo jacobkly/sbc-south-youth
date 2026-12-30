@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(64);
+select plan(67);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-00000000a801', 'owner@example.test', '{"full_name": "Test Owner"}'),
@@ -126,6 +126,13 @@ select is(
   (select guardian_name from site.registrations where first_name = 'Ben'), null,
   'nothing about an adult''s parent is kept'
 );
+do $$ begin perform pg_temp.sign_up('Gia', '{"food_note": " No peanuts ", "other_note": "  "}'); end $$;
+select results_eq(
+  $$ select food_note, other_note from site.registrations where first_name = 'Gia' $$,
+  $$ values ('No peanuts'::text, null::text) $$,
+  'the optional notes are saved trimmed, and a blank one is left out'
+);
+delete from site.registrations where first_name = 'Gia';
 
 select throws_ok($$ select pg_temp.sign_up('') $$, '22023', 'Add a first and last name.', 'a name is needed');
 select throws_ok($$ select pg_temp.sign_up(repeat('x', 81)) $$, '22023', 'Keep each name under 80 characters.', 'names have a limit');
@@ -152,6 +159,14 @@ select throws_ok(
 select throws_ok(
   $$ select pg_temp.sign_up('Cal', '{"emergency_name": ""}') $$, '22023',
   'Add an emergency contact''s name and phone number.', 'an emergency contact is needed'
+);
+select throws_ok(
+  $$ select pg_temp.sign_up('Cal', jsonb_build_object('food_note', repeat('x', 501))) $$, '22023',
+  'Keep each note under 500 characters.', 'the food note has a limit'
+);
+select throws_ok(
+  $$ select pg_temp.sign_up('Cal', jsonb_build_object('other_note', repeat('x', 501))) $$, '22023',
+  'Keep each note under 500 characters.', 'so does the other one'
 );
 select throws_ok(
   $$ select pg_temp.sign_up('Cal', '{}', 'e801', '203.0.113.9') $$, '22023',

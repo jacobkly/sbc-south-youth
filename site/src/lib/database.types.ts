@@ -1732,6 +1732,30 @@ export type Database = {
         }
         Relationships: []
       }
+      nights_off: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          night: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          night: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          night?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       photos: {
         Row: {
           alt: string
@@ -1874,12 +1898,14 @@ export type Database = {
           emergency_phone: string
           event_id: string
           first_name: string
+          food_note: string | null
           guardian_agreed: boolean
           guardian_name: string | null
           guardian_phone: string | null
           id: string
           is_minor: boolean
           last_name: string
+          other_note: string | null
           paid_at: string | null
           phone: string
           status: Database["site"]["Enums"]["registration_status"]
@@ -1894,12 +1920,14 @@ export type Database = {
           emergency_phone: string
           event_id: string
           first_name: string
+          food_note?: string | null
           guardian_agreed?: boolean
           guardian_name?: string | null
           guardian_phone?: string | null
           id?: string
           is_minor: boolean
           last_name: string
+          other_note?: string | null
           paid_at?: string | null
           phone: string
           status?: Database["site"]["Enums"]["registration_status"]
@@ -1914,12 +1942,14 @@ export type Database = {
           emergency_phone?: string
           event_id?: string
           first_name?: string
+          food_note?: string | null
           guardian_agreed?: boolean
           guardian_name?: string | null
           guardian_phone?: string | null
           id?: string
           is_minor?: boolean
           last_name?: string
+          other_note?: string | null
           paid_at?: string | null
           phone?: string
           status?: Database["site"]["Enums"]["registration_status"]
@@ -1976,6 +2006,12 @@ export type Database = {
           summary: string
           title: string
           updated_at: string
+        }[]
+      }
+      public_nights_off: {
+        Args: never
+        Returns: {
+          night: string
         }[]
       }
       public_photos: {

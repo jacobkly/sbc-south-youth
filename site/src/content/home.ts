@@ -3,7 +3,7 @@ export const home = {
   hero: { title: "See you Friday" },
 
   friday: {
-    title: "Worship, a message about Jesus, then food and hanging out until 9:30 or 10",
+    title: "Worship, messages about Jesus, then the cafe and hanging out until 9:30 or 10",
     who: "High school and college age, all together.",
   },
 

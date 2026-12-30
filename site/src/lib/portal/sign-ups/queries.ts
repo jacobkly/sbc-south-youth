@@ -18,7 +18,7 @@ import type { SignUpSettings } from "./settings";
 const EVENT = "id, title, slug, starts_at, ends_at, all_day, status";
 const SETTINGS = "is_open, min_age, spots, closes_on, how_to_pay";
 const PERSON = `id, event_id, first_name, last_name, phone, email, is_minor, guardian_name, guardian_phone,
-  guardian_agreed, emergency_name, emergency_phone, status, paid_at, cancelled_at, created_at`;
+  guardian_agreed, emergency_name, emergency_phone, food_note, other_note, status, paid_at, cancelled_at, created_at`;
 
 /** An event's people come in one read. The API stops at 1,000 rows, far past any camp's list. */
 const MAX_PEOPLE = 1000;

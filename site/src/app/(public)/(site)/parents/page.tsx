@@ -6,7 +6,7 @@ import { TextLink } from "@/components/site/text-link";
 import { pages } from "@/content/pages";
 import { parents } from "@/content/parents";
 import { friday } from "@/content/schedule";
-import { formatAddress, site } from "@/content/site";
+import { contactForm, formatAddress, instagram, site } from "@/content/site";
 import { getPhotos } from "@/lib/content/loaders";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -43,7 +43,9 @@ export default async function ParentsPage() {
         </Part>
         <Part title="Ask us anything">
           <p>{parents.questions}</p>
-          <TextLink href="/contact?topic=parent">Send a message</TextLink>
+          <TextLink href={contactForm ? "/contact?topic=parent" : instagram}>
+            {contactForm ? "Send a message" : "Message us on Instagram"}
+          </TextLink>
         </Part>
       </PageBody>
     </>

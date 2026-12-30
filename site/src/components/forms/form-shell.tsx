@@ -11,6 +11,7 @@ import {
   useTransition,
 } from "react";
 import { Button } from "@/components/button";
+import { OutLink } from "@/components/site/out-link";
 import { failures } from "@/content/forms";
 import { instagram } from "@/content/site";
 import { ELAPSED_FIELD, TURNSTILE_FIELD } from "@/lib/forms/guard";
@@ -201,9 +202,9 @@ export function FormShell<Sent extends { status: "sent" }>({
         <noscript>
           <p>
             This form needs JavaScript. You can{" "}
-            <a href={instagram} className="underline underline-offset-4">
+            <OutLink href={instagram} className="underline underline-offset-4">
               message us on Instagram
-            </a>{" "}
+            </OutLink>{" "}
             instead.
           </p>
         </noscript>

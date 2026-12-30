@@ -36,7 +36,7 @@ export const POSTS: NavItem = {
   label: "Posts",
   icon: CalendarDaysIcon,
   roles: ["site_editor"],
-  also: ["/events"],
+  also: ["/events", "/calendar"],
 };
 export const PHOTOS: NavItem = { href: "/photos", label: "Photos", icon: ImagesIcon, roles: ["site_editor"] };
 export const MESSAGES: NavItem = { href: "/messages", label: "Messages", icon: InboxIcon, roles: ["site_messages"] };
