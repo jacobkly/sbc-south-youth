@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, Trash2Icon } from "lucide-react";
 import { StepButton } from "@/components/income/cafe-week-sheet";
 import { DeleteConfirm } from "@/components/income/delete-confirm";
+import { IncomeRow } from "@/components/income/row";
 import { describedBy, FormField } from "@/components/form-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -39,7 +40,6 @@ import { centsToDecimal, formatCents, parseAmountToCents } from "@/lib/money";
 import { newLineId } from "@/lib/requests/lines";
 import { MAX_REQUEST_CENTS, MIN_PURCHASE_DATE } from "@/lib/requests/schema";
 import { createClient } from "@/lib/supabase/client";
-import { cn } from "@/lib/utils";
 
 /** "Q3 2026" for the quarter starting on `start`. */
 function quarterName(start: IsoDate): string {
@@ -51,7 +51,7 @@ function shiftQuarter(start: IsoDate, steps: number): IsoDate {
   return periodRange(shiftPeriod(periodContaining("quarter", start), steps)).start;
 }
 
-/** A year's worth. Past this, the card says how many instead of listing them. */
+/** A year's worth. Past this, the section says how many instead of listing them. */
 const OWED_QUARTERS_LISTED = 4;
 
 /**
@@ -80,24 +80,24 @@ export function CafePaybacks({
   const thisQuarter = quarterStartOf(today);
 
   return (
-    <section aria-labelledby="cafe-paybacks-heading" className="space-y-2">
-      <h2 id="cafe-paybacks-heading" className="text-sm font-medium text-muted-foreground">
+    <section aria-labelledby="cafe-paybacks-heading" className="space-y-4">
+      <h2 id="cafe-paybacks-heading" className="section-title">
         Church paybacks
       </h2>
-      <div className="overflow-hidden rounded-lg border">
-        <div className="space-y-3 px-4 py-3">
+      <div className="space-y-3">
+        <div className="space-y-4">
           {owed.length > 0 ? (
             <>
               <div className="flex items-baseline justify-between gap-3">
-                <p className="font-medium">Church still owes</p>
-                <p className="font-semibold tabular-nums">{formatCents(total)}</p>
+                <p className="text-muted-foreground">Church still owes</p>
+                <p className="text-xl font-semibold tracking-tight tabular-nums">{formatCents(total)}</p>
               </div>
               {owed.length > OWED_QUARTERS_LISTED ? (
                 <p className="text-sm text-muted-foreground">
                   {owed.length} quarters, back to {quarterName(owed[0].start)}. Paybacks by quarter has each one.
                 </p>
               ) : (
-                <ul className="space-y-1 text-sm">
+                <ul className="space-y-2">
                   {owed.map((quarter) => (
                     <li key={quarter.start} className="flex items-baseline justify-between gap-3">
                       <span>
@@ -117,7 +117,7 @@ export function CafePaybacks({
             </>
           ) : (
             <div className="space-y-0.5">
-              <p className="font-medium">All paid back</p>
+              <p className="text-lg font-semibold">All paid back</p>
               <p className="text-sm text-muted-foreground">
                 The church has paid back every quarter&apos;s discounts.
               </p>
@@ -126,7 +126,7 @@ export function CafePaybacks({
           {onRecord && (
             <Button
               variant={owed.length > 0 ? "default" : "outline"}
-              className="h-11 w-full desktop:w-auto desktop:px-5"
+              className="w-full desktop:w-auto"
               onClick={onRecord}
             >
               Record church payback
@@ -134,14 +134,14 @@ export function CafePaybacks({
           )}
         </div>
 
-        <details className="group border-t">
-          <summary className="cursor-pointer list-none outline-none hover:bg-muted focus-visible:bg-muted [&::-webkit-details-marker]:hidden">
-            <span className="flex min-h-11 items-center justify-between gap-2 px-4 py-2 text-sm font-medium">
+        <details className="group">
+          <summary className="-mx-2 block cursor-pointer list-none rounded-2xl px-2 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+            <span className="flex min-h-12 items-center justify-between gap-2 py-2 font-medium">
               Paybacks by quarter
               <ChevronDownIcon className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
             </span>
           </summary>
-          <ul className="divide-y border-t">
+          <ul className="divide-y">
             {quarters.map((quarter) => (
               <li key={quarter.start}>
                 <QuarterRow quarter={quarter} onOpen={onOpen} />
@@ -164,9 +164,9 @@ function QuarterRow({ quarter, onOpen }: { quarter: DiscountQuarter; onOpen?: (p
     .filter(Boolean)
     .join(" · ");
   return (
-    <div className="space-y-1 px-4 py-3">
+    <div className="space-y-1 py-4">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-medium">{quarterName(quarter.start)}</p>
+        <p className="font-semibold">{quarterName(quarter.start)}</p>
         {!hasDiscounts ? null : quarter.left === 0 ? (
           <Badge variant="secondary">Paid</Badge>
         ) : (
@@ -175,7 +175,7 @@ function QuarterRow({ quarter, onOpen }: { quarter: DiscountQuarter; onOpen?: (p
       </div>
       <p className="text-sm text-muted-foreground tabular-nums">{detail}</p>
       {quarter.paybacks.length > 0 && (
-        <ul className="-mx-2 pt-1">
+        <ul className="pt-1">
           {quarter.paybacks.map((payback) => (
             <li key={payback.id}>
               <PaybackRow payback={payback} onOpen={onOpen} />
@@ -188,28 +188,15 @@ function QuarterRow({ quarter, onOpen }: { quarter: DiscountQuarter; onOpen?: (p
 }
 
 function PaybackRow({ payback, onOpen }: { payback: CafePayback; onOpen?: (payback: CafePayback) => void }) {
-  const content = (
-    <>
+  return (
+    <IncomeRow className="min-h-11 text-sm" onOpen={onOpen && (() => onOpen(payback))}>
       <span className="min-w-0 flex-1 truncate">
         {[CAFE_PAYBACK_KIND_LABELS[payback.kind], `Received ${formatDate(payback.received_on)}`, payback.note]
           .filter(Boolean)
           .join(" · ")}
       </span>
-      <span className="shrink-0 tabular-nums">{formatCents(payback.amount_cents)}</span>
-    </>
-  );
-  const row = "flex min-h-11 w-full items-center gap-3 rounded-md px-2 text-left text-sm";
-
-  if (!onOpen) return <div className={row}>{content}</div>;
-  return (
-    <button
-      type="button"
-      className={cn(row, "outline-none hover:bg-muted focus-visible:bg-muted")}
-      onClick={() => onOpen(payback)}
-    >
-      {content}
-      <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-    </button>
+      <span className="shrink-0 font-medium tabular-nums">{formatCents(payback.amount_cents)}</span>
+    </IncomeRow>
   );
 }
 
@@ -221,7 +208,7 @@ const FIELD_ORDER: PaybackField[] = ["amount", "received_on", "note"];
 
 /** A radio button drawn as a card, like the request form's Cafe and Youth. */
 const OPTION =
-  "h-11 cursor-pointer rounded-lg border px-3 text-base font-normal has-[[aria-invalid=true]]:border-destructive has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-muted desktop:text-sm";
+  "h-12 cursor-pointer rounded-lg border px-3 text-base font-normal has-[[aria-invalid=true]]:border-destructive has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-muted desktop:text-sm";
 
 /** "Q3 2026 gift cards", for what a payback covers. */
 function coversLabel(payback: Pick<CafePayback, "kind" | "quarter_start">): string {
@@ -467,7 +454,7 @@ function CafePaybackForm({
   return (
     <form
       noValidate
-      className="space-y-4 px-4"
+      className="space-y-4 px-5"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -532,12 +519,12 @@ function CafePaybackForm({
               autoComplete="off"
               placeholder="0.00"
               onBlur={normalizeAmount}
-              className="h-11 pl-6 tabular-nums"
+              className="pl-6 tabular-nums"
             />
           </div>
         </FormField>
         <FormField id={fieldId("received_on")} label="Date received" error={errors.received_on}>
-          <Input {...inputProps("received_on")} type="date" min={MIN_PURCHASE_DATE} max={today} className="h-11" />
+          <Input {...inputProps("received_on")} type="date" min={MIN_PURCHASE_DATE} max={today} />
         </FormField>
       </div>
 
@@ -545,7 +532,7 @@ function CafePaybackForm({
         <Textarea {...inputProps("note", true)} maxLength={500} rows={2} />
       </FormField>
 
-      <Button type="submit" className="h-11 w-full" disabled={pending}>
+      <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "Saving…" : existing ? "Save changes" : "Record payback"}
       </Button>
 
@@ -553,7 +540,7 @@ function CafePaybackForm({
         <Button
           type="button"
           variant="outline"
-          className="h-11 w-full border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="w-full border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
           disabled={pending}
           onClick={onDelete}
         >

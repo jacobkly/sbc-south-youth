@@ -75,9 +75,9 @@ function longestDetail(wait: Wait): string | null {
 /** The median wait at each step, one row each on a phone and side by side when there's room. */
 function WaitsSection({ waits }: { waits: Waits }) {
   return (
-    <section aria-labelledby="report-waits-heading" className="@container space-y-3">
+    <section aria-labelledby="report-waits-heading" className="@container space-y-5">
       <div>
-        <h2 id="report-waits-heading" className="text-lg font-semibold">
+        <h2 id="report-waits-heading" className="section-title">
           How long it takes
         </h2>
         <p className="text-sm text-muted-foreground">Median days: half took this long or less</p>
@@ -88,18 +88,18 @@ function WaitsSection({ waits }: { waits: Waits }) {
           </p>
         )}
       </div>
-      <dl className="grid divide-y rounded-lg border @md:grid-cols-3 @md:divide-x @md:divide-y-0">
+      <dl className="divide-y @md:grid @md:grid-cols-3 @md:gap-x-10 @md:divide-y-0">
         {STEPS.map(({ key, label, none }) => {
           const wait = waits[key];
           const longest = longestDetail(wait);
           return (
             <div
               key={key}
-              className="flex items-start justify-between gap-3 px-4 py-3 @md:flex-col @md:justify-start @md:gap-1"
+              className="flex items-start justify-between gap-4 py-4 @md:flex-col @md:justify-start @md:gap-1 @md:py-0"
             >
-              <dt className="text-sm">{label}</dt>
+              <dt className="text-muted-foreground">{label}</dt>
               <dd className="text-right tabular-nums @md:text-left">
-                <span className="block font-semibold">
+                <span className="block text-xl font-semibold tracking-tight @md:text-3xl">
                   {wait.median === null ? <span aria-hidden>—</span> : formatDays(wait.median)}
                 </span>
                 <span className="block text-sm text-muted-foreground">{waitDetail(wait, none)}</span>
@@ -143,19 +143,19 @@ function PaidDaysChart({ rows, timeline, filters }: { rows: TimingRow[]; timelin
   const title = UNIT_HEADINGS[unit];
 
   return (
-    <section aria-labelledby="report-paid-days-chart-heading" className="space-y-3">
+    <section aria-labelledby="report-paid-days-chart-heading" className="space-y-5">
       <div>
-        <h2 id="report-paid-days-chart-heading" className="text-lg font-semibold">
+        <h2 id="report-paid-days-chart-heading" className="section-title">
           {title}
         </h2>
         <p className="text-sm text-muted-foreground">
           Median for requests {filters.basis === "paid" ? "paid" : "bought"} each {unit}
         </p>
       </div>
-      <div className="rounded-lg border">
+      <div>
         {/* Pointer and touch only. "Show the numbers" has the same data for everyone. */}
-        <div aria-hidden className="px-2 pt-4">
-          <ChartContainer config={CHART_CONFIG} className="aspect-auto h-48 w-full @4xl/main:h-64">
+        <div aria-hidden className="pt-2">
+          <ChartContainer config={CHART_CONFIG} className="aspect-auto h-56 w-full @4xl/main:h-80">
             <BarChart data={chartRows} accessibilityLayer={false} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid vertical={false} />
               <XAxis

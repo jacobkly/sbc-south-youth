@@ -134,7 +134,7 @@ export function CafeWeekSheet({
             onDeleted={done}
           />
         ) : (
-          <div className="space-y-4 px-4">
+          <div className="space-y-4 px-5">
             <WeekPicker week={week} today={today} entered={existing !== null} onPick={pickWeek} />
             <CafeWeekForm
               key={existing?.id ?? "new"}
@@ -178,7 +178,7 @@ export function WeekPicker({
         </StepButton>
         <div
           aria-live="polite"
-          className="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-lg border px-3 py-1 text-center"
+          className="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-2xl border px-3 py-1 text-center"
         >
           <p className="truncate font-medium">{weekLabel(week, today)}</p>
           <p className="truncate text-xs text-muted-foreground">{detail || "Monday to Sunday"}</p>
@@ -333,7 +333,7 @@ function CafeWeekForm({
             autoComplete="off"
             placeholder="0.00"
             onBlur={() => normalize(key)}
-            className="h-11 pl-6 tabular-nums"
+            className="pl-6 tabular-nums"
           />
         </div>
       </FormField>
@@ -364,7 +364,7 @@ function CafeWeekForm({
           variant="ghost"
           aria-expanded={showMore}
           aria-controls="cafe-week-more"
-          className="-mx-2 h-11 px-2 text-muted-foreground"
+          className="-mx-2 px-2 text-muted-foreground"
           onClick={() => setShowMore((current) => !current)}
         >
           More lines
@@ -386,7 +386,7 @@ function CafeWeekForm({
         <Textarea {...inputProps("note", true)} maxLength={500} rows={2} />
       </FormField>
 
-      <Button type="submit" className="h-11 w-full" disabled={pending}>
+      <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "Saving…" : existing ? "Save changes" : "Add"}
       </Button>
 
@@ -394,7 +394,7 @@ function CafeWeekForm({
         <Button
           type="button"
           variant="outline"
-          className="h-11 w-full border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="w-full border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
           disabled={pending}
           onClick={onDelete}
         >

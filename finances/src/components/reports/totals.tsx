@@ -12,23 +12,20 @@ export function within(period: Period): string {
 export function Heading({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <div>
-      <h2 id={id} className="text-lg font-semibold">
+      <h2 id={id} className="section-title">
         {title}
       </h2>
-      {children}
+      <div className="mt-1">{children}</div>
     </div>
   );
 }
 
-/**
- * Amounts in one bordered box: a row each on a phone, and side by side when
- * the `@container` around it has room.
- */
+/** Amounts as a row each on a phone, and side by side when the `@container` around it has room. */
 export function Cells({ children }: { children: ReactNode }) {
-  return <dl className="grid divide-y rounded-lg border @lg:grid-cols-3 @lg:divide-x @lg:divide-y-0">{children}</dl>;
+  return <dl className="divide-y @lg:grid @lg:auto-cols-fr @lg:grid-flow-col @lg:gap-x-10 @lg:divide-y-0">{children}</dl>;
 }
 
-const CELL = "flex items-start justify-between gap-3 px-4 py-3 @lg:flex-col @lg:justify-start @lg:gap-1";
+const CELL = "flex items-start justify-between gap-4 py-4 @lg:flex-col @lg:justify-start @lg:gap-1 @lg:py-0";
 
 /** One amount, with what it's made of and how it changed. */
 export function Cell({
@@ -50,15 +47,15 @@ export function Cell({
 }) {
   return (
     <div className={CELL}>
-      <dt className={cn("flex items-center gap-2 text-sm", size === "lg" && "py-1 font-medium @lg:py-0")}>
-        {swatch && <span aria-hidden className="size-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: swatch }} />}
+      <dt className={cn("flex items-center gap-2 text-muted-foreground", size === "lg" && "pt-1 text-foreground @lg:pt-0 @lg:text-muted-foreground")}>
+        {swatch && <span aria-hidden className="size-2.5 shrink-0 rounded-[3px]" style={{ backgroundColor: swatch }} />}
         {label}
       </dt>
       <dd className="min-w-0 text-right tabular-nums @lg:text-left">
         <span
           className={cn(
-            "block font-semibold",
-            size === "lg" && "text-xl tracking-tight @lg:text-lg @2xl:text-2xl",
+            "block text-xl font-semibold tracking-tight",
+            size === "lg" && "text-3xl",
           )}
         >
           {formatCents(cents)}
@@ -74,7 +71,7 @@ export function Cell({
 export function EmptyCell({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className={CELL}>
-      <dt className="text-sm">{label}</dt>
+      <dt className="text-muted-foreground">{label}</dt>
       <dd className="text-right text-sm text-muted-foreground @lg:text-left">{children}</dd>
     </div>
   );

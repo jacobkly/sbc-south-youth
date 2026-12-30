@@ -24,17 +24,19 @@ export default async function SettingsPage() {
   if (error) throw error;
 
   return (
-    <NarrowPage className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-      {/* Viewers can read the settings. The update policy lets only admins change them. */}
-      {user?.role === "admin" ? <SettingsForm settings={settings} /> : <SettingsSummary settings={settings} />}
+    <NarrowPage className="space-y-12">
+      <div className="space-y-2">
+        <h1 className="page-title">Settings</h1>
+        {/* Viewers can read the settings. The update policy lets only admins change them. */}
+        {user?.role === "admin" ? <SettingsForm settings={settings} /> : <SettingsSummary settings={settings} />}
+      </div>
 
-      <ThemePicker userId={user?.id ?? null} className="border-t pt-6" />
+      <ThemePicker userId={user?.id ?? null} />
 
       {/* Requesters never see tags. */}
       {user && user.role !== "member" && (
-        <section aria-labelledby="settings-tags-heading" className="space-y-3 border-t pt-6">
-          <h2 id="settings-tags-heading" className="text-lg font-semibold">
+        <section aria-labelledby="settings-tags-heading" className="space-y-3">
+          <h2 id="settings-tags-heading" className="section-title">
             Tags
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -42,7 +44,7 @@ export default async function SettingsPage() {
               ? "See how many requests each tag is on and what they add up to, and rename or delete tags."
               : "See how many requests each tag is on and what they add up to."}
           </p>
-          <Button variant="outline" className="h-11 px-5" asChild>
+          <Button variant="outline" asChild>
             <Link href="/admin/settings/tags">
               <TagsIcon aria-hidden />
               {user.role === "admin" ? "Manage tags" : "See tags"}
@@ -52,8 +54,8 @@ export default async function SettingsPage() {
       )}
 
       {user?.role === "admin" && (
-        <section aria-labelledby="settings-import-heading" className="space-y-3 border-t pt-6">
-          <h2 id="settings-import-heading" className="text-lg font-semibold">
+        <section aria-labelledby="settings-import-heading" className="space-y-3">
+          <h2 id="settings-import-heading" className="section-title">
             Import
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -61,13 +63,13 @@ export default async function SettingsPage() {
             Tags columns, or tithes from one with Date and Amount columns.
           </p>
           <div className="flex flex-col gap-2 desktop:flex-row">
-            <Button variant="outline" className="h-11 px-5" asChild>
+            <Button variant="outline" asChild>
               <Link href="/admin/settings/import">
                 <FileSpreadsheetIcon aria-hidden />
                 Import paid requests
               </Link>
             </Button>
-            <Button variant="outline" className="h-11 px-5" asChild>
+            <Button variant="outline" asChild>
               <Link href="/admin/settings/import/tithes">
                 <FileSpreadsheetIcon aria-hidden />
                 Import tithes

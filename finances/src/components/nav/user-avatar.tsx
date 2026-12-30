@@ -67,7 +67,7 @@ export function UserAvatar({
   return (
     <Avatar aria-hidden className={cn("text-xs font-semibold", className)}>
       {url && <AvatarImage src={url} alt="" />}
-      <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground">{initials(name)}</AvatarFallback>
+      <AvatarFallback className="bg-muted text-foreground">{initials(name)}</AvatarFallback>
     </Avatar>
   );
 }

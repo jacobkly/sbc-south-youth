@@ -163,7 +163,7 @@ function ReceiptsZipBody({ report: opened }: { report: ZipReport }) {
   }
 
   return (
-    <div className="space-y-4 px-4">
+    <div className="space-y-4 px-5">
       <p className="sr-only" role="status">
         {announcement(state)}
       </p>
@@ -185,7 +185,7 @@ function ReceiptsZipBody({ report: opened }: { report: ZipReport }) {
           <Actions>
             <Button
               type="button"
-              className="h-11 desktop:min-w-28"
+              className="desktop:min-w-28"
               onClick={() => {
                 setState({ step: "listing" });
                 setAttempt((count) => count + 1);
@@ -225,7 +225,7 @@ function ReceiptsZipBody({ report: opened }: { report: ZipReport }) {
             </Alert>
           )}
           <Actions>
-            <Button type="button" className="h-11 desktop:min-w-28" onClick={() => void build(state.list)}>
+            <Button type="button" className="desktop:min-w-28" onClick={() => void build(state.list)}>
               <DownloadIcon aria-hidden />
               {state.error ? "Try again" : "Download ZIP"}
             </Button>
@@ -240,7 +240,7 @@ function ReceiptsZipBody({ report: opened }: { report: ZipReport }) {
             <Button
               type="button"
               variant="outline"
-              className="h-11 w-full desktop:w-auto desktop:min-w-28"
+              className="w-full desktop:w-auto desktop:min-w-28"
               onClick={() => cancel(state.list)}
             >
               Stop
@@ -256,7 +256,7 @@ function ReceiptsZipBody({ report: opened }: { report: ZipReport }) {
           </p>
           <p className="text-sm break-all text-muted-foreground">{state.name}</p>
           <Actions>
-            <Button asChild className="h-11 desktop:min-w-28">
+            <Button asChild className="desktop:min-w-28">
               <a href={state.url} download={state.name}>
                 <DownloadIcon aria-hidden />
                 Save ZIP
@@ -313,7 +313,7 @@ function Actions({ children }: { children?: ReactNode }) {
   return (
     <div className="flex flex-col-reverse gap-2 pt-2 desktop:flex-row desktop:justify-end">
       <SheetClose asChild>
-        <Button type="button" variant="outline" className="h-11 desktop:min-w-28">
+        <Button type="button" variant="outline" className="desktop:min-w-28">
           Close
         </Button>
       </SheetClose>

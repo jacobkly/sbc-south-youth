@@ -28,13 +28,13 @@ type Shown = { showPayee: boolean; showStatus: boolean };
  */
 function columnTemplate({ showPayee, showStatus, labeledDates }: Shown & { labeledDates: boolean }): string {
   return [
-    labeledDates ? "9.5rem" : "6.5rem", // Date
-    "4.5rem", // Number
+    labeledDates ? "11rem" : "7.5rem", // Date
+    "4.75rem", // Number
     showPayee && "minmax(0,1fr)",
     showPayee ? "minmax(0,1.5fr)" : "minmax(0,1fr)", // Purchase
     "4rem", // Type
-    showStatus && "7rem",
-    "6.5rem", // Amount
+    showStatus && "8rem",
+    "7rem", // Amount
   ]
     .filter(Boolean)
     .join(" ");
@@ -65,13 +65,13 @@ export function RequestTable({
 }) {
   return (
     <div
-      className={cn("@container overflow-hidden rounded-lg border", className)}
+      className={cn("@container", className)}
       style={{ "--request-columns": columnTemplate({ showPayee, showStatus, labeledDates }) } as CSSProperties}
     >
       {/* Screen readers get each row as one link instead. */}
       <div
         aria-hidden
-        className={cn(COLUMNS, "hidden border-b bg-muted/50 px-4 py-2 text-xs font-medium text-muted-foreground @4xl:grid")}
+        className={cn(COLUMNS, "hidden border-b pb-2 text-sm text-muted-foreground @4xl:grid")}
       >
         <span>{dateLabel}</span>
         <span>No.</span>
@@ -81,7 +81,7 @@ export function RequestTable({
         {showStatus && <span>Status</span>}
         <span className="text-right">Amount</span>
       </div>
-      <ul id={id} className="divide-y">
+      <ul id={id} className="@4xl:divide-y">
         {children}
       </ul>
     </div>
@@ -107,10 +107,10 @@ export function RequestRow({
     <li>
       <Link
         href={`${basePath}/${row.id}`}
-        className="block min-h-16 px-4 py-3 outline-none hover:bg-muted focus-visible:bg-muted @4xl:min-h-0"
+        className="-mx-2 block min-h-16 rounded-2xl px-2 py-3 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset @4xl:-mx-3 @4xl:min-h-0 @4xl:px-3 @4xl:py-3.5"
       >
         <div className="flex items-start gap-3 @4xl:hidden">{children}</div>
-        <div className={cn(COLUMNS, "hidden text-sm @4xl:grid")}>
+        <div className={cn(COLUMNS, "hidden @4xl:grid")}>
           <span className="tabular-nums">
             {dateLabel && <span className="text-muted-foreground">{dateLabel} </span>}
             {formatListDate(date)}
@@ -181,11 +181,11 @@ export function RequestList({
             <div className="min-w-0 flex-1">
               {showPayee ? (
                 <>
-                  <p className="truncate font-medium">{row.payee?.full_name ?? "Unknown payee"}</p>
-                  <p className="truncate text-sm text-muted-foreground">{requestTitle(row)}</p>
+                  <p className="truncate text-[1.0625rem] font-semibold">{row.payee?.full_name ?? "Unknown payee"}</p>
+                  <p className="truncate text-muted-foreground">{requestTitle(row)}</p>
                 </>
               ) : (
-                <p className="truncate font-medium">{requestTitle(row)}</p>
+                <p className="truncate text-[1.0625rem] font-semibold">{requestTitle(row)}</p>
               )}
               <p className="text-sm text-muted-foreground tabular-nums">
                 {formatRequestNumber(row.request_number)} · {label ? `${label} ${formatListDate(date)}` : formatListDate(date)}
@@ -193,7 +193,7 @@ export function RequestList({
               <TagList tags={tagsOf(row.tags)} className="mt-1.5" />
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
-              <span className="font-medium tabular-nums">{formatCents(row.amount_cents)}</span>
+              <span className="text-[1.0625rem] font-semibold tabular-nums">{formatCents(row.amount_cents)}</span>
               {showStatus && <StatusBadge status={row.status} />}
               {row.missing_receipt && <MissingReceiptBadge />}
             </div>
@@ -209,7 +209,7 @@ export function RequestListSkeleton() {
     <div aria-busy="true" aria-label="Loading requests">
       <RequestTable showPayee showStatus labeledDates>
         {[0, 1, 2].map((index) => (
-          <li key={index} className="min-h-16 px-4 py-3 @4xl:min-h-0">
+          <li key={index} className="min-h-16 py-3 @4xl:min-h-0">
             <div className="flex items-start gap-3 @4xl:hidden">
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-32" />
@@ -259,11 +259,11 @@ export function EmptyQueue({
   onClearFilters: () => void;
 }) {
   return (
-    <div className="space-y-3 rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+    <div className="space-y-4 py-14 text-center text-muted-foreground">
       {filtered ? (
         <>
           <p>No requests here match your search and filters.</p>
-          <Button variant="outline" className="h-11 px-5" onClick={onClearFilters}>
+          <Button variant="outline" onClick={onClearFilters}>
             Clear filters
           </Button>
         </>
@@ -271,7 +271,7 @@ export function EmptyQueue({
         <>
           <p>No requests yet.</p>
           {canCreate && (
-            <Button className="h-11 px-5" asChild>
+            <Button asChild>
               <Link href="/admin/requests/new">
                 <PlusIcon aria-hidden />
                 Enter the first request

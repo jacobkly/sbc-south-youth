@@ -2,13 +2,13 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { cn } from "cn";
 import { CircleCheckIcon } from "lucide-react";
 import { actionCopy, ActionSheet, type ActionRequest, type OpenedAction } from "@/components/requests/action-dialogs";
 import { Button } from "@/components/ui/button";
 import { todayInLA } from "@/lib/dates";
 import { availableActions, requesterActions, type RequestAction } from "@/lib/requests/actions";
 import type { RequestStatus } from "@/lib/requests/format";
-import { cn } from "@/lib/utils";
 
 /** The usual next step for each status, shown first and full width. */
 const PRIMARY: Partial<Record<RequestStatus, RequestAction>> = {
@@ -73,7 +73,7 @@ export function RequestActions({
         key={action}
         type="button"
         variant={action === primary ? "default" : copy.destructive ? "destructive" : "outline"}
-        className={cn("h-11", wide && "col-span-2")}
+        className={cn(wide && "col-span-2", action === primary && "h-13 text-[1.0625rem]")}
         disabled={refreshing}
         onClick={() => open(action)}
       >
@@ -105,7 +105,7 @@ export function RequestActions({
         role="status"
         className={message ? "flex items-center gap-2 text-sm" : "sr-only"}
       >
-        {message && <CircleCheckIcon className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />}
+        {message && <CircleCheckIcon className="size-4 shrink-0 text-good" aria-hidden />}
         {message}
       </p>
 

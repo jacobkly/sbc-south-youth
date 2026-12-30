@@ -251,13 +251,13 @@ export function RequestForm({
   return (
     <form
       noValidate
-      className="space-y-5"
+      className="space-y-7"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
-      <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
+      <h1 ref={heading} tabIndex={-1} className="page-title outline-none">
         New request
       </h1>
 
@@ -305,7 +305,7 @@ export function RequestForm({
         </Alert>
       )}
 
-      <Button type="submit" className="h-11 w-full" disabled={pending || preparing}>
+      <Button type="submit" className="w-full" disabled={pending || preparing}>
         {pending ? "Saving…" : preparing ? "Preparing receipts…" : SAVE_OPTION_LABELS[option]}
       </Button>
     </form>
@@ -332,7 +332,7 @@ function SavedPanel({
     <div className="space-y-6">
       <div className="space-y-2">
         <CircleCheckIcon className="size-8 text-primary" aria-hidden />
-        <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
+        <h1 ref={heading} tabIndex={-1} className="page-title outline-none">
           {SAVED_HEADINGS[saved.option]}
         </h1>
         <p className="text-muted-foreground">
@@ -342,10 +342,10 @@ function SavedPanel({
       </div>
 
       <div className="space-y-3">
-        <Button type="button" className="h-11 w-full" onClick={onEnterAnother}>
+        <Button type="button" className="w-full" onClick={onEnterAnother}>
           Enter another
         </Button>
-        <Button variant="outline" className="h-11 w-full" asChild>
+        <Button variant="outline" className="w-full" asChild>
           {/* Replaces the form, so going back from the request skips it. */}
           <Link href={`/admin/requests/${saved.id}`} replace>
             View request

@@ -166,14 +166,14 @@ export function MyRequestForm({
   return (
     <form
       noValidate
-      className="space-y-5"
+      className="space-y-7"
       onSubmit={(event) => {
         event.preventDefault();
         void save("submit");
       }}
     >
       <div className="space-y-1">
-        <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
+        <h1 ref={heading} tabIndex={-1} className="page-title outline-none">
           New request
         </h1>
         <p className="text-sm text-muted-foreground">Paid for something yourself? Get it paid back.</p>
@@ -200,13 +200,13 @@ export function MyRequestForm({
       )}
 
       <div className="space-y-3">
-        <Button type="submit" className="h-11 w-full" disabled={busy}>
+        <Button type="submit" className="w-full" disabled={busy}>
           {pending === "submit" ? "Submitting…" : preparing ? "Preparing receipts…" : "Submit"}
         </Button>
         <Button
           type="button"
           variant="outline"
-          className="h-11 w-full"
+          className="w-full"
           disabled={busy}
           onClick={() => void save("draft")}
         >
@@ -231,7 +231,7 @@ function SavedPanel({
     <div className="space-y-6">
       <div className="space-y-2">
         <CircleCheckIcon className="size-8 text-primary" aria-hidden />
-        <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
+        <h1 ref={heading} tabIndex={-1} className="page-title outline-none">
           {submitted ? "Submitted" : "Draft saved"}
         </h1>
         <p className="text-muted-foreground">
@@ -246,13 +246,13 @@ function SavedPanel({
       </div>
 
       <div className="space-y-3">
-        <Button className="h-11 w-full" asChild>
+        <Button className="w-full" asChild>
           {/* Replaces the form, so going back from the request skips it. */}
           <Link href={`/my/${saved.id}`} replace>
             View request
           </Link>
         </Button>
-        <Button type="button" variant="outline" className="h-11 w-full" onClick={onStartAnother}>
+        <Button type="button" variant="outline" className="w-full" onClick={onStartAnother}>
           New request
         </Button>
       </div>

@@ -27,10 +27,10 @@ export default async function TagsPage() {
   if (error) throw error;
 
   return (
-    <NarrowPage className="space-y-6">
+    <NarrowPage className="space-y-8">
       <div className="space-y-2">
         <BackLink fallbackHref="/admin/settings" fallbackLabel="Settings" />
-        <h1 className="text-2xl font-semibold tracking-tight">Tags</h1>
+        <h1 className="page-title">Tags</h1>
         <p className="text-sm text-muted-foreground">
           Each tag&apos;s requests over all time. Totals count approved and paid requests, like reports do.
         </p>

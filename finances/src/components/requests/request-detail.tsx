@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { FileXIcon, MessageCircleQuestionIcon, PencilIcon, TriangleAlertIcon } from "lucide-react";
+import { Money } from "@/components/money";
 import { BackLink } from "@/components/nav/back-link";
 import { ReceiptGallery, type GalleryGroup, type GalleryReceipt } from "@/components/receipts/receipt-gallery";
 import { StatusBadge } from "@/components/requests/status-badge";
@@ -56,7 +57,10 @@ export type LateWarning = {
 export const TAGS_LABEL_ID = "request-tags-label";
 
 /** A column on a PC. On a phone it drops out of the layout, so its sections join the page's single column. */
-const COLUMN = "contents @4xl/main:flex @4xl/main:flex-col @4xl/main:gap-6";
+const COLUMN = "contents @4xl/main:flex @4xl/main:flex-col @4xl/main:gap-12";
+
+/** A detail's line: its name, then its value, side by side at every width. */
+const DETAIL = "grid grid-cols-[7.5rem_minmax(0,1fr)] items-baseline gap-4 py-4";
 
 /** Each detail and its value. A null value wasn't recorded. */
 function detailRows(request: RequestDetailData): [string, string | null][] {
@@ -96,15 +100,16 @@ function receiptGroups(request: RequestDetailData): GalleryGroup[] {
     return {
       id: line.id,
       title,
+      // Keyed, since React checks elements a Server Component passes in props.
       header: (
-        <div className="flex items-baseline justify-between gap-3">
+        <div key="header" className="flex items-baseline justify-between gap-3">
           <span className="min-w-0 font-medium break-words">{title}</span>
           <span className="shrink-0 tabular-nums">{formatCents(line.amount_cents)}</span>
         </div>
       ),
       // "No receipt on file" already says so for all of them.
       empty: !request.no_receipt && (
-        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <p key="empty" className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <FileXIcon className="size-4" aria-hidden />
           No receipt
         </p>
@@ -150,20 +155,25 @@ export function RequestDetail({
   const missing = request.status === "needs_info" ? infoRequestNote(events) : null;
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
+    <div className="space-y-10 @4xl/main:space-y-14">
+      <div className="space-y-4">
         <BackLink fallbackHref={backHref} fallbackLabel={backLabel} />
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>{formatRequestNumber(request.request_number)}</span>
+          <div className="min-w-0">
+            <div className="flex min-h-11 items-center gap-3 text-muted-foreground">
+              <span className="tabular-nums">{formatRequestNumber(request.request_number)}</span>
               <StatusBadge status={request.status} />
             </div>
-            <h1 className="text-3xl font-semibold tracking-tight tabular-nums">{formatCents(request.amount_cents)}</h1>
-            {request.payee && <p className="text-lg break-words">{request.payee.full_name}</p>}
+            <h1>
+              <Money
+                cents={request.amount_cents}
+                className="mt-2 text-[3.25rem] leading-none @4xl/main:text-[4.5rem]"
+              />
+            </h1>
+            {request.payee && <p className="mt-3 text-xl font-medium break-words">{request.payee.full_name}</p>}
           </div>
           {editHref && (
-            <Button variant="outline" className="h-11 shrink-0" asChild>
+            <Button variant="outline" className="shrink-0" asChild>
               <Link href={editHref}>
                 <PencilIcon aria-hidden />
                 Edit
@@ -178,7 +188,7 @@ export function RequestDetail({
         history on the right. On a phone the two columns merge into one, and
         `order` keeps the receipts above the details.
       */}
-      <div className="flex flex-col gap-6 @4xl/main:grid @4xl/main:grid-cols-2 @4xl/main:items-start">
+      <div className="flex flex-col gap-10 @4xl/main:grid @4xl/main:grid-cols-2 @4xl/main:items-start @4xl/main:gap-x-16">
         <div className={COLUMN}>
           {missing && (
             <Alert role="note">
@@ -201,23 +211,23 @@ export function RequestDetail({
 
           {actions}
 
-          <section aria-labelledby="details-heading" className="order-1 space-y-3">
-            <h2 id="details-heading" className="text-lg font-semibold">
+          <section aria-labelledby="details-heading" className="order-1 space-y-2">
+            <h2 id="details-heading" className="section-title">
               Details
             </h2>
-            <dl className="divide-y rounded-lg border">
+            <dl className="divide-y">
               {tags && (
-                <div className="space-y-1 px-4 py-3">
-                  <dt id={TAGS_LABEL_ID} className="text-sm text-muted-foreground">
+                <div className={DETAIL}>
+                  <dt id={TAGS_LABEL_ID} className="text-muted-foreground">
                     Tags
                   </dt>
-                  <dd>{tags}</dd>
+                  <dd className="min-w-0">{tags}</dd>
                 </div>
               )}
               {detailRows(request).map(([term, value]) => (
-                <div key={term} className="space-y-1 px-4 py-3">
-                  <dt className="text-sm text-muted-foreground">{term}</dt>
-                  <dd className="break-words whitespace-pre-wrap">
+                <div key={term} className={DETAIL}>
+                  <dt className="text-muted-foreground">{term}</dt>
+                  <dd className="min-w-0 break-words whitespace-pre-wrap">
                     {value ?? <span className="text-muted-foreground">Not recorded</span>}
                   </dd>
                 </div>
@@ -227,8 +237,8 @@ export function RequestDetail({
         </div>
 
         <div className={COLUMN}>
-          <section aria-labelledby="receipts-heading" className="space-y-3">
-            <h2 id="receipts-heading" className="text-lg font-semibold">
+          <section aria-labelledby="receipts-heading" className="space-y-4">
+            <h2 id="receipts-heading" className="section-title">
               Receipts
             </h2>
             {request.no_receipt && (
@@ -251,8 +261,8 @@ export function RequestDetail({
             )}
           </section>
 
-          <section aria-labelledby="history-heading" className="order-1 space-y-3">
-            <h2 id="history-heading" className="text-lg font-semibold">
+          <section aria-labelledby="history-heading" className="order-1 space-y-5">
+            <h2 id="history-heading" className="section-title">
               History
             </h2>
             <StatusTimeline events={events} payeeNames={payeeNames} />

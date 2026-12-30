@@ -41,9 +41,9 @@ export function addedList(payees: number, tags: number): string {
 /** One number in the summary grid. */
 export function SummaryStat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="rounded-lg border px-3 py-2.5">
+    <div>
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+      <dd className="mt-1 font-heading text-2xl font-semibold tabular-nums">{value}</dd>
       {note && <dd className="text-sm text-muted-foreground tabular-nums">{note}</dd>}
     </div>
   );
@@ -82,27 +82,27 @@ export function MonthTotals({ months }: { months: MonthTotal[] }) {
   const sum = (key: "cafe" | "youth" | "total") => months.reduce((total, month) => total + month[key], 0);
 
   return (
-    <Card className="gap-0 pb-0">
-      <CardHeader className="border-b">
+    <Card className="gap-3">
+      <CardHeader>
         <CardTitle>
-          <h2>Totals by month</h2>
+          <h2 className="section-title">Totals by month</h2>
         </CardTitle>
         <CardDescription>Every row, including skipped ones. These should match your spreadsheet.</CardDescription>
       </CardHeader>
-      <div className="overflow-x-auto px-2 pb-2">
+      <div className="overflow-x-auto">
         <table className="w-full text-sm tabular-nums">
           <caption className="sr-only">Totals by month and type</caption>
           <thead>
             <tr className="text-muted-foreground">
-              <th scope="col" className="px-2 py-2 text-left font-normal">
+              <th scope="col" className="py-2.5 pr-2 text-left font-normal">
                 Month
               </th>
               {REQUEST_TYPES.map((type) => (
-                <th key={type} scope="col" className="px-2 py-2 text-right font-normal">
+                <th key={type} scope="col" className="py-2.5 pl-2 text-right font-normal">
                   {REQUEST_TYPE_LABELS[type]}
                 </th>
               ))}
-              <th scope="col" className="px-2 py-2 text-right font-normal">
+              <th scope="col" className="py-2.5 pl-2 text-right font-normal">
                 Total
               </th>
             </tr>
@@ -110,29 +110,29 @@ export function MonthTotals({ months }: { months: MonthTotal[] }) {
           <tbody className="divide-y">
             {months.map((month) => (
               <tr key={month.month}>
-                <th scope="row" className="px-2 py-2 text-left font-normal whitespace-nowrap">
+                <th scope="row" className="py-2.5 pr-2 text-left font-normal whitespace-nowrap">
                   {monthLabel(month.month)}
                 </th>
                 {REQUEST_TYPES.map((type) => (
-                  <td key={type} className="px-2 py-2 text-right">
+                  <td key={type} className="py-2.5 pl-2 text-right">
                     {formatCents(month[type])}
                   </td>
                 ))}
-                <td className="px-2 py-2 text-right font-medium">{formatCents(month.total)}</td>
+                <td className="py-2.5 pl-2 text-right font-medium">{formatCents(month.total)}</td>
               </tr>
             ))}
           </tbody>
           <tfoot className="border-t font-medium">
             <tr>
-              <th scope="row" className="px-2 py-2 text-left">
+              <th scope="row" className="py-2.5 pr-2 text-left">
                 Total
               </th>
               {REQUEST_TYPES.map((type) => (
-                <td key={type} className="px-2 py-2 text-right">
+                <td key={type} className="py-2.5 pl-2 text-right">
                   {formatCents(sum(type))}
                 </td>
               ))}
-              <td className="px-2 py-2 text-right font-semibold">{formatCents(sum("total"))}</td>
+              <td className="py-2.5 pl-2 text-right font-semibold">{formatCents(sum("total"))}</td>
             </tr>
           </tfoot>
         </table>
@@ -144,14 +144,14 @@ export function MonthTotals({ months }: { months: MonthTotal[] }) {
 /** A collapsed list under a heading row, like "Show all 104 rows". */
 export function Disclosure({ summary, children }: { summary: string; children: ReactNode }) {
   return (
-    <details className="group rounded-xl border">
-      <summary className="cursor-pointer list-none rounded-xl outline-none hover:bg-muted focus-visible:bg-muted [&::-webkit-details-marker]:hidden">
-        <span className="flex min-h-11 items-center justify-between gap-2 px-4 py-2 text-sm font-medium">
+    <details className="group border-b">
+      <summary className="-mx-2 cursor-pointer list-none rounded-xl outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+        <span className="flex min-h-14 items-center justify-between gap-2 px-2 py-2 font-medium">
           {summary}
           <ChevronDownIcon className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
         </span>
       </summary>
-      <div className="border-t">{children}</div>
+      <div className="pb-4">{children}</div>
     </details>
   );
 }
@@ -175,7 +175,7 @@ export function RowList({
   return (
     <ul className="divide-y">
       {rows.map((row) => (
-        <li key={row.line} className="space-y-1 px-4 py-3">
+        <li key={row.line} className="space-y-1 py-3.5">
           <div className="flex items-baseline justify-between gap-3">
             <span className="min-w-0 truncate font-medium">{payeeNames.get(row.line) ?? row.name}</span>
             <span className="shrink-0 font-medium tabular-nums">{formatCents(row.amount_cents)}</span>

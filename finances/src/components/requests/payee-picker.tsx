@@ -60,7 +60,7 @@ export function PayeePicker({
         type="button"
         id={id}
         variant="outline"
-        className="h-11 w-full justify-between px-3 text-base font-normal desktop:text-sm"
+        className="h-12 w-full justify-between rounded-lg px-3 font-normal desktop:text-sm"
         aria-haspopup="dialog"
         aria-labelledby={`${labelId} ${id}`}
         aria-invalid={invalid || undefined}
@@ -83,7 +83,7 @@ export function PayeePicker({
                 <Button
                   type="button"
                   variant="ghost"
-                  className="-ml-2 h-10 w-fit"
+                  className="-ml-2 w-fit"
                   onClick={() => setAdding(false)}
                 >
                   <ArrowLeftIcon />
@@ -107,7 +107,7 @@ export function PayeePicker({
                 <SheetTitle>Choose a payee</SheetTitle>
                 <SheetDescription className="sr-only">Search for the person to reimburse.</SheetDescription>
               </SheetHeader>
-              <div className="space-y-2 px-4 pb-3">
+              <div className="space-y-2 px-5 pt-2 pb-3">
                 <div className="relative">
                   <SearchIcon
                     className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -120,11 +120,11 @@ export function PayeePicker({
                     autoComplete="off"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    className="h-11 pl-9"
+                    className="pl-9"
                   />
                 </div>
                 {/* Kept above the list so it stays visible over the iOS keyboard. */}
-                <Button type="button" variant="outline" className="h-11 w-full justify-start" onClick={() => setAdding(true)}>
+                <Button type="button" variant="outline" className="w-full justify-start" onClick={() => setAdding(true)}>
                   <PlusIcon />
                   <span className="truncate">
                     {needle ? <>Add &ldquo;{query.trim()}&rdquo; as a new payee</> : "Add payee"}
@@ -132,13 +132,13 @@ export function PayeePicker({
                 </Button>
               </div>
 
-              <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+              <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
                 {visible.length === 0 ? (
-                  <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+                  <p className="py-10 text-center text-muted-foreground">
                     {needle ? <>No active payees match &ldquo;{query.trim()}&rdquo;.</> : "No payees yet."}
                   </p>
                 ) : (
-                  <ul className="divide-y rounded-lg border">
+                  <ul>
                     {visible.map((payee) => {
                       const isSelected = payee.id === value;
                       const details = [payee.payment_handle, payee.email].filter(Boolean).join(" · ");
@@ -147,7 +147,7 @@ export function PayeePicker({
                           <button
                             type="button"
                             aria-pressed={isSelected}
-                            className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left outline-none hover:bg-muted focus-visible:bg-muted"
+                            className="-mx-2 flex min-h-14 w-[calc(100%+1rem)] items-center gap-3 rounded-2xl px-2 py-2 text-left outline-none hover:bg-muted focus-visible:bg-muted"
                             onClick={() => choose(payee.id)}
                           >
                             <div className="min-w-0 flex-1">

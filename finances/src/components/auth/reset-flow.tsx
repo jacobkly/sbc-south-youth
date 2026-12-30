@@ -171,7 +171,7 @@ export function ResetFlow({ mode, next }: { mode: "forgot" | "setup"; next: stri
   }
 
   return (
-    <div className="mt-8 space-y-4">
+    <div className="mt-10 space-y-6">
       {alert && (
         <Alert variant="destructive">
           <CircleAlertIcon />
@@ -181,7 +181,7 @@ export function ResetFlow({ mode, next }: { mode: "forgot" | "setup"; next: stri
 
       {step === "email" && (
         <form
-          className="space-y-4"
+          className="space-y-6"
           onSubmit={(event) => {
             event.preventDefault();
             void sendCode(false);
@@ -203,10 +203,9 @@ export function ResetFlow({ mode, next }: { mode: "forgot" | "setup"; next: stri
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               aria-describedby={describedBy("email", undefined, mode === "setup")}
-              className="h-11"
             />
           </FormField>
-          <Button type="submit" className="h-11 w-full" disabled={pending}>
+          <Button type="submit" className="w-full" disabled={pending}>
             {pending ? "Sending…" : "Email me a code"}
           </Button>
         </form>
@@ -220,7 +219,7 @@ export function ResetFlow({ mode, next }: { mode: "forgot" | "setup"; next: stri
             {CODE_LENGTH}-digit code. {resent ? "Only the newest code works, for 1 hour." : "It works for 1 hour."}
           </p>
           <form
-            className="space-y-4"
+            className="space-y-6"
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
@@ -240,18 +239,18 @@ export function ResetFlow({ mode, next }: { mode: "forgot" | "setup"; next: stri
                 }}
                 aria-invalid={Boolean(errors.code)}
                 aria-describedby={describedBy("code", errors.code)}
-                className="h-11 font-mono text-lg tracking-[0.3em]"
+                className="font-mono text-lg tracking-[0.3em]"
               />
             </FormField>
-            <Button type="submit" className="h-11 w-full" disabled={pending}>
+            <Button type="submit" className="w-full" disabled={pending}>
               {pending ? "Checking…" : "Continue"}
             </Button>
           </form>
           <div className="flex flex-wrap items-center justify-between gap-x-4">
-            <Button variant="link" className="h-11 px-0" disabled={pending} onClick={() => void sendCode(true)}>
+            <Button variant="link" className="px-0" disabled={pending} onClick={() => void sendCode(true)}>
               Send a new code
             </Button>
-            <Button variant="link" className="h-11 px-0" disabled={pending} onClick={() => goTo("email")}>
+            <Button variant="link" className="px-0" disabled={pending} onClick={() => goTo("email")}>
               Use a different email
             </Button>
           </div>
@@ -275,7 +274,7 @@ export function ResetFlow({ mode, next }: { mode: "forgot" | "setup"; next: stri
               : "Pick a new password. Saving it signs you out on your other devices."}
           </p>
           <form
-            className="space-y-4"
+            className="space-y-6"
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
@@ -302,7 +301,6 @@ export function ResetFlow({ mode, next }: { mode: "forgot" | "setup"; next: stri
                 }}
                 aria-invalid={Boolean(errors.password)}
                 aria-describedby={describedBy("new-password", errors.password, true)}
-                className="h-11"
               />
             </FormField>
             <FormField id="confirm-password" label="Confirm password" error={errors.confirm}>
@@ -317,10 +315,9 @@ export function ResetFlow({ mode, next }: { mode: "forgot" | "setup"; next: stri
                 }}
                 aria-invalid={Boolean(errors.confirm)}
                 aria-describedby={describedBy("confirm-password", errors.confirm)}
-                className="h-11"
               />
             </FormField>
-            <Button type="submit" className="h-11 w-full" disabled={pending}>
+            <Button type="submit" className="w-full" disabled={pending}>
               {pending ? "Saving…" : "Save and sign in"}
             </Button>
           </form>

@@ -67,7 +67,7 @@ export function MfaChallengeForm({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {alert && (
         <Alert variant="destructive">
           <CircleAlertIcon />
@@ -76,7 +76,7 @@ export function MfaChallengeForm({
       )}
 
       <form
-        className="space-y-4"
+        className="space-y-6"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -98,7 +98,7 @@ export function MfaChallengeForm({
                 <Label
                   key={device.id}
                   htmlFor={`mfa-device-${device.id}`}
-                  className="min-h-11 cursor-pointer gap-3 font-normal"
+                  className="min-h-12 cursor-pointer gap-3 font-normal"
                 >
                   <RadioGroupItem id={`mfa-device-${device.id}`} value={device.id} />
                   <span className="text-base desktop:text-sm">{device.name}</span>
@@ -124,10 +124,10 @@ export function MfaChallengeForm({
             }}
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy(MFA_CODE_ID, error ?? undefined)}
-            className="h-11 font-mono text-lg tracking-[0.3em]"
+            className="font-mono text-lg tracking-[0.3em]"
           />
         </FormField>
-        <Button type="submit" className="h-11 w-full" disabled={pending}>
+        <Button type="submit" className="w-full" disabled={pending}>
           {pending ? "Checking…" : submitLabel}
         </Button>
       </form>

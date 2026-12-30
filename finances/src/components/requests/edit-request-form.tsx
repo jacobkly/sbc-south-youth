@@ -345,16 +345,16 @@ export function EditRequestForm({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       <form
         noValidate
-        className="space-y-5"
+        className="space-y-7"
         onSubmit={(event) => {
           event.preventDefault();
           save();
         }}
       >
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="page-title">
           {correcting ? "Correct" : "Edit"} {formatRequestNumber(request.requestNumber)}
         </h1>
 
@@ -420,7 +420,7 @@ export function EditRequestForm({
         )}
 
         <div className="space-y-3">
-          <Button type="submit" className="h-11 w-full" disabled={busy}>
+          <Button type="submit" className="w-full" disabled={busy}>
             {pending ? "Saving…" : preparing ? "Preparing receipts…" : "Save changes"}
           </Button>
           <Button

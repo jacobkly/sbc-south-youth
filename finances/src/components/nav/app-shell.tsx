@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { cn } from "cn";
 import { AccountTheme } from "@/components/account-theme";
 import { AdminNav } from "@/components/nav/admin-nav";
+import { NavActionsProvider } from "@/components/nav/nav-actions";
 import { navFor, type NavUser } from "@/components/nav/nav-items";
 import { NoAccess } from "@/components/nav/no-access";
 import { RefreshOnHistory } from "@/components/nav/refresh-on-history";
@@ -46,6 +47,7 @@ export async function AppShell({ area, children }: { area: AppArea; children: Re
 
 function navUserFrom(user: NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>): NavUser {
   return {
+    id: user.id,
     role: user.role,
     requester: user.roles.includes("finance_requester"),
     roleLabel: financeRoleLabel(user.roles),
@@ -56,24 +58,27 @@ function navUserFrom(user: NonNullable<Awaited<ReturnType<typeof getCurrentUser>
 }
 
 /**
- * The navigation and page frame. Under the floating tab bar, the bottom
- * padding keeps content clear of it. Beside the sidebar it widens to 1440px,
- * and pages lay out in columns with `@4xl/main:` and wider container queries.
- * Otherwise it's a 768px column, which never reaches those sizes.
+ * The navigation and page frame. The page is centered, and gets wider with the
+ * screen while always leaving room at the sides, so a big monitor shows more
+ * without running edge to edge. Pages lay out in columns with `@4xl/main:` and
+ * wider container queries. On phones the bottom padding keeps content clear of
+ * the tab bar.
  */
 export function ShellLayout({ user, children }: { user: NavUser; children: ReactNode }) {
   return (
-    <div className="min-h-dvh rail:pl-18 wide:pl-64">
-      <AdminNav {...user} />
-      <RefreshOnHistory />
-      <main className="@container/main mx-auto w-full max-w-3xl px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 rail:pb-10 wide:max-w-[90rem] wide:px-8 wide:py-10">
-        {children}
-      </main>
+    <div className="min-h-dvh rail:pl-22 wide:pl-68">
+      <NavActionsProvider user={user}>
+        <AdminNav user={user} />
+        <RefreshOnHistory />
+        <main className="@container/main mx-auto w-full max-w-[clamp(80rem,68vw,140rem)] px-5 pt-3 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-8 rail:py-8 wide:px-10 wide:py-10">
+          {children}
+        </main>
+      </NavActionsProvider>
     </div>
   );
 }
 
-/** Keeps forms and settings in a readable column, centered in the wide PC frame. */
+/** Keeps forms and settings in a readable column, centered in the wide frame. */
 export function NarrowPage({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn("mx-auto w-full max-w-3xl", className)}>{children}</div>;
 }

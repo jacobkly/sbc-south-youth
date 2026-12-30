@@ -27,11 +27,13 @@ function currentTarget(): BackTarget | null {
 }
 
 // Next writes the new history entry just after a page renders, so this
-// listens for it rather than trusting the first read.
+// listens for it rather than trusting the first read. Next writes it while
+// React is still committing, when an update isn't allowed, so it waits a tick.
 function subscribe(onChange: () => void) {
   const navigation = historyNavigation();
-  navigation?.addEventListener("currententrychange", onChange);
-  return () => navigation?.removeEventListener("currententrychange", onChange);
+  const notify = () => queueMicrotask(onChange);
+  navigation?.addEventListener("currententrychange", notify);
+  return () => navigation?.removeEventListener("currententrychange", notify);
 }
 
 function previousHref(): string | null {
@@ -48,8 +50,8 @@ function goBack(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 /**
- * Goes back to the page you came from when it's in the app, like the
- * dashboard or a report, at the same scroll spot. Otherwise, as when the
+ * Goes back to the page you came from when it's in the app, like Home
+ * or a report, at the same scroll spot. Otherwise, as when the
  * page was opened from a link or the browser lacks the Navigation API,
  * it's a link to `fallbackHref`.
  */

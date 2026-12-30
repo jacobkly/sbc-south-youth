@@ -84,7 +84,7 @@ export function SettingsForm({ settings }: { settings: AppSettings }) {
   return (
     <form
       noValidate
-      className="space-y-6"
+      className="space-y-10"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -100,11 +100,11 @@ export function SettingsForm({ settings }: { settings: AppSettings }) {
       )}
 
       <section aria-labelledby="settings-approval-heading" className="space-y-3">
-        <h2 id="settings-approval-heading" className="text-lg font-semibold">
+        <h2 id="settings-approval-heading" className="section-title">
           Approval
         </h2>
-        <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2">
-          <Label htmlFor="settings-external-approval" className="text-base font-normal desktop:text-sm">
+        <div className="flex min-h-12 items-center justify-between gap-4">
+          <Label htmlFor="settings-external-approval" className="text-base font-normal">
             Allow approval outside the app
           </Label>
           <Switch
@@ -120,7 +120,7 @@ export function SettingsForm({ settings }: { settings: AppSettings }) {
       </section>
 
       <section aria-labelledby="settings-late-heading" className="space-y-3">
-        <h2 id="settings-late-heading" className="text-lg font-semibold">
+        <h2 id="settings-late-heading" className="section-title">
           Late requests
         </h2>
         <FormField id={DAYS_ID} label="Late after" hint={LATE_DAYS_HINT} error={daysError}>
@@ -134,7 +134,7 @@ export function SettingsForm({ settings }: { settings: AppSettings }) {
               onChange={(event) => change({ late_submission_days: event.target.value })}
               aria-invalid={daysError ? true : undefined}
               aria-describedby={describedBy(DAYS_ID, daysError, true)}
-              className="h-11 w-24 tabular-nums"
+              className="w-24 tabular-nums"
             />
             <span className="text-sm text-muted-foreground">days</span>
           </div>
@@ -142,7 +142,7 @@ export function SettingsForm({ settings }: { settings: AppSettings }) {
       </section>
 
       <div className="flex items-center gap-3">
-        <Button type="submit" className="h-11 px-6" disabled={pending || !changed}>
+        <Button type="submit" disabled={pending || !changed}>
           {pending ? "Saving…" : "Save settings"}
         </Button>
         <p role="status" className="text-sm text-muted-foreground">
@@ -156,14 +156,14 @@ export function SettingsForm({ settings }: { settings: AppSettings }) {
 /** The settings as a viewer sees them, with nothing to change. */
 export function SettingsSummary({ settings }: { settings: AppSettings }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <LastChanged updatedAt={settings.updated_at} />
 
       <section aria-labelledby="settings-approval-heading" className="space-y-3">
-        <h2 id="settings-approval-heading" className="text-lg font-semibold">
+        <h2 id="settings-approval-heading" className="section-title">
           Approval
         </h2>
-        <dl className="flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2">
+        <dl className="flex min-h-12 items-center justify-between gap-4">
           <dt>External approval</dt>
           <dd className="font-medium">{settings.allow_external_approval ? "On" : "Off"}</dd>
         </dl>
@@ -171,10 +171,10 @@ export function SettingsSummary({ settings }: { settings: AppSettings }) {
       </section>
 
       <section aria-labelledby="settings-late-heading" className="space-y-3">
-        <h2 id="settings-late-heading" className="text-lg font-semibold">
+        <h2 id="settings-late-heading" className="section-title">
           Late requests
         </h2>
-        <dl className="flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2">
+        <dl className="flex min-h-12 items-center justify-between gap-4">
           <dt>Late after</dt>
           <dd className="font-medium tabular-nums">{settings.late_submission_days} days</dd>
         </dl>

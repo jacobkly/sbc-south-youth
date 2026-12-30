@@ -3,7 +3,7 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, type XAxisTickContentProps } from "recharts";
 import { TYPE_CHART_CONFIG } from "@/components/dashboard/chart-config";
 import { plural } from "@/components/income/stat";
-import { BucketTick, ChartNumbers, compactUsd, NoValue } from "@/components/reports/report-chart";
+import { BucketTick, CHART_MARGIN, ChartNumbers, compactUsd, NoValue } from "@/components/reports/report-chart";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { monthShortName, periodLabel } from "@/lib/dates";
 import { formatCents } from "@/lib/money";
@@ -29,20 +29,20 @@ export function TitheChart({ months }: { months: TitheMonth[] }) {
   const busiest = rows.reduce((most, row) => (row.tithes > most.tithes ? row : most), rows[0]);
 
   return (
-    <section aria-labelledby="income-months-heading" className="space-y-3">
+    <section aria-labelledby="income-months-heading" className="space-y-5">
       <div>
-        <h2 id="income-months-heading" className="text-lg font-semibold">
+        <h2 id="income-months-heading" className="section-title">
           Tithes by month
         </h2>
         <p className="text-sm text-muted-foreground">
           Busiest month: {busiest.label}, {formatCents(busiest.tithes)}
         </p>
       </div>
-      <div className="rounded-lg border">
+      <div>
         {/* Pointer and touch only. "Show the numbers" has the same data for everyone. */}
-        <div aria-hidden className="px-2 pt-4">
-          <ChartContainer config={CHART_CONFIG} className="aspect-auto h-48 w-full @4xl/main:h-64">
-            <BarChart data={rows} accessibilityLayer={false} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
+        <div aria-hidden className="pt-2">
+          <ChartContainer config={CHART_CONFIG} className="aspect-auto h-56 w-full @4xl/main:h-80">
+            <BarChart data={rows} accessibilityLayer={false} margin={CHART_MARGIN}>
               <CartesianGrid vertical={false} />
               <XAxis
                 dataKey="tick"

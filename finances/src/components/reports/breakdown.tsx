@@ -43,23 +43,23 @@ export function Breakdown<Item extends BreakdownItem>({
   return (
     <section aria-labelledby={`${id}-heading`} className="space-y-3">
       <div>
-        <h2 id={`${id}-heading`} className="text-lg font-semibold">
+        <h2 id={`${id}-heading`} className="section-title">
           {title}
         </h2>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       {items.length > 0 ? (
-        <dl className="divide-y rounded-lg border">
+        <dl className="divide-y">
           {items.map((item) => {
             const value = measure(item);
             return (
-              <div key={item.key} className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2 px-4 py-3">
-                <dt className="min-w-0 truncate text-sm font-medium">{item.label}</dt>
+              <div key={item.key} className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2 py-4">
+                <dt className="min-w-0 truncate font-medium">{item.label}</dt>
                 <dd className="font-semibold tabular-nums">
                   {by === "count" ? requestCount(item.count) : formatCents(item.cents)}
                 </dd>
                 <dd className="col-span-2 space-y-2">
-                  <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-muted">
+                  <span aria-hidden className="block h-2 overflow-hidden rounded-full bg-muted">
                     <span
                       className="block h-full rounded-full bg-primary"
                       style={{ width: `${value > 0 ? Math.max(2, (value / total) * 100) : 0}%` }}
@@ -74,7 +74,7 @@ export function Breakdown<Item extends BreakdownItem>({
           })}
         </dl>
       ) : (
-        <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">{empty}</p>
+        <p className="py-10 text-center text-muted-foreground">{empty}</p>
       )}
     </section>
   );

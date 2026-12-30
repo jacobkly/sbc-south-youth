@@ -1,50 +1,30 @@
 import Link from "next/link";
-import { BanknoteIcon, ChevronRightIcon, CircleCheckIcon, InboxIcon, MessageCircleQuestionMarkIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import { cn } from "cn";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DashboardSummary, StatusTotal } from "@/lib/dashboard/summary";
 import { formatCents } from "@/lib/money";
 import { DEFAULT_QUEUE_FILTERS, queueHref, type QueueTab } from "@/lib/requests/queue";
-
-function requestCount(count: number): string {
-  return count === 1 ? "1 request" : `${count} requests`;
-}
 
 type Row = {
   tab: QueueTab;
   label: string;
   total: StatusTotal;
-  icon: typeof InboxIcon;
-  /** Matches the status badge colors. */
-  tint: string;
+  /** Matches the status's color in the lists. */
+  color: string;
 };
 
-/** One queue tab: what it holds and how much, opening the tab. */
-function ActionRow({ tab, label, total, icon: Icon, tint }: Row) {
-  const empty = total.count === 0;
+/** One queue tab: how many it holds and how much, opening the tab. */
+function ActionRow({ tab, label, total, color }: Row) {
   return (
     <li>
       <Link
         href={queueHref({ ...DEFAULT_QUEUE_FILTERS, tab })}
-        className="flex min-h-16 items-center gap-3 px-4 py-3 outline-none hover:bg-muted focus-visible:bg-muted"
+        className="flex min-h-14 items-center gap-3 rounded-2xl px-3 text-lg outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
-        <span
-          aria-hidden
-          className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-full",
-            empty ? "bg-muted text-muted-foreground" : tint,
-          )}
-        >
-          <Icon className="size-5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium">{label}</span>
-          <span className="block text-sm text-muted-foreground">
-            {empty ? "Nothing waiting" : requestCount(total.count)}
-          </span>
-        </span>
-        {!empty && <span className="text-lg font-semibold tabular-nums">{formatCents(total.cents)}</span>}
-        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <span className={cn("min-w-5 font-semibold tabular-nums", color)}>{total.count}</span>
+        <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
+        <span className="font-medium tabular-nums">{formatCents(total.cents)}</span>
+        <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       </Link>
     </li>
   );
@@ -54,58 +34,27 @@ function ActionRow({ tab, label, total, icon: Icon, tint }: Row) {
 export function NeedsAction({ summary }: { summary: DashboardSummary }) {
   const { toPay, awaitingReview, needsInfo } = summary;
   const rows: Row[] = [
-    {
-      tab: "pay",
-      label: "To pay",
-      total: toPay,
-      icon: BanknoteIcon,
-      tint: "bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-200",
-    },
-    {
-      tab: "review",
-      label: "To review",
-      total: awaitingReview,
-      icon: InboxIcon,
-      tint: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-    },
+    { tab: "pay", label: "To pay", total: toPay, color: "text-pay" },
+    { tab: "review", label: "To review", total: awaitingReview, color: "text-review" },
+    { tab: "info", label: "Needs info", total: needsInfo, color: "text-info" },
   ];
-  // Only shows up when a request is waiting on more info.
-  if (needsInfo.count > 0) {
-    rows.push({
-      tab: "info",
-      label: "Needs info",
-      total: needsInfo,
-      icon: MessageCircleQuestionMarkIcon,
-      tint: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-    });
-  }
-  const caughtUp = rows.every((row) => row.total.count === 0);
+  const waiting = rows.filter((row) => row.total.count > 0);
+  const count = waiting.reduce((sum, row) => sum + row.total.count, 0);
 
   return (
-    <Card className="gap-0 py-0">
-      <CardHeader className="border-b py-4">
-        <CardTitle>
-          <h2>Needs action</h2>
-        </CardTitle>
-        {caughtUp && <CardDescription>Nothing to review or pay.</CardDescription>}
-      </CardHeader>
-      {caughtUp ? (
-        <div className="flex items-center gap-3 px-4 py-4">
-          <span
-            aria-hidden
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
-          >
-            <CircleCheckIcon className="size-5" />
-          </span>
-          <p className="font-medium">All caught up</p>
-        </div>
+    <section aria-labelledby="waiting">
+      <h2 id="waiting" className="section-title">
+        {count === 0 ? "All caught up" : `${count} waiting`}
+      </h2>
+      {count === 0 ? (
+        <p className="mt-2 text-muted-foreground">Nothing to review or pay.</p>
       ) : (
-        <ul className="divide-y">
-          {rows.map((row) => (
+        <ul className="-mx-3 mt-2">
+          {waiting.map((row) => (
             <ActionRow key={row.tab} {...row} />
           ))}
         </ul>
       )}
-    </Card>
+    </section>
   );
 }

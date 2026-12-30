@@ -61,11 +61,10 @@ export function AccountForm({ userId, fullName }: { userId: string; fullName: st
             setName(event.target.value);
             setMessage(null);
           }}
-          className="h-11"
         />
       </div>
       <div className="flex items-center gap-3">
-        <Button type="submit" className="h-11 px-6" disabled={pending || invalid || trimmed === fullName}>
+        <Button type="submit" disabled={pending || invalid || trimmed === fullName}>
           {pending ? "Saving…" : "Save name"}
         </Button>
         {message && (

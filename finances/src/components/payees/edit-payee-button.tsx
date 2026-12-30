@@ -12,7 +12,7 @@ export function EditPayeeButton({ payee }: { payee: PayeeRow }) {
 
   return (
     <>
-      <Button variant="outline" className="h-11 px-4" onClick={() => setOpen(true)}>
+      <Button variant="outline" className="px-4" onClick={() => setOpen(true)}>
         <PencilIcon aria-hidden />
         Edit
       </Button>

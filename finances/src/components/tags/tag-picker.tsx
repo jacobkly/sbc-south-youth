@@ -106,7 +106,7 @@ export function TagPicker({
         type="button"
         id={id}
         variant="outline"
-        className="h-auto min-h-11 w-full justify-between px-3 py-2 text-base font-normal whitespace-normal desktop:text-sm"
+        className="h-auto min-h-12 w-full justify-between rounded-lg px-3 py-2 font-normal whitespace-normal desktop:text-sm"
         aria-haspopup="dialog"
         aria-labelledby={`${labelId} ${id}`}
         aria-describedby={describedBy}
@@ -136,7 +136,7 @@ export function TagPicker({
               Up to {MAX_TAGS}, like an event or a ministry. Requesters never see them.
             </SheetDescription>
           </SheetHeader>
-          <div className="space-y-2 px-4 pb-3">
+          <div className="space-y-2 px-5 pt-2 pb-3">
             <div className="relative">
               <SearchIcon
                 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -156,7 +156,7 @@ export function TagPicker({
                   setError(null);
                 }}
                 onKeyDown={onSearchKeyDown}
-                className="h-11 pl-9"
+                className="pl-9"
               />
             </div>
             {/* Kept above the list so it stays visible over the iOS keyboard. */}
@@ -164,7 +164,7 @@ export function TagPicker({
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 w-full justify-start"
+                className="w-full justify-start"
                 onClick={() => void add()}
                 disabled={full || adding}
               >
@@ -186,13 +186,13 @@ export function TagPicker({
             )}
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
             {visible.length === 0 ? (
-              <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+              <p className="py-10 text-center text-muted-foreground">
                 {tags.length > 0 ? <>No tags match &ldquo;{name}&rdquo;.</> : "No tags yet. Type a name to add one."}
               </p>
             ) : (
-              <ul className="divide-y rounded-lg border">
+              <ul className="-mx-2">
                 {visible.map((tag) => {
                   const isPicked = value.includes(tag.id);
                   return (
@@ -201,7 +201,7 @@ export function TagPicker({
                         type="button"
                         aria-pressed={isPicked}
                         disabled={!isPicked && full}
-                        className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left outline-none hover:bg-muted focus-visible:bg-muted disabled:pointer-events-none disabled:opacity-50"
+                        className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-2 text-left outline-none hover:bg-muted focus-visible:bg-muted disabled:pointer-events-none disabled:opacity-50"
                         onClick={() => onChange(toggleTagId(value, tag.id))}
                       >
                         <span className="min-w-0 flex-1 truncate">{tag.name}</span>
@@ -215,7 +215,7 @@ export function TagPicker({
           </div>
 
           <SheetFooter className="mt-0 border-t">
-            <Button type="button" className="h-11 w-full" onClick={closePicker}>
+            <Button type="button" className="w-full" onClick={closePicker}>
               Done
             </Button>
           </SheetFooter>

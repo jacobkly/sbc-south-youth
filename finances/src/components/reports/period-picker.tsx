@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { cn } from "cn";
 import { FormField, describedBy } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { TextToggle } from "@/components/ui/text-toggle";
 import {
   formatDate,
   periodLabel,
@@ -28,8 +27,6 @@ const KIND_LABELS: Record<PeriodKind, string> = {
   custom: "Custom",
 };
 
-const SELECTED = "data-[state=on]:bg-primary data-[state=on]:text-primary-foreground hover:data-[state=on]:bg-primary/90";
-
 /** Wait this long after a date changes, so typing a year doesn't load a report per digit. */
 const CUSTOM_DELAY_MS = 500;
 
@@ -38,34 +35,25 @@ export function PeriodPicker({
   period,
   today,
   onChange,
+  children,
 }: {
   period: Period;
   today: IsoDate;
   onChange: (period: Period) => void;
+  /** Sits at the end of the row of kinds, like a button for more options. */
+  children?: ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-3",
-        // The stepper fits beside the kinds when there's room. The custom fields have labels, so they go below.
-        period.kind !== "custom" && "@xl:flex-row @xl:items-center @xl:gap-4",
-      )}
-    >
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        spacing={0}
-        value={period.kind}
-        onValueChange={(kind) => kind && onChange(switchPeriodKind(period, kind as PeriodKind, today))}
-        aria-label="Period"
-        className="w-full @xl:w-auto @xl:self-start"
-      >
-        {KINDS.map((kind) => (
-          <ToggleGroupItem key={kind} value={kind} className={`h-11 flex-1 px-2 @xl:flex-none @xl:px-4 ${SELECTED}`}>
-            {KIND_LABELS[kind]}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+    <div className="flex flex-col gap-3 @2xl:flex-row @2xl:flex-wrap @2xl:items-center @2xl:gap-x-10 @2xl:gap-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <TextToggle
+          label="Period"
+          options={KINDS.map((kind) => ({ value: kind, label: KIND_LABELS[kind] }))}
+          value={period.kind}
+          onChange={(kind) => onChange(switchPeriodKind(period, kind, today))}
+        />
+        {children}
+      </div>
 
       {period.kind === "custom" ? (
         <CustomRange period={period} onChange={onChange} />
@@ -88,9 +76,9 @@ function PeriodStepper({
   const { start, end } = periodRange(period);
   const kind = KIND_LABELS[period.kind].toLowerCase();
   return (
-    <div className="flex items-center gap-2 @xl:flex-1">
+    <div className="-mx-3 flex items-center gap-1 @2xl:mx-0">
       <Button
-        variant="outline"
+        variant="ghost"
         size="icon"
         className="size-11"
         aria-label={`Previous ${kind}`}
@@ -98,7 +86,7 @@ function PeriodStepper({
       >
         <ChevronLeftIcon />
       </Button>
-      <div aria-live="polite" className="min-w-0 flex-1 text-center">
+      <div aria-live="polite" className="min-w-0 flex-1 text-center @2xl:min-w-44">
         <p className="font-semibold">{periodLabel(period)}</p>
         {period.kind !== "year" && (
           <p className="text-sm text-muted-foreground tabular-nums">
@@ -107,7 +95,7 @@ function PeriodStepper({
         )}
       </div>
       <Button
-        variant="outline"
+        variant="ghost"
         size="icon"
         className="size-11"
         aria-label={`Next ${kind}`}
@@ -154,7 +142,6 @@ function CustomRange({ period, onChange }: { period: CustomPeriod; onChange: (pe
             type="date"
             value={draft.start}
             onChange={(event) => setDraft({ ...draft, start: event.target.value })}
-            className="h-11"
           />
         </FormField>
         <FormField id="report-to" label="To">
@@ -165,7 +152,6 @@ function CustomRange({ period, onChange }: { period: CustomPeriod; onChange: (pe
             onChange={(event) => setDraft({ ...draft, end: event.target.value })}
             aria-invalid={outOfOrder}
             aria-describedby={describedBy("report-range", rangeError)}
-            className="h-11"
           />
         </FormField>
       </div>

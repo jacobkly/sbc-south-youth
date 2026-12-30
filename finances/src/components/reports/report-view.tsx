@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useOptimistic, useRef, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, SlidersHorizontalIcon } from "lucide-react";
 import { cn } from "cn";
 import { requestCount } from "@/components/reports/breakdown";
 import { ExportMenu } from "@/components/reports/export-menu";
@@ -16,7 +16,7 @@ import { TimingBreakdowns } from "@/components/reports/timing-breakdowns";
 import { within } from "@/components/reports/totals";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { TextToggle } from "@/components/ui/text-toggle";
 import { periodRange, type IsoDate } from "@/lib/dates";
 import { formatCents } from "@/lib/money";
 import { pageCount, pageItems, pageSlice } from "@/lib/pagination";
@@ -37,7 +37,10 @@ import {
 import { incomeTotals, type ReportIncome } from "@/lib/reports/income";
 import { reportTimeline } from "@/lib/reports/timeline";
 
-const SELECTED = "data-[state=on]:bg-primary data-[state=on]:text-primary-foreground hover:data-[state=on]:bg-primary/90";
+const STATUS_OPTIONS = [
+  { value: "default", label: "Approved and paid" },
+  { value: "all", label: "All statuses" },
+] as const;
 
 /** What the report counts, e.g. "Approved and paid, bought in Q3 2026". */
 function reportSubject(filters: ReportFilters): string {
@@ -85,6 +88,7 @@ export function ReportView({
   // Apart from the filters, so switching tabs doesn't dim the report while the URL catches up.
   const [, startTabTransition] = useTransition();
   const [shownTab, setShownTab] = useOptimistic(tab);
+  const [optionsOpen, setOptionsOpen] = useState(false);
 
   /** Keeps the tab but leaves out the page, so a new report starts from the first page. */
   function update(changes: Partial<ReportFilters>) {
@@ -107,75 +111,66 @@ export function ReportView({
   const money = incomeTotals(income, rows);
   const timeline = reportTimeline(rows, range, filters.basis);
 
+  const optionsChanged = shown.basis === "paid" || shown.allStatuses;
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Reports</h1>
-        <ExportMenu filters={shown} report={{ filters, rows }} loading={pending} />
-      </div>
-
-      <section aria-label="Report options" className="@container space-y-4 rounded-lg border p-4">
-        <PeriodPicker period={shown.period} today={today} onChange={(period) => update({ period })} />
-        <div className="grid gap-4 @lg:grid-cols-2">
-          <div className="space-y-2">
-            <p id="report-basis-label" className="text-sm font-medium">
-              Count by
-            </p>
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              spacing={0}
-              value={shown.basis}
-              onValueChange={(basis) => basis && update({ basis: basis as ReportBasis })}
-              aria-labelledby="report-basis-label"
-              className="w-full"
-            >
-              {REPORT_BASES.map((basis) => (
-                <ToggleGroupItem key={basis} value={basis} className={`h-11 flex-1 px-2 ${SELECTED}`}>
-                  {REPORT_BASIS_LABELS[basis]}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
-          <div className="space-y-2">
-            <p id="report-status-label" className="text-sm font-medium">
-              Status
-            </p>
-            {shown.basis === "paid" ? (
-              <p className="flex min-h-11 items-center text-sm text-muted-foreground">
-                Only paid requests have a paid date.
-              </p>
-            ) : (
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                spacing={0}
-                value={shown.allStatuses ? "all" : "default"}
-                onValueChange={(value) => value && update({ allStatuses: value === "all" })}
-                aria-labelledby="report-status-label"
-                className="w-full"
-              >
-                <ToggleGroupItem value="default" className={`h-11 flex-1 px-2 ${SELECTED}`}>
-                  Approved and paid
-                </ToggleGroupItem>
-                <ToggleGroupItem value="all" className={`h-11 flex-1 px-2 ${SELECTED}`}>
-                  All statuses
-                </ToggleGroupItem>
-              </ToggleGroup>
-            )}
-          </div>
+    <div>
+      <h1 className="sr-only">Reports</h1>
+      <Tabs value={shownTab} onValueChange={(value) => openTab(value as ReportTab)} className="gap-0">
+        <div className="flex items-center justify-between gap-4">
+          <TabsList className="mr-0 min-w-0 flex-1 pr-2 sm:mr-0">
+            {REPORT_TABS.map((value) => (
+              <TabsTrigger key={value} value={value}>
+                {REPORT_TAB_LABELS[value]}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <ExportMenu filters={shown} report={{ filters, rows }} loading={pending} />
         </div>
-      </section>
 
-      {/* The filters above apply to every tab. */}
-      <Tabs value={shownTab} onValueChange={(value) => openTab(value as ReportTab)} className="gap-4">
-        <TabsList className="w-full group-data-horizontal/tabs:h-10 @4xl/main:w-96 @4xl/main:group-data-horizontal/tabs:h-11">
-          {REPORT_TABS.map((value) => (
-            <TabsTrigger key={value} value={value}>
-              {REPORT_TAB_LABELS[value]}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        {/* The period and options apply to every tab. */}
+        <section aria-label="Report options" className="@container mt-3 mb-6 space-y-4 @4xl/main:mt-6 @4xl/main:mb-10">
+          <PeriodPicker period={shown.period} today={today} onChange={(period) => update({ period })}>
+            <Button
+              variant={optionsChanged ? "secondary" : "ghost"}
+              className="shrink-0 px-3 text-muted-foreground @2xl:ml-4"
+              aria-label="What counts"
+              aria-expanded={optionsOpen}
+              aria-controls={optionsOpen ? "report-counting" : undefined}
+              onClick={() => setOptionsOpen(!optionsOpen)}
+            >
+              <SlidersHorizontalIcon />
+              <span className="hidden @2xl:inline">What counts</span>
+            </Button>
+          </PeriodPicker>
+          {optionsOpen && (
+            <div id="report-counting" className="flex flex-col gap-x-16 gap-y-2 @2xl:flex-row">
+              <div>
+                <p className="text-sm text-muted-foreground">Count by</p>
+                <TextToggle
+                  label="Count by"
+                  options={REPORT_BASES.map((value) => ({ value, label: REPORT_BASIS_LABELS[value] }))}
+                  value={shown.basis}
+                  onChange={(basis: ReportBasis) => update({ basis })}
+                />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Status</p>
+                {shown.basis === "paid" ? (
+                  <p className="flex min-h-11 items-center">Only paid requests have a paid date.</p>
+                ) : (
+                  <TextToggle
+                    label="Status"
+                    options={STATUS_OPTIONS}
+                    value={shown.allStatuses ? "all" : "default"}
+                    onChange={(value) => update({ allStatuses: value === "all" })}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+
         <div aria-busy={pending} className={cn("transition-opacity", pending && "opacity-60")}>
           <TabsContent value="overview" className="text-base">
             <OverviewReport
@@ -190,7 +185,7 @@ export function ReportView({
           <TabsContent value="income" className="text-base">
             <IncomeReport filters={filters} income={income} rows={rows} before={before} />
           </TabsContent>
-          <TabsContent value="requests" className="space-y-6 text-base">
+          <TabsContent value="requests" className="space-y-12 text-base">
             {rows.length > 0 ? (
               <>
                 <TabNote filters={filters} count={totals.count} cents={totals.cents} />
@@ -201,7 +196,7 @@ export function ReportView({
               <EmptyReport filters={filters} />
             )}
           </TabsContent>
-          <TabsContent value="payees" className="space-y-6 text-base">
+          <TabsContent value="payees" className="space-y-12 text-base">
             {rows.length > 0 ? (
               <>
                 <TabNote filters={filters} count={totals.count} cents={totals.cents} />
@@ -216,7 +211,7 @@ export function ReportView({
               <EmptyReport filters={filters} />
             )}
           </TabsContent>
-          <TabsContent value="timing" className="space-y-6 text-base">
+          <TabsContent value="timing" className="space-y-12 text-base">
             {rows.length > 0 ? (
               <>
                 <TabNote filters={filters} count={totals.count} cents={totals.cents} />
@@ -240,7 +235,7 @@ export function ReportView({
 
 function EmptyReport({ filters }: { filters: ReportFilters }) {
   return (
-    <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+    <p className="py-14 text-center text-muted-foreground">
       {emptyMessage(filters)}
     </p>
   );
@@ -303,12 +298,12 @@ function RequestsSection({
   }
 
   return (
-    <section aria-labelledby="report-requests-heading" className="space-y-3">
+    <section aria-labelledby="report-requests-heading" className="space-y-5">
       <h2
         ref={heading}
         id="report-requests-heading"
         tabIndex={-1}
-        className="scroll-mt-4 text-lg font-semibold outline-none"
+        className="scroll-mt-4 section-title outline-none"
       >
         Requests
       </h2>
@@ -323,7 +318,7 @@ function RequestsSection({
             <div className="flex items-center justify-between gap-2 @md:justify-center">
               <Button
                 variant="outline"
-                className="h-11 px-3 @md:w-11 @md:px-0"
+                className="px-3 @md:w-11 @md:px-0"
                 aria-controls="report-requests"
                 disabled={disabled || current === 1}
                 onClick={() => goTo(current - 1)}
@@ -359,7 +354,7 @@ function RequestsSection({
               </ul>
               <Button
                 variant="outline"
-                className="h-11 px-3 @md:w-11 @md:px-0"
+                className="px-3 @md:w-11 @md:px-0"
                 aria-controls="report-requests"
                 disabled={disabled || current === count}
                 onClick={() => goTo(current + 1)}

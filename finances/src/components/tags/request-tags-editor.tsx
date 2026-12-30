@@ -76,7 +76,7 @@ export function RequestTagsEditor({
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
-          <Button type="button" variant="outline" className="h-11" onClick={() => void save()}>
+          <Button type="button" variant="outline" onClick={() => void save()}>
             Try again
           </Button>
         </div>

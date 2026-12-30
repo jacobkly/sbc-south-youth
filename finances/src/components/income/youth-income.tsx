@@ -1,6 +1,8 @@
-import { ChevronRightIcon, PlusIcon } from "lucide-react";
-import { plural, Stat } from "@/components/income/stat";
+import { PlusIcon } from "lucide-react";
 import { MonthFold, YearFold } from "@/components/income/fold";
+import { IncomeRow } from "@/components/income/row";
+import { plural, Stat, Stats } from "@/components/income/stat";
+import { Headline } from "@/components/money";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatListDate, monthName, periodLabel, type IsoDate, type MonthPeriod } from "@/lib/dates";
@@ -13,17 +15,16 @@ import {
   type YouthSummary,
 } from "@/lib/income/stats";
 import { formatCents } from "@/lib/money";
-import { cn } from "@/lib/utils";
 
-/** This month's tithes, average tithe, events, and the youth total. */
+/** This month's youth income, and the tithes and events in it. */
 export function YouthMonthSummary({ month, summary }: { month: MonthPeriod; summary: YouthSummary }) {
   const { tithes, events } = summary;
   return (
-    <section aria-labelledby="youth-month-heading" className="space-y-2">
-      <h2 id="youth-month-heading" className="text-sm font-medium text-muted-foreground">
-        This month · {periodLabel(month)}
-      </h2>
-      <div className="grid grid-cols-2 gap-2 desktop:grid-cols-4">
+    <section aria-label="This month" className="space-y-6 @4xl/main:space-y-10">
+      <Headline label={`Youth income in ${periodLabel(month)}`} cents={summary.total}>
+        <p>Tithes and events</p>
+      </Headline>
+      <Stats>
         <Stat label="Tithes" value={formatCents(tithes.total)} note={plural(tithes.count, "tithe", "tithes")} />
         <Stat
           label="Average tithe"
@@ -31,9 +32,8 @@ export function YouthMonthSummary({ month, summary }: { month: MonthPeriod; summ
           note={tithes.median === null ? "No tithes yet" : `Middle tithe ${formatCents(tithes.median)}`}
         />
         <Stat label="Events" value={formatCents(events.total)} note={plural(events.count, "event", "events")} />
-        <Stat label="Youth total" value={formatCents(summary.total)} note="Tithes and events" />
-      </div>
-      <p className="text-xs text-muted-foreground">
+      </Stats>
+      <p className="text-sm text-muted-foreground">
         Stats are per tithe, not per person. Who gave is never recorded.
       </p>
     </section>
@@ -60,10 +60,10 @@ export function YouthEntryList({
 }) {
   if (entries.length === 0) {
     return (
-      <div className="space-y-3 rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+      <div className="space-y-3 py-14 text-center text-muted-foreground">
         <p>No youth income yet.</p>
         {onAdd && (
-          <Button className="h-11 px-5" onClick={onAdd}>
+          <Button onClick={onAdd}>
             <PlusIcon />
             Add the first tithe
           </Button>
@@ -84,7 +84,7 @@ export function YouthEntryList({
 
   return (
     <section aria-labelledby="youth-entries-heading">
-      <h2 id="youth-entries-heading" className="pb-1 text-sm font-medium text-muted-foreground">
+      <h2 id="youth-entries-heading" className="section-title pb-2">
         Tithes and events
       </h2>
       <div className="divide-y">
@@ -102,7 +102,7 @@ export function YouthEntryList({
                 defaultOpen={yearIndex === 0 && monthIndex === 0}
                 {...foldLines(monthEntries)}
               >
-                <ul className="divide-y">
+                <ul>
                   {monthEntries.map((entry) => (
                     <li key={entry.id}>
                       <EntryRow entry={entry} today={today} onOpen={onOpen} />
@@ -128,11 +128,11 @@ function EntryRow({
   onOpen?: (entry: YouthEntry) => void;
 }) {
   const isEvent = entry.kind === "event";
-  const content = (
-    <>
+  return (
+    <IncomeRow className="min-h-16 py-2" onOpen={onOpen && (() => onOpen(entry))}>
       <div className="min-w-0 flex-1">
         <p className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-medium">
+          <span className="truncate font-semibold">
             {isEvent ? (entry.event_name ?? YOUTH_INCOME_KIND_LABELS.event) : YOUTH_INCOME_KIND_LABELS.tithe}
           </span>
           {isEvent && entry.event_name && <Badge variant="secondary">Event</Badge>}
@@ -141,20 +141,7 @@ function EntryRow({
           {formatListDate(entry.received_on, today)} · {incomeMethodLabel(entry.method)}
         </p>
       </div>
-      <span className="shrink-0 text-right tabular-nums">{formatCents(entry.amount_cents)}</span>
-    </>
-  );
-  const row = "flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left";
-
-  if (!onOpen) return <div className={row}>{content}</div>;
-  return (
-    <button
-      type="button"
-      className={cn(row, "outline-none hover:bg-muted focus-visible:bg-muted")}
-      onClick={() => onOpen(entry)}
-    >
-      {content}
-      <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-    </button>
+      <span className="shrink-0 text-right font-semibold tabular-nums">{formatCents(entry.amount_cents)}</span>
+    </IncomeRow>
   );
 }

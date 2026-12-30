@@ -52,7 +52,7 @@ describe("findBackTarget", () => {
 
 describe("pageLabel", () => {
   it("names the main pages", () => {
-    expect(pageLabel("/admin")).toBe("Dashboard");
+    expect(pageLabel("/admin")).toBe("Home");
     expect(pageLabel("/admin/requests")).toBe("Requests");
     expect(pageLabel("/admin/requests/new")).toBe("New request");
     expect(pageLabel("/admin/income")).toBe("Income");

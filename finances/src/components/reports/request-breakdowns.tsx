@@ -23,7 +23,7 @@ function receiptCount(count: number): string {
 function Cell({ children }: { children: ReactNode }) {
   // Padding, not margins, spaces the cells, since a margin at the top of a
   // column can be dropped.
-  return <div className="break-inside-avoid pb-6 last:pb-0">{children}</div>;
+  return <div className="break-inside-avoid pb-12 last:pb-0">{children}</div>;
 }
 
 /**
@@ -36,7 +36,7 @@ function Cell({ children }: { children: ReactNode }) {
 export function RequestBreakdowns({ rows, filters }: { rows: ReportRow[]; filters: ReportFilters }) {
   const byPaidDate = filters.basis === "paid";
   return (
-    <div className="@4xl/main:columns-2 @4xl/main:gap-6">
+    <div className="@4xl/main:columns-2 @4xl/main:gap-16">
       {!byPaidDate && (
         <Cell>
           <Breakdown
