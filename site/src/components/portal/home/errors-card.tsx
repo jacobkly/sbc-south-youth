@@ -6,7 +6,7 @@ import { ERROR_DAYS, type ErrorsOverview } from "@/lib/portal/home/errors";
 import { loadErrors } from "@/lib/portal/home/queries";
 
 /**
- * The newest errors on an owner's Home: where each happened, what it said,
+ * The newest errors on System: where each happened, what it said,
  * when, and who hit it. Repeats show once with how many times.
  */
 export function ErrorsCard({ overview }: { overview: ErrorsOverview }) {
@@ -55,13 +55,13 @@ export function ErrorsCardSkeleton() {
   );
 }
 
-/** Loads the newest errors as the signed-in owner. A failure only hides this list, not the rest of Home. */
+/** Loads the newest errors as the signed-in owner. A failure only hides this list, not the rest of System. */
 export async function HomeErrors() {
   let overview: ErrorsOverview;
   try {
     overview = await loadErrors();
   } catch (error) {
-    await reportPortalError("Home errors", error);
+    await reportPortalError("System errors", error);
     return <LoadError text="Errors couldn't load." />;
   }
   return <ErrorsCard overview={overview} />;

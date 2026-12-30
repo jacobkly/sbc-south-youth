@@ -23,7 +23,7 @@ export type SettingsResult =
 export type SignUpResult = { status: "failed"; message: string } | { status: "done"; message: string };
 
 const REFUSAL = "Only owners can change sign-ups.";
-const GONE = "That sign-up isn't here anymore. Go back to Sign-ups and try again.";
+const GONE = "That sign-up isn't here anymore. Go back to Forms and try again.";
 
 function failed(message: string): { status: "failed"; message: string } {
   return { status: "failed", message };
@@ -35,7 +35,7 @@ export async function saveSettings(eventId: string, values: SettingsValues): Pro
   if ("refused" in owner) return failed(owner.refused);
 
   const found = await loadEventSettings(eventId);
-  if (!found) return failed("That event isn't here anymore. Go back to Sign-ups and try again.");
+  if (!found) return failed("That event isn't here anymore. Go back to Forms and try again.");
   const { event, settings } = found;
 
   const check = checkSettings(values, event.starts_at, settings ? await countRegistered(event.id) : 0);

@@ -4,6 +4,8 @@ import { refresh, updateTag } from "next/cache";
 import { laDateOf } from "@/lib/dates";
 import { requireRole } from "@/lib/portal/auth/require-role";
 import { actionError } from "@/lib/portal/errors";
+import { currentCover, setCover, takeDownCover } from "@/lib/portal/photos/event-cover";
+import { isId } from "@/lib/portal/photos/schema";
 import { createClient } from "@/lib/supabase/server";
 import type { EventRow, EventState } from "./list";
 import { loadEvent, takenSlugs } from "./queries";
@@ -21,7 +23,15 @@ import { slugify, uniqueSlug } from "./slug";
 export type SaveResult =
   | { status: "invalid"; errors: EventErrors }
   | { status: "failed"; message: string }
-  | { status: "done"; id: string; slug: string; state: EventState; message: string };
+  | {
+      status: "done";
+      id: string;
+      slug: string;
+      state: EventState;
+      message: string;
+      /** The event saved, but its photo didn't, and why. */
+      photoProblem: string | null;
+    };
 
 export type EventActionResult = { status: "failed"; message: string } | { status: "done"; message: string };
 
@@ -39,15 +49,18 @@ function failed(message: string): { status: "failed"; message: string } {
 /**
  * Saves the editor: a new event when `id` is null, or changes to one.
  * Publish puts it on the site and in calendars; draft keeps it in the portal.
+ * `photoId` is the photo it should have, or null for none.
  */
 export async function saveEvent(
   id: string | null,
   values: EventValues,
   intent: "publish" | "draft",
+  photoId: string | null,
 ): Promise<SaveResult> {
   const editor = await requireRole("site_editor", REFUSAL);
   if ("refused" in editor) return failed(editor.refused);
   if (intent !== "publish" && intent !== "draft") return failed("Pick Publish or Save draft.");
+  if (photoId !== null && !isId(photoId)) return failed("The photo didn't come through right. Upload it again.");
 
   const existing = id === null ? null : await loadEvent(id);
   if (id !== null && !existing) return failed(GONE);
@@ -71,10 +84,13 @@ export async function saveEvent(
   }
   if (saved.error) return failed(await actionError("Save an event", saved.error, fallback));
 
-  updateTag("events");
   const publishing = existing?.status !== "published";
   const { id: savedId, slug } = saved.data;
-  return { status: "done", id: savedId, slug, state: plan.state, message: savedMessage(plan.row, now, publishing) };
+  const photoProblem = await setCover(await createClient(), savedId, photoId);
+  updateTag("events");
+  updateTag("photos");
+  const message = savedMessage(plan.row, now, publishing);
+  return { status: "done", id: savedId, slug, state: plan.state, message, photoProblem };
 }
 
 /**
@@ -119,7 +135,8 @@ export async function restoreEvent(id: string): Promise<EventActionResult> {
 
 /**
  * Deletes a draft. The database refuses anything that was ever published.
- * Its page is gone after, so the form moves on to Events instead of refreshing.
+ * Its photo comes down with it, read first since deleting the event lets go
+ * of it. Its page is gone after, so the form moves on to Events instead of refreshing.
  */
 export async function deleteEvent(id: string): Promise<EventActionResult> {
   return change(
@@ -127,7 +144,10 @@ export async function deleteEvent(id: string): Promise<EventActionResult> {
     async (event, now) => {
       const plan = planRemove(event, now);
       if (plan.kind === "refuse") return failed(plan.message);
+      const supabase = await createClient();
+      const photo = await currentCover(supabase, event.id);
       const { error } = await (await events()).delete().eq("id", event.id);
+      if (!error && photo) await takeDownCover(supabase, photo, "Its draft event was deleted");
       return outcome("Delete an event", error, "Couldn't delete the draft.", "Deleted the draft.");
     },
     { refreshPage: false },

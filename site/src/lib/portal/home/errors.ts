@@ -9,12 +9,12 @@ import { formatDayLabel, formatTime, laDateOf, todayInLA } from "@/lib/dates";
 /** How long the log keeps errors, so how far back Home looks. */
 export const ERROR_DAYS = 30;
 export const SHOWN_ERRORS = 5;
-/** How many of the newest rows Home reads to fold repeats. */
+/** How many of the newest rows System reads to fold repeats. */
 export const READ_ERRORS = 50;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** A row as Home reads it, with the name of whoever hit it. */
+/** A row as System reads it, with the name of whoever hit it. */
 export type ErrorRow = {
   id: string;
   source: string;
@@ -42,7 +42,7 @@ export type ErrorGroup = {
 
 export type ErrorsOverview = { total: number; groups: ErrorGroup[]; note: string | null };
 
-/** The oldest time Home lists, as long ago as the log keeps errors. */
+/** The oldest time System lists, as long ago as the log keeps errors. */
 export function errorsSince(now: Date = new Date()): string {
   return new Date(now.getTime() - ERROR_DAYS * DAY_MS).toISOString();
 }

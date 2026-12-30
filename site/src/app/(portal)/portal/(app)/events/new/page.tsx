@@ -9,6 +9,7 @@ import { getCurrentUser } from "@/lib/portal/auth/current-user";
 import { loadEvent } from "@/lib/portal/events/queries";
 import { copyValues, formValues } from "@/lib/portal/events/save";
 import { hasRole } from "@/lib/portal/roles";
+import { supabaseEnv } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   title: "New event",
@@ -40,6 +41,8 @@ export default async function NewEventPage({ searchParams }: PageProps<"/portal/
       <EventForm
         id={null}
         initial={source ? copyValues(source) : formValues(null)}
+        photo={null}
+        supabaseUrl={supabaseEnv().url}
         state={null}
         slug={null}
         nowIso={new Date().toISOString()}

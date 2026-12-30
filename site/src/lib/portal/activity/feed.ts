@@ -835,9 +835,9 @@ function linkOf(row: FeedRow, ctx: FeedContext): ItemLink | null {
   }
   if (row.entity_type === "message" && row.entity_id) return { href: `/messages/${row.entity_id}`, label: "Open message" };
   if (row.entity_type === "night_off") return { href: "/calendar", label: "Open calendar" };
-  if (row.entity_type === "event_signup") return { href: "/sign-ups", label: "Open sign-ups" };
+  if (row.entity_type === "event_signup") return { href: "/forms", label: "Open sign-ups" };
   if (row.entity_type === "registration" && row.entity_id && row.action !== "registration.deleted") {
-    return { href: `/sign-ups/person/${row.entity_id}`, label: "Open sign-up" };
+    return { href: `/forms/person/${row.entity_id}`, label: "Open sign-up" };
   }
   const person = personOf(row, ctx);
   // Someone deleted has no page left to open.

@@ -42,7 +42,7 @@ describe("the invite email", () => {
     const { text } = await renderEmail(inviteEmail(invite).body);
 
     expect(text).toContain("Site editor");
-    expect(text).toContain("Post heads-ups and events, and upload, place, and take down photos.");
+    expect(text).toContain("Post events, with a photo if they like, and turn off Fridays with no youth.");
     expect(text).toContain("Messages");
     expect(text).toContain("Read and handle Visit, Join, Serve, and Contact messages.");
     expect(text).not.toContain("Finance viewer");

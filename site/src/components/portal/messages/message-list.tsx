@@ -3,7 +3,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { cn } from "cn";
 import { ROW, ROW_PRESS, ROW_TITLE } from "@/components/portal/rows";
 import { messagePreview, type MessageRow } from "@/lib/portal/messages/list";
-import { when } from "@/lib/portal/posts/list";
+import { when } from "@/lib/portal/when";
 import { MessageBadges } from "./message-badges";
 
 /** Who has a message or closed it, as the list says it. */

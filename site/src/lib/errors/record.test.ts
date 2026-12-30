@@ -110,7 +110,7 @@ describe("routeSource", () => {
   it.each([
     ["/(portal)/portal/(app)/page", "render", "Portal page /"],
     ["/(portal)/portal/(app)/events/[id]/page", "render", "Portal page /events/[id]"],
-    ["/(portal)/portal/(app)/photos/page", "action", "Portal action /photos"],
+    ["/(portal)/portal/(app)/forms/page", "action", "Portal action /forms"],
     ["/(portal)/portal/api/email/drain/route", "route", "Portal route /api/email/drain"],
     ["/(public)/(site)/page", "render", "Site page /"],
     ["/(public)/(site)/events/[slug]/page", "render", "Site page /events/[slug]"],

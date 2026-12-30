@@ -6,7 +6,7 @@ import { backupStatus, type BackupReport, type BackupStatus as Status } from "@/
 import { loadLastBackup } from "@/lib/portal/home/queries";
 
 /**
- * The newest backup on an owner's Home: none yet, last night's with its
+ * The newest backup on System: none yet, last night's with its
  * sizes, or a warning once it's more than 48 hours old.
  */
 export function BackupStatus({ status }: { status: Status }) {
@@ -47,13 +47,13 @@ export function BackupStatusSkeleton() {
   );
 }
 
-/** Loads the newest backup as the signed-in owner. A failure only hides this section, not the rest of Home. */
+/** Loads the newest backup as the signed-in owner. A failure only hides this section, not the rest of System. */
 export async function HomeBackup() {
   let report: BackupReport | null;
   try {
     report = await loadLastBackup();
   } catch (error) {
-    await reportPortalError("Home backups", error);
+    await reportPortalError("System backups", error);
     return <LoadError text="Backups couldn't load." />;
   }
   return <BackupStatus status={backupStatus(report, new Date())} />;

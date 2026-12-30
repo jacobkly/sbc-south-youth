@@ -13,7 +13,7 @@ function Tab({ item, active }: { item: NavItem; active: boolean }) {
       <Link
         href={item.href}
         aria-current={active ? "page" : undefined}
-        className="flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-full text-[min(0.8125rem,3.4vw)] leading-tight font-medium text-muted-foreground outline-none transition-[color,background-color,scale] focus-visible:ring-3 focus-visible:ring-ring active:scale-95 motion-reduce:active:scale-100 aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
+        className="flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-full text-[min(0.8125rem,3.25vw)] leading-tight font-medium text-muted-foreground outline-none transition-[color,background-color,scale] focus-visible:ring-3 focus-visible:ring-ring active:scale-95 motion-reduce:active:scale-100 aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
       >
         <item.icon className="size-5.5" strokeWidth={active ? 2.25 : 1.75} aria-hidden />
         <span className="max-w-full truncate">{item.label}</span>
@@ -44,7 +44,7 @@ export function TabBar() {
           <Tab key={item.href} item={item} active={isActiveOnPhones(pathname, nav, item)} />
         ))}
         {nav.add.length > 0 && (
-          <li className="shrink-0 px-1">
+          <li className="shrink-0">
             <AddButton
               aria-label="Add"
               className="-my-4 flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground ring-6 ring-background outline-none transition-[scale] focus-visible:ring-ring active:scale-92 motion-reduce:active:scale-100"

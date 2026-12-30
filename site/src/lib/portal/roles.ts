@@ -26,7 +26,7 @@ export const ROLE_DESCRIPTIONS: Record<AppRole, string> = {
   finance_viewer:
     "Read every submitted request, receipt, and report in finances, and each week's headcount, without changing anything.",
   finance_requester: "Submit reimbursements with receipt photos in finances, and follow each one until it's paid.",
-  site_editor: "Post heads-ups and events, and upload, place, and take down photos.",
+  site_editor: "Post events, with a photo if they like, and turn off Fridays with no youth.",
   site_messages: "Read and handle Visit, Join, Serve, and Contact messages.",
   attendance: "Enter how many came to youth each week, and fix a count that's off.",
 };

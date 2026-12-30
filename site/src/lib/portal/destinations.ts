@@ -23,7 +23,7 @@ export function destinationUrls(): DestinationUrls {
   return { portalUrl, financesUrl, siteUrl: publicSiteUrl(portalUrl) };
 }
 
-/** "Posts, photos, and activity", from the labels in order. */
+/** "Events, forms, and activity", from the labels in order. */
 function listOf(labels: string[]): string {
   const words = labels.map((label, index) => (index === 0 ? label : label.toLowerCase()));
   if (words.length <= 2) return words.join(" and ");

@@ -11,7 +11,7 @@ import {
 import type { SignUpSettings } from "./settings";
 
 /**
- * What the Sign-ups screens read, as the signed-in owner. RLS decides what
+ * What the Forms screens read, as the signed-in owner. RLS decides what
  * comes back, so anyone else gets nothing.
  */
 

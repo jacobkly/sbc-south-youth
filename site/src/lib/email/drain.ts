@@ -169,14 +169,14 @@ const TEMPLATES: Record<string, (email: Addressed, details: unknown, links: Drai
   },
   // Its subject carries the month's count, so it needs no details.
   "quota-warning": (email, _details, { portalUrl }) => ({
-    body: quotaWarningEmail({ subject: email.subject, url: `${portalUrl}/email` }),
+    body: quotaWarningEmail({ subject: email.subject, url: `${portalUrl}/system/email` }),
   }),
   // Their subjects carry the percent, so they need no details.
   "storage-warning": (email, _details, { portalUrl }) => ({
-    body: storageWarningEmail({ subject: email.subject, level: "warning", url: `${portalUrl}/` }),
+    body: storageWarningEmail({ subject: email.subject, level: "warning", url: `${portalUrl}/system` }),
   }),
   "storage-full": (email, _details, { portalUrl }) => ({
-    body: storageWarningEmail({ subject: email.subject, level: "full", url: `${portalUrl}/` }),
+    body: storageWarningEmail({ subject: email.subject, level: "full", url: `${portalUrl}/system` }),
   }),
   "form-alert": (email, details, { portalUrl }) => {
     const parsed = messageDetails.safeParse(details);

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TriangleAlertIcon } from "lucide-react";
 import { NightList } from "@/components/portal/calendar/night-list";
+import { EventKinds } from "@/components/portal/events/event-kinds";
 import { SectionHeading } from "@/components/portal/nav/section-heading";
-import { PostKinds } from "@/components/portal/posts/post-kinds";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
 import { todayInLA } from "@/lib/dates";
 import { readPortalEnv } from "@/lib/env";
@@ -32,7 +32,7 @@ export default async function CalendarPage() {
       <SectionHeading quiet />
 
       <div className="space-y-2">
-        <PostKinds current="/calendar" />
+        <EventKinds current="/calendar" />
         <p className="text-sm text-muted-foreground">Turn off a Friday with no youth. The site’s calendar shows it right away.</p>
       </div>
 

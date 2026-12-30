@@ -33,7 +33,7 @@ import { triageMessage, type TriageResult } from "@/lib/portal/messages/actions"
 import { isClosed, OUTCOME_LABELS, STATUS_LABELS, type MessageRow, type ServeOutcome } from "@/lib/portal/messages/list";
 import { applyTriage, NOTE_LIMIT, type TriageChanges } from "@/lib/portal/messages/triage";
 import type { Assignee } from "@/lib/portal/messages/queries";
-import { when } from "@/lib/portal/posts/list";
+import { when } from "@/lib/portal/when";
 
 type Part = "status" | "assign" | "outcome" | "note";
 type Feedback = { part: Part; kind: "saved" | "error"; text: string };

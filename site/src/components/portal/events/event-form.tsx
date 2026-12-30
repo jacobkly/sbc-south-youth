@@ -12,7 +12,9 @@ import {
   TriangleAlertIcon,
 } from "lucide-react";
 import { SWITCH_ROW } from "@/components/portal/choices";
+import { EventPhoto } from "@/components/portal/events/event-photo";
 import { describedBy, FormField } from "@/components/portal/form-field";
+import type { AddedPhoto } from "@/components/portal/photos/photo-upload";
 import { PreviewPane } from "@/components/portal/preview/preview-pane";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
@@ -28,6 +30,7 @@ import { whenLabel, type EventState } from "@/lib/portal/events/list";
 import { formValues, type SaveIntent } from "@/lib/portal/events/save";
 import { checkEvent, checkWhen, EVENT_LIMITS, type EventErrors, type EventValues } from "@/lib/portal/events/schema";
 import { slugify } from "@/lib/portal/events/slug";
+import { removePhoto } from "@/lib/portal/photos/actions";
 
 type Done = Extract<SaveResult, { status: "done" }>;
 
@@ -68,6 +71,8 @@ const characters = (value: string, limit: number) =>
 export function EventForm({
   id,
   initial,
+  photo: initialPhoto,
+  supabaseUrl,
   state,
   slug,
   nowIso,
@@ -78,6 +83,10 @@ export function EventForm({
   /** Null for a new event. */
   id: string | null;
   initial: EventValues;
+  /** The photo it has now. */
+  photo: AddedPhoto | null;
+  /** Where photos load from. */
+  supabaseUrl: string;
   /** Where it stands now. Null for a new event. */
   state: Extract<EventState, "draft" | "upcoming" | "happening"> | null;
   /** A published event's slug, which stays put. Null while it's a draft. */
@@ -92,6 +101,9 @@ export function EventForm({
 }) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
+  const [photo, setPhoto] = useState(initialPhoto);
+  // The photo the saved event has. Any other one here is only uploaded so far.
+  const savedPhoto = useRef(initialPhoto?.id ?? null);
   const [errors, setErrors] = useState<EventErrors>({});
   const [alert, setAlert] = useState<string | null>(null);
   const [saved, setSaved] = useState<Done | null>(null);
@@ -124,6 +136,16 @@ export function EventForm({
   function set<K extends keyof EventValues>(field: K, value: EventValues[K]) {
     setValues((current) => ({ ...current, [field]: value }));
     if (field in FIELD_IDS) clearError(field as keyof EventErrors);
+    setSaved(null);
+  }
+
+  /** An upload that's swapped out before saving is on nothing, so it comes down now. */
+  function changePhoto(next: AddedPhoto | null) {
+    if (photo && photo.id !== savedPhoto.current) {
+      // One that doesn't come down waits on an owner's System screen.
+      removePhoto({ id: photo.id, reason: "Not used", messageId: null }).catch(() => {});
+    }
+    setPhoto(next);
     setSaved(null);
   }
 
@@ -173,7 +195,7 @@ export function EventForm({
     startTransition(async () => {
       let result: SaveResult;
       try {
-        result = await saveEvent(id, values, intent);
+        result = await saveEvent(id, values, intent, photo?.id ?? null);
       } catch {
         setAlert("Couldn't save the event. Check your connection and try again.");
         return;
@@ -183,6 +205,7 @@ export function EventForm({
       else if (id === null) setDone(result);
       else {
         // The page reads it again, so where it stands and what can be done with it catch up.
+        if (!result.photoProblem) savedPhoto.current = photo?.id ?? null;
         setSaved(result);
         router.refresh();
       }
@@ -191,6 +214,7 @@ export function EventForm({
 
   function reset() {
     setValues(formValues(null));
+    setPhoto(null);
     setErrors({});
     setAlert(null);
     setTab("edit");
@@ -448,6 +472,8 @@ export function EventForm({
                   />
                 </FormField>
 
+                <EventPhoto photo={photo} supabaseUrl={supabaseUrl} disabled={busy} onChange={changePhoto} />
+
                 <Label htmlFor="event-featured" className={SWITCH_ROW}>
                   <span className="min-w-0 space-y-0.5">
                     <span id="event-featured-title" className="block text-base font-medium">
@@ -471,7 +497,10 @@ export function EventForm({
 
           <TabsContent value="preview" forceMount className="text-base data-[state=inactive]:hidden">
             {previewed && (
-              <PreviewPane request={{ kind: "event", values, id, slug }} active={tab === "preview"} />
+              <PreviewPane
+                request={{ kind: "event", values, id, slug, photoId: photo?.id ?? null }}
+                active={tab === "preview"}
+              />
             )}
           </TabsContent>
         </Tabs>
@@ -534,9 +563,19 @@ export function EventForm({
               </span>
             </p>
           )}
+          {saved?.photoProblem && <PhotoProblem text={saved.photoProblem} />}
         </fieldset>
       </form>
     </div>
+  );
+}
+
+function PhotoProblem({ text }: { text: string }) {
+  return (
+    <Alert variant="destructive">
+      <CircleAlertIcon />
+      <AlertDescription>{text}</AlertDescription>
+    </Alert>
   );
 }
 
@@ -563,6 +602,8 @@ function EventDone({
         </h2>
         <p className="text-muted-foreground">{result.message}</p>
       </div>
+
+      {result.photoProblem && <PhotoProblem text={result.photoProblem} />}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Button asChild>

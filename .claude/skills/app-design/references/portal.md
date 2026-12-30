@@ -26,23 +26,23 @@ When finances changes one of these, bring the change over:
 
 The portal has more places than tabs, and most people see only a few, so the tabs come from the person's roles. `navFor(roles)` in `site/src/lib/portal/nav-items.ts` decides all of it, and `nav-items.test.ts` checks each role.
 
-**PC:** the app switcher, Add, then Home, Posts, Photos, Attendance, Messages, Sign-ups, Email, People, and Activity, with the account at the bottom.
+**PC:** the app switcher, Add, then Home, Events, Forms, Attendance, People, Activity, and System, with the account at the bottom.
 
-**Phone:** the logo, Activity, and the person's picture on top, and tabs below.
+**Phone:** the logo, a wide "Search or go to…" button, Activity, and the person's picture on top, and tabs below.
 
 | Person | Tabs |
 | --- | --- |
-| Owner | Home, Posts, plus, Messages, Sign-ups |
-| Site editor and Messages | Home, Posts, plus, Messages, Photos |
-| Site editor | Home, plus, Posts |
-| Messages | Home, Messages |
-| Finance viewer | Home, Attendance |
+| Owner | Home, Events, plus, Attendance, People |
+| Site editor | Home, plus, Events |
+| Finance viewer | Home, Attendance, Activity |
 | Attendance | None. Attendance is their whole portal, and their home |
 
-- Tabs fill in this order, up to four: Home, Posts, Messages, Sign-ups, Attendance, Photos. With a plus, there's the same number on each side.
-- **Beside a title on phones:** Home and Attendance, Posts and Photos, Email and People. `SectionHeading` shows the pair when one of them has no tab.
-- **Behind the picture:** People on phones, Account, Settings, the other apps, and sign out.
-- **The plus** adds a heads-up, an event, a photo, a headcount, or a person, whichever the roles allow. Only people who edit the site get one. A count alone is entered on its own screen.
+- Tabs fill in this order, up to four: Home, Events, Attendance, People, Messages, Activity. With a plus, there's the same number on each side.
+- **Search goes places too.** Its sheet lists every place this person can go before they type, with a word on what's in each, so nothing on a phone is only in a menu.
+- **Beside a title on phones:** Events and Forms. `SectionHeading` shows the pair when one of them has no tab.
+- **Behind the picture:** sections with no other spot on a phone, like System, then Account, Settings, the other apps, and sign out.
+- **The plus** adds an event, a headcount, or a person, whichever the roles allow. Only people who edit the site get one. A count alone is entered on its own screen.
+- Messages is in the navigation only while the site has a form that sends some (`contactForm`).
 - A new place needs a tab, a top bar icon, a spot beside a title, or a row in the account menu.
 - If you change a section's roles, change `PORTAL_SECTIONS` in `finances/src/lib/destinations.ts` too.
 
@@ -53,22 +53,22 @@ All in `site/src/components/portal`:
 - `nav/section-heading.tsx`: a section's title. `quiet` hides it where the nav already says it.
 - `nav/back-link.tsx`: the way back from a page inside a section.
 - `rows.tsx`: open rows for lists, and label and value pairs.
-- `view-links.tsx`: the underlined links that switch views, like Heads-ups, Events, and Calendar.
+- `view-links.tsx`: the underlined links that switch views, like Events and Calendar.
 - `empty-state.tsx` and `loading/page-skeletons.tsx`: empty lists and loading pages.
 
 ## When the main thing isn't money
 
 | Screen | Leads with |
 | --- | --- |
-| Home | What's waiting. Numbers come after |
-| Posts and events | What's on the site now, then scheduled, drafts, and past |
-| Post or event editor | The first field. Preview is one tap away and never pushes the form down |
-| Photos | Spots without a photo, since those need work, then the photos |
+| Home | Trouble, if there is any, then what's waiting. Numbers come after |
+| Events | What's coming up, then drafts, then past |
+| Event editor | The first field. Preview is one tap away and never pushes the form down |
 | Messages | Who wrote, what about, and how long ago. New ones have a dot |
 | One message | The message in large, readable text, then the actions and who has it |
-| Sign-ups | Spots taken, then the people |
+| Forms | Spots taken, then the people |
 | Attendance | The field to enter a count, or the latest count for people who only read |
 | People | Names and roles |
+| System | Storage, backups, and errors. Owners only, and Home brings one up when it needs a look |
 | Email | Whether anything is wrong, in one sentence, then use against the limits |
 
 - A big number is right for a headcount and wrong almost everywhere else here. Lead with a sentence or a list instead.

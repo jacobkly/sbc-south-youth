@@ -202,6 +202,7 @@ const row: EventRow = {
   featured: true,
   status: "published",
   cancel_reason: null,
+  created_by: null,
   updated_at: now.toISOString(),
 };
 

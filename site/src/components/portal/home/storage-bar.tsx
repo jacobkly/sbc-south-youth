@@ -171,13 +171,13 @@ export function StorageBarSkeleton() {
   );
 }
 
-/** Loads the numbers as the signed-in person. A failure only hides the bar, not the rest of Home. */
+/** Loads the numbers as the signed-in person. A failure only hides the bar, not the rest of System. */
 export async function HomeStorage() {
   let overview: StorageOverview;
   try {
     overview = await loadStorage();
   } catch (error) {
-    await reportPortalError("Home storage", error);
+    await reportPortalError("System storage", error);
     return <LoadError text="Storage couldn't load." />;
   }
   return <StorageBar overview={overview} />;

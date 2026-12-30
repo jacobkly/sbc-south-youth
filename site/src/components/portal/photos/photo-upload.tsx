@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { CircleCheckIcon, ImagePlusIcon, LoaderCircleIcon, TriangleAlertIcon } from "lucide-react";
+import { ImagePlusIcon, LoaderCircleIcon, TriangleAlertIcon } from "lucide-react";
 import { describedBy, FormField } from "@/components/portal/form-field";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
@@ -16,7 +16,7 @@ import { ALT_MAX, checkAlt } from "@/lib/portal/photos/schema";
 import { uploadPhoto, type UploadResult } from "@/lib/portal/photos/upload";
 import { createClient } from "@/lib/supabase/client";
 
-/** A photo in the library, with what it takes to show it. */
+/** An uploaded photo, with what it takes to show it. */
 export type AddedPhoto = { id: string; alt: string; width: number; height: number; mimeType: PhotoType };
 
 /** A picked photo, shrunk and shown while its alt text is written. */
@@ -37,7 +37,7 @@ const ALT_ID = "photo-alt";
 
 /**
  * Picks a photo, shrinks it to the site's two sizes on the device, then
- * asks for alt text before uploading it to the library. `children` draws
+ * asks for alt text before uploading it. `children` draws
  * the button that starts it, and says when a photo couldn't be used.
  */
 export function PhotoUploader({
@@ -224,54 +224,5 @@ export function UploadIcon({ busy }: { busy: UploadBusy }) {
     <LoaderCircleIcon className="animate-spin" aria-hidden />
   ) : (
     <ImagePlusIcon aria-hidden />
-  );
-}
-
-/**
- * The top of Photos: what it is (`children`), with "Add photo" beside it. A new
- * photo goes in the library until it's placed.
- */
-export function PhotoUpload({ readOnly, children }: { readOnly: boolean; children: ReactNode }) {
-  const [added, setAdded] = useState<string | null>(null);
-
-  return (
-    <PhotoUploader
-      description="It goes in the library. Nothing shows on the site until it's placed."
-      submitLabel="Add to library"
-      onAdded={(_, message) => setAdded(message)}
-    >
-      {({ choose, busy, problem }) => (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-4">
-            {children}
-            <Button
-              type="button"
-              className="shrink-0"
-              disabled={readOnly || busy !== null}
-              onClick={() => {
-                setAdded(null);
-                choose();
-              }}
-            >
-              <UploadIcon busy={busy} />
-              {busy === "processing" ? "Preparing…" : "Add photo"}
-            </Button>
-          </div>
-
-          {problem && (
-            <Alert variant="destructive">
-              <TriangleAlertIcon />
-              <AlertDescription>{problem}</AlertDescription>
-            </Alert>
-          )}
-          {added && (
-            <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-              <CircleCheckIcon className="size-4 shrink-0" aria-hidden />
-              {added}
-            </p>
-          )}
-        </div>
-      )}
-    </PhotoUploader>
   );
 }

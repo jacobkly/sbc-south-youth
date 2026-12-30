@@ -21,6 +21,7 @@ function event(overrides: Partial<EventRow> & Pick<EventRow, "id">): EventRow {
     featured: false,
     status: "published",
     cancel_reason: null,
+    created_by: null,
     updated_at: now.toISOString(),
     ...overrides,
   };

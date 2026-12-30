@@ -3,7 +3,7 @@ import { formatMonthDay, todayInLA } from "@/lib/dates";
 import type { SignUpSettings } from "./settings";
 
 /**
- * How the Sign-ups screen reads an event's sign-ups and sorts its people,
+ * How the Forms screen reads an event's sign-ups and sorts its people,
  * kept apart from the database so each case can be tested.
  */
 
@@ -58,10 +58,10 @@ export function parseStatus(value: string | string[] | undefined): RegistrationS
 }
 
 export function signUpsHref(eventId: string, status: RegistrationStatus = "waitlisted"): string {
-  return `/sign-ups/${eventId}${status === "waitlisted" ? "" : `?status=${status}`}`;
+  return `/forms/${eventId}${status === "waitlisted" ? "" : `?status=${status}`}`;
 }
 
-export const personHref = (id: string) => `/sign-ups/person/${id}`;
+export const personHref = (id: string) => `/forms/person/${id}`;
 
 /** Whether the site is taking sign-ups, and why not. site.signup_state() is what decides. */
 export function stateOf(

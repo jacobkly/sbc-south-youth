@@ -1,7 +1,7 @@
 import { CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
 import { cn } from "cn";
 import { LoadError } from "@/components/portal/load-error";
-import { SectionHeading } from "@/components/portal/nav/section-heading";
+import { BackLink } from "@/components/portal/nav/back-link";
 import { ROW_DETAIL, ROW_TITLE } from "@/components/portal/rows";
 import { Skeleton } from "@/components/portal/ui/skeleton";
 import { formatWeekdayDate, laDateOf } from "@/lib/dates";
@@ -132,7 +132,8 @@ export function EmailTemplates({ templates }: { templates: TemplateRow[] }) {
 export function EmailHeader() {
   return (
     <header className="space-y-2">
-      <SectionHeading quiet />
+      <BackLink fallbackHref="/system" fallbackLabel="System" />
+      <h1 className="page-title">Email</h1>
       <p className="text-muted-foreground">
         Everything the portal, finances, and the site send, out of Resend&apos;s free 100 a day and 3,000 a month.
       </p>

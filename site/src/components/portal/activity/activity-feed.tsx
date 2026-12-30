@@ -112,6 +112,35 @@ export function ActivityFeed({ days, showScope }: { days: DayView[]; showScope: 
   );
 }
 
+/** The newest few without day headings, for Home. `at` is the time today, or the day before that. */
+export function LatelyList({ entries }: { entries: { entry: EntryView; at: string }[] }) {
+  const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState<EntryView | null>(null);
+
+  return (
+    <>
+      <ul>
+        {entries.map(({ entry, at }) => (
+          <li key={entry.key}>
+            <EntryRow
+              entry={entry}
+              at={at}
+              showScope={false}
+              onOpen={() => {
+                setShown(entry);
+                setOpen(true);
+              }}
+            />
+          </li>
+        ))}
+      </ul>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <ResponsiveSheetContent>{shown && <EntryDetails entry={shown} />}</ResponsiveSheetContent>
+      </Sheet>
+    </>
+  );
+}
+
 function ItemIcon({ icon }: { icon: ActivityIcon }) {
   const Icon = ICONS[icon];
   return (
@@ -124,7 +153,17 @@ function ItemIcon({ icon }: { icon: ActivityIcon }) {
   );
 }
 
-function EntryRow({ entry, showScope, onOpen }: { entry: EntryView; showScope: boolean; onOpen: () => void }) {
+function EntryRow({
+  entry,
+  at = entry.time,
+  showScope,
+  onOpen,
+}: {
+  entry: EntryView;
+  at?: string;
+  showScope: boolean;
+  onOpen: () => void;
+}) {
   const meta = [showScope ? SCOPE_LABELS[entry.scope] : null, entry.byline].filter(Boolean).join(" · ");
   return (
     <button type="button" className={cn(ROW_BUTTON, "items-start gap-4")} aria-haspopup="dialog" onClick={onOpen}>
@@ -133,7 +172,7 @@ function EntryRow({ entry, showScope, onOpen }: { entry: EntryView; showScope: b
         <span className="flex items-baseline justify-between gap-3">
           <span className={cn("min-w-0", ROW_TITLE)}>{entry.title}</span>
           <time dateTime={entry.createdAt} className="shrink-0 text-sm text-muted-foreground tabular-nums">
-            {entry.time}
+            {at}
           </time>
         </span>
         {entry.subject && <span className={cn("block truncate", ROW_DETAIL)}>{entry.subject}</span>}

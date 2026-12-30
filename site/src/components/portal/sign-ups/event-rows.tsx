@@ -42,7 +42,7 @@ export function OtherEventRows({ events, today }: { events: EventBasics[]; today
       {events.map((event) => (
         <li key={event.id}>
           <LinkRow
-            href={`/sign-ups/${event.id}/settings`}
+            href={`/forms/${event.id}/settings`}
             title={event.title}
             detail={`${whenLabel(event, today)}${event.status === "draft" ? " · Draft" : ""}`}
           />

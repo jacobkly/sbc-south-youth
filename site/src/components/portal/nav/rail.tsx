@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, SearchIcon } from "lucide-react";
 import { AccountMenu } from "@/components/portal/nav/account-menu";
 import { AddButton } from "@/components/portal/nav/add-button";
 import { AppSwitcher } from "@/components/portal/nav/app-switcher";
-import { useNav } from "@/components/portal/nav/nav-actions";
-import { isActive, type NavUser } from "@/lib/portal/nav-items";
+import { useNav, useOpenSearch } from "@/components/portal/nav/nav-actions";
+import { canSearch, isActive, type NavUser } from "@/lib/portal/nav-items";
 
 const RAIL_ITEM =
   "flex w-18 flex-col items-center gap-1 rounded-xl py-2 text-xs leading-none font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
@@ -16,6 +16,7 @@ const RAIL_ITEM =
 export function Rail({ user }: { user: NavUser }) {
   const pathname = usePathname();
   const nav = useNav();
+  const openSearch = useOpenSearch();
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-22 flex-col items-center gap-3 border-r bg-background py-3 rail:flex">
@@ -26,6 +27,12 @@ export function Rail({ user }: { user: NavUser }) {
       >
         <PlusIcon className="size-6" aria-hidden />
       </AddButton>
+      {canSearch(nav) && (
+        <button type="button" aria-haspopup="dialog" onClick={openSearch} className={RAIL_ITEM}>
+          <SearchIcon className="size-5.5" aria-hidden />
+          Search
+        </button>
+      )}
       <nav aria-label="Main" className="w-full flex-1 overflow-y-auto">
         <ul className="flex flex-col items-center gap-1">
           {nav.main.map((item) => (

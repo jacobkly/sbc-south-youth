@@ -92,7 +92,7 @@ export function AccountMenu({ user, compact = false }: { user: NavUser; compact?
 const SHEET_LINK =
   "flex min-h-13 items-center gap-4 rounded-2xl px-3 py-2 text-lg font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring aria-[current=page]:bg-muted";
 
-/** The picture in the phone's top bar. It opens People for owners, Account, Settings, the other apps, and Sign out. */
+/** The picture in the phone's top bar. It opens sections with no other place on a phone, Account, Settings, the other apps, and Sign out. */
 export function AccountSheet({ user, className }: { user: NavUser; className?: string }) {
   const pathname = usePathname();
   const nav = useNav();

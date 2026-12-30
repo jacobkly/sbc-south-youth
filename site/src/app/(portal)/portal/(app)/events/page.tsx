@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmptyState } from "@/components/portal/empty-state";
+import { EventKinds } from "@/components/portal/events/event-kinds";
 import { EventSection } from "@/components/portal/events/event-list";
 import { SectionHeading } from "@/components/portal/nav/section-heading";
-import { PostKinds } from "@/components/portal/posts/post-kinds";
 import { Button } from "@/components/portal/ui/button";
+import { loadPeopleNames } from "@/lib/portal/activity/queries";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
 import { groupEvents } from "@/lib/portal/events/list";
 import { loadEvents, PAST_LIMIT } from "@/lib/portal/events/queries";
@@ -21,17 +22,14 @@ export default async function EventsPage() {
   if (!me || !hasRole(me.roles, "site_editor")) notFound();
 
   const now = new Date();
-  const { current, past } = await loadEvents(now);
+  const [{ current, past }, names] = await Promise.all([loadEvents(now), loadPeopleNames()]);
   const groups = groupEvents([...current, ...past], now);
 
   return (
     <div className="space-y-8">
       <SectionHeading quiet />
 
-      <div className="space-y-2">
-        <PostKinds current="/events" />
-        <p className="text-sm text-muted-foreground">On the site’s Events page, their own pages, and calendars.</p>
-      </div>
+      <EventKinds current="/events" />
 
       {/* On a PC the groups flow down two columns that the browser balances by height. */}
       <div className="@4xl/main:columns-2 @4xl/main:gap-16">
@@ -52,6 +50,7 @@ export default async function EventsPage() {
           title="Coming up"
           description="On Events and in calendars, soonest first. Cancelled ones keep their page with a banner."
           events={groups.coming}
+          names={names}
           now={now}
         />
         <EventSection
@@ -59,6 +58,7 @@ export default async function EventsPage() {
           title="Drafts"
           description="Only leaders see these until they're published."
           events={groups.draft}
+          names={names}
           now={now}
         />
         <EventSection
@@ -66,6 +66,7 @@ export default async function EventsPage() {
           title="Past"
           description={`The last ${PAST_LIMIT}. Open one to make a new one like it.`}
           events={groups.past}
+          names={names}
           now={now}
         />
       </div>

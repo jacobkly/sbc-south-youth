@@ -18,6 +18,7 @@ export type EventRow = Pick<
   | "featured"
   | "status"
   | "cancel_reason"
+  | "created_by"
   | "updated_at"
 >;
 

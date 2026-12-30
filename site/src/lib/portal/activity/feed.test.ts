@@ -657,7 +657,7 @@ describe("sign-ups", () => {
   const entryOf = (event: FeedRow) => buildActivityDays([event], context())[0].entries[0];
 
   it("says where a sign-up went, and links to it", () => {
-    const link = { href: `/sign-ups/person/${ID}`, label: "Open sign-up" };
+    const link = { href: `/forms/person/${ID}`, label: "Open sign-up" };
     expect(entryOf(moved("waitlisted", "registered"))).toMatchObject({
       title: "Sign-up marked paid",
       subject: null,
@@ -687,7 +687,7 @@ describe("sign-ups", () => {
     const event = signUp({ action: "event_signup.updated", changes });
     expect(entryOf(event)).toMatchObject({
       title: "Sign-up settings changed",
-      link: { href: "/sign-ups", label: "Open sign-ups" },
+      link: { href: "/forms", label: "Open sign-ups" },
     });
     expect(eventChanges(event)).toEqual([
       { label: "Sign-ups", from: "Off", to: "On" },

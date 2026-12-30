@@ -133,8 +133,8 @@ describe("links", () => {
   });
 
   it("leaves the waitlist out of the address", () => {
-    expect(signUpsHref("camp")).toBe("/sign-ups/camp");
-    expect(signUpsHref("camp", "registered")).toBe("/sign-ups/camp?status=registered");
+    expect(signUpsHref("camp")).toBe("/forms/camp");
+    expect(signUpsHref("camp", "registered")).toBe("/forms/camp?status=registered");
   });
 });
 

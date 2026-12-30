@@ -8,7 +8,7 @@ import { besideOnPhones, isActive } from "@/lib/portal/nav-items";
 
 /**
  * A section's title. On a phone, a section without a tab of its own sits
- * beside its partner's title, one tap away, like Photos next to Posts. With a
+ * beside its partner's title, one tap away, like Forms next to Events. With a
  * sidebar both are already in view. `quiet` leaves the title to screen
  * readers where the lit tab already says it, unless its partner is beside it.
  */

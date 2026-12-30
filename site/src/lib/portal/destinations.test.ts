@@ -13,7 +13,7 @@ describe("destinationsFor", () => {
       {
         key: "portal",
         name: "Portal",
-        description: "Posts, photos, attendance, messages, sign-ups, email, people, and activity",
+        description: "Events, forms, attendance, people, activity, and system",
         href: "https://portal.example.test",
       },
       {
@@ -28,9 +28,9 @@ describe("destinationsFor", () => {
 
   it("describes the portal by the sections this person sees", () => {
     const [portal] = destinationsFor({ is_active: true, roles: ["site_editor"] }, urls);
-    expect(portal.description).toBe("Posts, photos, and activity");
-    const [messages] = destinationsFor({ is_active: true, roles: ["site_messages"] }, urls);
-    expect(messages.description).toBe("Messages and activity");
+    expect(portal.description).toBe("Events and activity");
+    const [viewer] = destinationsFor({ is_active: true, roles: ["finance_viewer"] }, urls);
+    expect(viewer.description).toBe("Attendance and activity");
   });
 
   it("gives a requester finances and the public site", () => {

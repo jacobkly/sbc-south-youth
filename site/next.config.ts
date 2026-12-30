@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { ON_PORTAL_HOST, portalRewrites, siteHeaders } from "./src/lib/host";
+import { ON_PORTAL_HOST, portalRedirects, portalRewrites, siteHeaders } from "./src/lib/host";
 import { isIndexable } from "./src/lib/indexing";
 import { servedOverHttps } from "./src/lib/security-headers";
 
@@ -37,7 +37,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // The old Leaders page. The portal host has no such page.
-    return [{ source: "/leaders", missing: ON_PORTAL_HOST, destination: "/about", permanent: true }];
+    return [
+      { source: "/leaders", missing: ON_PORTAL_HOST, destination: "/about", permanent: true },
+      ...portalRedirects(),
+    ];
   },
   async headers() {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;

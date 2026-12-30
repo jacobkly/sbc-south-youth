@@ -3,16 +3,14 @@
 import type { ReactNode } from "react";
 import { EventPageBody } from "@/components/site/event-page";
 import { EventRow } from "@/components/site/event-row";
-import { Notice } from "@/components/site/notice";
 import { PageFrame } from "@/components/site/site-shell";
 import { formatAddress } from "@/content/site";
-import { getEvents } from "@/lib/content/loaders";
 import { todayInLA } from "@/lib/dates";
 import { oneOffEventView } from "@/lib/event-view";
 import { eventItem } from "@/lib/feed";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
-import { loadEventCover, loadPhoto } from "@/lib/portal/photos/queries";
-import { previewEvent, previewPost, readPreviewRequest, type PreviewResult } from "@/lib/portal/preview/preview";
+import { loadPhoto } from "@/lib/portal/photos/queries";
+import { previewEvent, readPreviewRequest, type PreviewResult } from "@/lib/portal/preview/preview";
 import { hasRole } from "@/lib/portal/roles";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,7 +23,7 @@ import { createClient } from "@/lib/supabase/server";
  */
 
 const SIGNED_OUT = "Your sign-in ran out. Copy what you've written, then open another screen to sign in again.";
-const REFUSAL = "Only site editors can preview heads-ups and events.";
+const REFUSAL = "Only site editors can preview events.";
 
 export async function renderPreview(raw: unknown): Promise<PreviewResult> {
   const supabase = await createClient();
@@ -37,26 +35,8 @@ export async function renderPreview(raw: unknown): Promise<PreviewResult> {
   const request = readPreviewRequest(raw);
   if (!request) return { problem: "Something here can't be shown yet." };
 
-  if (request.kind === "post") {
-    const [events, photo] = await Promise.all([
-      getEvents(),
-      request.photoId ? loadPhoto(request.photoId) : undefined,
-    ]);
-    const preview = previewPost(request.values, events, photo);
-    if (!preview.ok) return { problem: preview.problem };
-    return {
-      node: (
-        <PageFrame>
-          <Section title="On Events and Home" note="While it's up. Home shows the newest two, pinned ones first.">
-            <Notice post={preview.post} />
-          </Section>
-        </PageFrame>
-      ),
-    };
-  }
-
-  const { id, slug, values } = request;
-  const photo = id ? await loadEventCover(id) : undefined;
+  const { id, slug, values, photoId } = request;
+  const photo = photoId ? await loadPhoto(photoId) : undefined;
   const preview = previewEvent(values, { id, slug, photo });
   if (!preview.ok) return { problem: preview.problem };
 

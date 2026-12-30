@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CircleCheckIcon, FlagIcon, ImagesIcon } from "lucide-react";
+import { CircleCheckIcon, FlagIcon } from "lucide-react";
 import { ContactButtons } from "@/components/portal/contact-buttons";
 import { MessageBadges } from "@/components/portal/messages/message-badges";
 import { MessageTriage } from "@/components/portal/messages/message-triage";
@@ -83,16 +83,12 @@ export default async function MessagePage({ params }: PageProps<"/portal/message
             <FlagIcon />
             <AlertTitle>Take the photo down first</AlertTitle>
             <AlertDescription>
-              <p>Find the photo they mean and take it off the site, then reply to let them know it&apos;s gone.</p>
+              <p>Open the event it&apos;s on and take it off, then reply to let them know it&apos;s gone.</p>
             </AlertDescription>
-            {/* Photos only lists requests from the real site. */}
-            {hasRole(me.roles, "site_editor") && message.env === "production" && (
+            {hasRole(me.roles, "site_editor") && (
               <div className="col-start-2 pt-3 pb-1">
                 <Button asChild variant="outline" className="text-foreground">
-                  <Link href={`/photos?takedown=${message.id}`}>
-                    <ImagesIcon aria-hidden />
-                    Find the photo
-                  </Link>
+                  <Link href="/events">Open Events</Link>
                 </Button>
               </div>
             )}

@@ -249,10 +249,10 @@ describe("drainEmails", () => {
     expect(sent[0].subject).toBe("2,400 of 3,000 emails used this month");
     expect(sent[0].text).toContain("2,400 of 3,000 emails used this month");
     expect(sent[0].text).toContain("only sign-in codes");
-    expect(sent[0].html).toContain('href="https://portal.example.test/email"');
+    expect(sent[0].html).toContain('href="https://portal.example.test/system/email"');
   });
 
-  it("warns owners that files pass 80% with the percent in its subject, and links to Home", async () => {
+  it("warns owners that files pass 80% with the percent in its subject, and links to System", async () => {
     const email = queued("001", {
       template: "storage-warning",
       subject: "File storage is 82% full",
@@ -268,7 +268,7 @@ describe("drainEmails", () => {
     expect(sent[0].text).toContain("File storage is 82% full");
     expect(sent[0].text).toContain("Receipts, site photos, and profile pictures share");
     expect(sent[0].text).toContain("At 95%, new site photos stop");
-    expect(sent[0].html).toContain('href="https://portal.example.test/"');
+    expect(sent[0].html).toContain('href="https://portal.example.test/system"');
   });
 
   it("tells owners when files are nearly full and new site photos have stopped", async () => {
@@ -286,7 +286,7 @@ describe("drainEmails", () => {
     expect(sent[0].subject).toBe("File storage is 96% full");
     expect(sent[0].text).toContain("New site photos have stopped");
     expect(sent[0].text).not.toContain("At 95%, new site photos stop");
-    expect(sent[0].html).toContain('href="https://portal.example.test/"');
+    expect(sent[0].html).toContain('href="https://portal.example.test/system"');
   });
 
   describe("form alerts", () => {

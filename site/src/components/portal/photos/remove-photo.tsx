@@ -5,54 +5,71 @@ import { LoaderCircleIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
 import { describedBy, FormField } from "@/components/portal/form-field";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/portal/ui/select";
-import { SheetDescription, SheetHeader, SheetTitle } from "@/components/portal/ui/sheet";
+import { ResponsiveSheetContent } from "@/components/portal/ui/responsive-sheet";
+import { Sheet, SheetDescription, SheetHeader, SheetTitle } from "@/components/portal/ui/sheet";
 import { Textarea } from "@/components/portal/ui/textarea";
-import { formatDayLabel, laDateOf, type IsoDate } from "@/lib/dates";
+import { photoUrl } from "@/lib/photo-files";
 import { deletePhotoFiles, removePhoto } from "@/lib/portal/photos/actions";
-import type { LibraryPhoto, TakedownRequest } from "@/lib/portal/photos/queries";
+import type { PhotoRef } from "@/lib/portal/photos/queries";
 import { checkReason, REASON_MAX, type RemovalResult } from "@/lib/portal/photos/schema";
 import type { PhotoActionResult } from "@/lib/portal/photos/upload";
 
 const REASON_ID = "photo-reason";
-const REQUEST_ID = "photo-request";
-const NO_REQUEST = "none";
 
 const OFFLINE = "Couldn't reach the portal. Check your connection and try again.";
 
 /**
- * The photo sheet's second step: why it's coming down, and the takedown
- * request it answers. `takedowns` is null for someone who can't see
- * Messages, who then takes it down without linking one.
+ * "Take it down" on a photo that isn't being edited with its event: one on
+ * an event that's over or cancelled, or one that's on no event at all.
  */
-export function RemovePhoto({
+export function TakePhotoDown({
+  photo,
+  supabaseUrl,
+  readOnly,
+}: {
+  photo: PhotoRef;
+  supabaseUrl: string;
+  readOnly: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <>
+      <Button type="button" variant="outline" disabled={readOnly} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        Take it down
+      </Button>
+      <Sheet open={open} onOpenChange={(next) => !busy && setOpen(next)}>
+        <ResponsiveSheetContent>
+          <RemovePhoto
+            photo={photo}
+            thumbnail={photoUrl(supabaseUrl, photo.id, "sm", photo.mimeType)}
+            busy={busy}
+            setBusy={setBusy}
+            onClose={() => setOpen(false)}
+          />
+        </ResponsiveSheetContent>
+      </Sheet>
+    </>
+  );
+}
+
+/** Why it's coming down, kept with who took it down. */
+function RemovePhoto({
   photo,
   thumbnail,
-  takedowns,
-  takedownId,
-  today,
-  readOnly,
   busy,
   setBusy,
-  onBack,
-  onDone,
+  onClose,
 }: {
-  photo: LibraryPhoto;
+  photo: PhotoRef;
   thumbnail: string;
-  takedowns: TakedownRequest[] | null;
-  takedownId: string | null;
-  today: IsoDate;
-  readOnly: boolean;
   busy: boolean;
   setBusy: (busy: boolean) => void;
-  onBack: () => void;
-  onDone: (result: RemovalResult) => void;
+  onClose: () => void;
 }) {
-  const [reason, setReason] = useState(takedownId ? "Asked to take it down" : "");
+  const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | undefined>();
-  const [request, setRequest] = useState(
-    takedowns?.some(({ id }) => id === takedownId) && takedownId ? takedownId : NO_REQUEST,
-  );
   const [error, setError] = useState<string | null>(null);
 
   async function remove() {
@@ -66,19 +83,15 @@ export function RemovePhoto({
     setError(null);
     let result: RemovalResult;
     try {
-      result = await removePhoto({
-        id: photo.id,
-        reason: checked.reason,
-        messageId: request === NO_REQUEST ? null : request,
-      });
+      result = await removePhoto({ id: photo.id, reason: checked.reason, messageId: null });
     } catch {
       result = { status: "failed", message: OFFLINE };
     } finally {
       setBusy(false);
     }
-    // Once it's down, the sheet closes even with its files left, since the library no longer has it.
+    // Once it's down, the sheet closes even with its files left. System lists those.
     if (result.status === "failed") setError(result.message);
-    else onDone(result);
+    else onClose();
   }
 
   return (
@@ -117,7 +130,6 @@ export function RemovePhoto({
             maxLength={REASON_MAX}
             className="min-h-16"
             value={reason}
-            disabled={readOnly}
             aria-invalid={reasonError ? true : undefined}
             aria-describedby={describedBy(REASON_ID, reasonError, true)}
             onChange={(event) => {
@@ -127,34 +139,6 @@ export function RemovePhoto({
           />
         </FormField>
 
-        {takedowns && takedowns.length > 0 && (
-          <FormField
-            id={REQUEST_ID}
-            label="Takedown request"
-            optional
-            hint="Linking it shows the request that the photo is down."
-          >
-            <Select value={request} onValueChange={setRequest} disabled={readOnly}>
-              <SelectTrigger
-                id={REQUEST_ID}
-                aria-describedby={`${REQUEST_ID}-hint`}
-                className="w-full text-base"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NO_REQUEST}>None</SelectItem>
-                {takedowns.map((takedown) => (
-                  <SelectItem key={takedown.id} value={takedown.id}>
-                    {takedown.name}
-                    <span className="text-muted-foreground">{formatDayLabel(laDateOf(takedown.createdAt), today)}</span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FormField>
-        )}
-
         {error && (
           <Alert variant="destructive">
             <TriangleAlertIcon />
@@ -163,10 +147,10 @@ export function RemovePhoto({
         )}
 
         <div className="flex flex-col-reverse gap-2 pt-2 desktop:flex-row desktop:justify-end">
-          <Button type="button" variant="outline" disabled={busy} onClick={onBack}>
-            Back
+          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+            Keep it
           </Button>
-          <Button type="submit" variant="destructive" disabled={readOnly || busy}>
+          <Button type="submit" variant="destructive" disabled={busy}>
             {busy ? <LoaderCircleIcon className="animate-spin" aria-hidden /> : <Trash2Icon aria-hidden />}
             {busy ? "Taking it down…" : "Take it down"}
           </Button>

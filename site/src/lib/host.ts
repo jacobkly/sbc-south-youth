@@ -88,6 +88,19 @@ export function portalRewrites(): Rewrite[] {
   ];
 }
 
+/**
+ * The portal's old addresses, so a link in an email or a saved bookmark
+ * still lands somewhere. Not permanent, so a browser never holds on to one.
+ */
+export function portalRedirects() {
+  return [
+    { source: "/posts/:path*", destination: "/events" },
+    { source: "/photos", destination: "/events" },
+    { source: "/sign-ups/:path*", destination: "/forms/:path*" },
+    { source: "/email", destination: "/system/email" },
+  ].map((redirect) => ({ ...redirect, has: ON_PORTAL_HOST, permanent: false }));
+}
+
 type HeaderRule = {
   source: string;
   has?: HostCondition[];

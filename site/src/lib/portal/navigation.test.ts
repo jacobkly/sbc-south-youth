@@ -15,8 +15,8 @@ describe("findBackTarget", () => {
   });
 
   it("skips earlier copies of this page, like the one saving an edit leaves", () => {
-    const urls = [`${APP}/posts`, `${APP}/posts/${ID}`, `${APP}/posts/${ID}`];
-    expect(findBackTarget(urls, 2)).toEqual({ steps: 2, href: "/posts" });
+    const urls = [`${APP}/events`, `${APP}/events/${ID}`, `${APP}/events/${ID}`];
+    expect(findBackTarget(urls, 2)).toEqual({ steps: 2, href: "/events" });
   });
 
   it("uses the current entry, not the newest, after going back", () => {
@@ -25,18 +25,18 @@ describe("findBackTarget", () => {
   });
 
   it("has nothing to go back to when the page was opened first", () => {
-    expect(findBackTarget([`${APP}/posts/${ID}`], 0)).toBeNull();
-    expect(findBackTarget([`${APP}/posts/${ID}`, `${APP}/posts/${ID}`], 1)).toBeNull();
+    expect(findBackTarget([`${APP}/events/${ID}`], 0)).toBeNull();
+    expect(findBackTarget([`${APP}/events/${ID}`, `${APP}/events/${ID}`], 1)).toBeNull();
   });
 
   it("won't go back to sign-in or a page that isn't in the portal", () => {
-    expect(findBackTarget([`${APP}/`, `${APP}/login?next=%2Fposts`, `${APP}/posts/new`], 2)).toBeNull();
-    expect(findBackTarget([`${APP}/start`, `${APP}/posts/new`], 1)).toBeNull();
-    expect(findBackTarget([`${APP}/postsx`, `${APP}/posts/new`], 1)).toBeNull();
+    expect(findBackTarget([`${APP}/`, `${APP}/login?next=%2Fevents`, `${APP}/events/new`], 2)).toBeNull();
+    expect(findBackTarget([`${APP}/start`, `${APP}/events/new`], 1)).toBeNull();
+    expect(findBackTarget([`${APP}/eventsx`, `${APP}/events/new`], 1)).toBeNull();
   });
 
   it("stops at an entry without a URL", () => {
-    expect(findBackTarget([`${APP}/`, null, `${APP}/posts/new`], 2)).toBeNull();
+    expect(findBackTarget([`${APP}/`, null, `${APP}/events/new`], 2)).toBeNull();
     expect(findBackTarget([`${APP}/`, null], 1)).toBeNull();
   });
 });
@@ -44,20 +44,22 @@ describe("findBackTarget", () => {
 describe("pageLabel", () => {
   it("names the sections", () => {
     expect(pageLabel("/")).toBe("Home");
-    expect(pageLabel("/posts")).toBe("Posts");
-    expect(pageLabel("/sign-ups")).toBe("Sign-ups");
+    expect(pageLabel("/events")).toBe("Events");
+    expect(pageLabel("/forms")).toBe("Forms");
+    expect(pageLabel("/system")).toBe("System");
+    expect(pageLabel("/system/email")).toBe("Email");
     expect(pageLabel("/account")).toBe("Account");
   });
 
   it("names one record, and the pages that add one", () => {
-    expect(pageLabel("/posts/new")).toBe("New heads-up");
-    expect(pageLabel(`/posts/${ID}`)).toBe("Heads-up");
+    expect(pageLabel("/events/new")).toBe("New event");
+    expect(pageLabel(`/events/${ID}`)).toBe("Event");
     expect(pageLabel(`/messages/${ID}`)).toBe("Message");
     expect(pageLabel("/people/invite")).toBe("Invite");
     expect(pageLabel(`/people/${ID}`)).toBe("Person");
-    expect(pageLabel(`/sign-ups/${ID}`)).toBe("Sign-ups");
-    expect(pageLabel(`/sign-ups/${ID}/settings`)).toBe("Sign-up settings");
-    expect(pageLabel(`/sign-ups/person/${ID}`)).toBe("Sign-up");
+    expect(pageLabel(`/forms/${ID}`)).toBe("Forms");
+    expect(pageLabel(`/forms/${ID}/settings`)).toBe("Sign-up settings");
+    expect(pageLabel(`/forms/person/${ID}`)).toBe("Sign-up");
   });
 
   it("falls back to Back", () => {

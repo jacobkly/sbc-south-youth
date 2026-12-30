@@ -8,16 +8,14 @@ export type BackTarget = {
 
 const PAGE_LABELS: Record<string, string> = {
   "/": "Home",
-  "/posts": "Posts",
-  "/posts/new": "New heads-up",
   "/events": "Events",
   "/events/new": "New event",
   "/calendar": "Calendar",
-  "/photos": "Photos",
   "/attendance": "Attendance",
   "/messages": "Messages",
-  "/sign-ups": "Sign-ups",
-  "/email": "Email",
+  "/forms": "Forms",
+  "/system": "System",
+  "/system/email": "Email",
   "/people": "People",
   "/people/invite": "Invite",
   "/activity": "Activity",
@@ -27,13 +25,12 @@ const PAGE_LABELS: Record<string, string> = {
 
 /** One record's page, or a page inside it. The first that matches names it. */
 const RECORD_LABELS: [RegExp, string][] = [
-  [/^\/posts\/[^/]+$/, "Heads-up"],
   [/^\/events\/[^/]+$/, "Event"],
   [/^\/messages\/[^/]+$/, "Message"],
   [/^\/people\/[^/]+$/, "Person"],
-  [/^\/sign-ups\/person\/[^/]+$/, "Sign-up"],
-  [/^\/sign-ups\/[^/]+$/, "Sign-ups"],
-  [/^\/sign-ups\/[^/]+\/settings$/, "Sign-up settings"],
+  [/^\/forms\/person\/[^/]+$/, "Sign-up"],
+  [/^\/forms\/[^/]+$/, "Forms"],
+  [/^\/forms\/[^/]+\/settings$/, "Sign-up settings"],
 ];
 
 /** Everything else on this host, like sign-in and the draft preview, isn't a page to go back to. */

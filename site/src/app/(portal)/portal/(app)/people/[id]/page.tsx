@@ -8,9 +8,10 @@ import { UserAvatar } from "@/components/portal/nav/user-avatar";
 import { PersonAccess } from "@/components/portal/people/person-access";
 import { PersonRoles } from "@/components/portal/people/person-roles";
 import { STATUS_TONES } from "@/components/portal/people/status-tones";
-import { DETAIL, StatusWord } from "@/components/portal/rows";
+import { DETAIL, LinkRow, StatusWord } from "@/components/portal/rows";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
 import { readPortalEnv } from "@/lib/env";
+import { activityHref, DEFAULT_ACTIVITY_FILTERS } from "@/lib/portal/activity/filters";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
 import { personStatus, STATUS_LABELS } from "@/lib/portal/people/list";
 import { inviteLabel, lastSeenLabel, personControls, relativeDay } from "@/lib/portal/people/person";
@@ -99,6 +100,12 @@ export default async function PersonPage({ params }: PageProps<"/portal/people/[
           </Detail>
         )}
       </dl>
+
+      <LinkRow
+        href={activityHref({ ...DEFAULT_ACTIVITY_FILTERS, person: person.id })}
+        title="What they've done"
+        detail="Everything they've added or changed, newest first"
+      />
 
       <PersonRoles
         // Starts over when access is removed or given back, so an older roles message doesn't linger.

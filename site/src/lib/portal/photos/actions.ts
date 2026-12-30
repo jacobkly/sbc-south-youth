@@ -7,11 +7,9 @@ import { createClient } from "@/lib/supabase/server";
 import { deleteFolder } from "./files";
 import {
   checkNewPhoto,
-  checkPhotoEdit,
   checkPhotoId,
   checkRemoval,
   type NewPhoto,
-  type PhotoEdit,
   type PhotoRemoval,
   type RemovalResult,
 } from "./schema";
@@ -32,9 +30,9 @@ function failed(message: string): PhotoActionResult {
 }
 
 /**
- * Adds a photo to the library once both of its files are up. The database
+ * Adds a photo once both of its files are up. The database
  * takes its byte size and type from the files, and refuses it until both
- * are there. It isn't on the site until it's placed.
+ * are there. It isn't on the site until an event takes it.
  */
 export async function addPhoto(photo: NewPhoto): Promise<PhotoActionResult> {
   const editor = await requireRole("site_editor", REFUSAL);
@@ -52,46 +50,7 @@ export async function addPhoto(photo: NewPhoto): Promise<PhotoActionResult> {
   }
 
   refresh();
-  return { status: "done", message: "Added to the library." };
-}
-
-/**
- * Changes a photo's alt text and where it shows. Taking a spot or an
- * event's cover moves the photo that had it back to the library, in the
- * same write.
- */
-export async function savePhoto(edit: PhotoEdit): Promise<PhotoActionResult> {
-  const editor = await requireRole("site_editor", REFUSAL);
-  if ("refused" in editor) return failed(editor.refused);
-
-  const check = checkPhotoEdit(edit);
-  if (!check.ok) return failed(check.message);
-
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .schema("site")
-    .from("photos")
-    .update(check.changes)
-    .eq("id", check.id)
-    .select("id");
-  // Both refresh the screen, so its list of events and photos is current.
-  if (error?.code === "23503") {
-    refresh();
-    return failed("That event isn't there anymore. Pick another place for the photo.");
-  }
-  if (error) {
-    const fallback = "Couldn't save the photo. Check your connection and try again.";
-    return failed(await actionError("Save a photo", error, fallback));
-  }
-  // RLS skips a photo that's already down.
-  if (data.length === 0) {
-    refresh();
-    return failed("This photo was already taken down, so it's out of the library.");
-  }
-
-  updateTag(PHOTOS_TAG);
-  refresh();
-  return { status: "done", message: "Saved." };
+  return { status: "done", message: "Uploaded." };
 }
 
 /**
@@ -120,7 +79,7 @@ export async function removePhoto(removal: PhotoRemoval): Promise<RemovalResult>
   updateTag(PHOTOS_TAG);
   refresh();
   if (!(await deleteFolder(supabase, id))) {
-    const message = "It's off the site, but its files didn't delete. Delete them under Taken down.";
+    const message = "It's off the site, but its files didn't delete. An owner can delete them from System.";
     return { status: "files_left", message };
   }
   return { status: "done", message: "Taken down, and its files are deleted." };

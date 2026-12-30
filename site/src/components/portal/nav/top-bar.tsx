@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SearchIcon } from "lucide-react";
 import { cn } from "cn";
 import { AccountSheet } from "@/components/portal/nav/account-menu";
 import { LogoMark } from "@/components/portal/logo-mark";
-import { useNav } from "@/components/portal/nav/nav-actions";
-import { isActive, type NavUser } from "@/lib/portal/nav-items";
+import { useNav, useOpenSearch } from "@/components/portal/nav/nav-actions";
+import { canSearch, isActive, type NavUser } from "@/lib/portal/nav-items";
 import { tuckBar } from "@/lib/portal/nav/scroll-bar";
 
 const ROUND =
@@ -40,7 +41,8 @@ function useTucked(bar: React.RefObject<HTMLElement | null>, pathname: string): 
 
 /**
  * The top of the screen on phones and upright tablets: the logo,
- * Activity, and the account. It slides away while reading down the page and
+ * search, Activity, and the account. Search is a labeled pill, since it's also
+ * the way to every screen without a tab. The bar slides away while reading down the page and
  * comes back on the first scroll up, or when something in it takes focus.
  */
 export function TopBar({ user }: { user: NavUser }) {
@@ -48,6 +50,7 @@ export function TopBar({ user }: { user: NavUser }) {
   const bar = useRef<HTMLElement>(null);
   const tucked = useTucked(bar, pathname);
   const nav = useNav();
+  const openSearch = useOpenSearch();
 
   return (
     <header
@@ -60,10 +63,23 @@ export function TopBar({ user }: { user: NavUser }) {
       <Link
         href={nav.home.href}
         aria-label={`SBC South Youth Portal, ${nav.home.label}`}
-        className="mr-auto rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        className="shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring"
       >
         <LogoMark className="size-10" />
       </Link>
+      {canSearch(nav) ? (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={openSearch}
+          className="mx-2 flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-muted px-4 text-left text-base text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          <SearchIcon className="size-4.5 shrink-0" aria-hidden />
+          <span className="truncate">Search or go to…</span>
+        </button>
+      ) : (
+        <span className="flex-1" />
+      )}
       {nav.shortcuts.map((item) => (
         <Link
           key={item.href}

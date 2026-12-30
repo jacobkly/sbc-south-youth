@@ -2,9 +2,10 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { AddSheet } from "@/components/portal/nav/add-sheet";
-import { navFor, type Nav, type NavUser } from "@/lib/portal/nav-items";
+import { SearchSheet } from "@/components/portal/nav/search-sheet";
+import { canSearch, navFor, type Nav, type NavUser } from "@/lib/portal/nav-items";
 
-const NavContext = createContext<{ nav: Nav; openAdd: () => void } | null>(null);
+const NavContext = createContext<{ nav: Nav; openAdd: () => void; openSearch: () => void } | null>(null);
 
 function useShell() {
   const shell = useContext(NavContext);
@@ -22,16 +23,26 @@ export function useOpenAdd(): () => void {
   return useShell().openAdd;
 }
 
-/** The person's navigation and one add menu for the whole shell, whichever bar is showing. */
+/** Opens the search sheet from anywhere in the shell. */
+export function useOpenSearch(): () => void {
+  return useShell().openSearch;
+}
+
+/** The person's navigation, with one add menu and one search sheet for the whole shell, whichever bar is showing. */
 export function NavProvider({ user, children }: { user: NavUser; children: ReactNode }) {
   const [adding, setAdding] = useState(false);
+  const [searching, setSearching] = useState(false);
   const { roles } = user;
-  const shell = useMemo(() => ({ nav: navFor(roles), openAdd: () => setAdding(true) }), [roles]);
+  const shell = useMemo(
+    () => ({ nav: navFor(roles), openAdd: () => setAdding(true), openSearch: () => setSearching(true) }),
+    [roles],
+  );
 
   return (
     <NavContext value={shell}>
       {children}
-      {shell.nav.add.length > 0 && <AddSheet items={shell.nav.add} open={adding} onOpenChange={setAdding} />}
+      {shell.nav.add.length > 1 && <AddSheet items={shell.nav.add} open={adding} onOpenChange={setAdding} />}
+      {canSearch(shell.nav) && <SearchSheet user={user} open={searching} onOpenChange={setSearching} />}
     </NavContext>
   );
 }

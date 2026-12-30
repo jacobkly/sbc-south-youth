@@ -7,7 +7,7 @@ import { modifyRouteRegex } from "next/dist/lib/redirect-status";
 import { matchHas, prepareDestination } from "next/dist/shared/lib/router/utils/prepare-destination";
 import { describe, expect, it } from "vitest";
 import { config as proxyConfig } from "@/proxy";
-import { NO_PAGE_PATH, ON_PORTAL_HOST, portalRewrites, publicSiteUrl, siteHeaders } from "./host";
+import { NO_PAGE_PATH, ON_PORTAL_HOST, portalRedirects, portalRewrites, publicSiteUrl, siteHeaders } from "./host";
 
 type Condition = { type: "host"; value: string };
 type Rule = { source: string; has?: Condition[]; missing?: Condition[] };
@@ -69,6 +69,34 @@ describe("the portal host", () => {
     "portal",
   ])("isn't %s", (host) => {
     expect(isPortal(host)).toBe(false);
+  });
+});
+
+describe("the portal's old addresses", () => {
+  function redirected(host: string, pathname: string): string | null {
+    for (const redirect of portalRedirects()) {
+      const params = matches(redirect, host, pathname);
+      if (params === false) continue;
+      return prepareDestination({ appendParamsToQuery: false, destination: redirect.destination, params, query: {} })
+        .parsedDestination.pathname;
+    }
+    return null;
+  }
+
+  it.each([
+    ["/posts", "/events"],
+    ["/posts/new", "/events"],
+    ["/photos", "/events"],
+    ["/sign-ups", "/forms"],
+    ["/sign-ups/one/settings", "/forms/one/settings"],
+    ["/email", "/system/email"],
+  ])("sends %s to %s", (from, to) => {
+    expect(redirected(PORTAL, from)?.replace(/\/$/, "")).toBe(to);
+  });
+
+  it("leaves today's addresses and the public site alone", () => {
+    for (const path of ["/", "/events", "/forms", "/system/email"]) expect(redirected(PORTAL, path)).toBeNull();
+    expect(redirected(PUBLIC, "/photos")).toBeNull();
   });
 });
 
@@ -231,9 +259,9 @@ describe("siteHeaders", () => {
   });
 
   it("lets the portal frame only its own preview page", () => {
-    expect(directive(PORTAL, "/posts/new", "frame-src")).toBe("frame-src 'self'");
-    expect(directive(PORTAL, "/posts/new", "frame-ancestors")).toBe("frame-ancestors 'none'");
-    expect(header(PORTAL, "/posts/new", "X-Frame-Options")).toBe("DENY");
+    expect(directive(PORTAL, "/events/new", "frame-src")).toBe("frame-src 'self'");
+    expect(directive(PORTAL, "/events/new", "frame-ancestors")).toBe("frame-ancestors 'none'");
+    expect(header(PORTAL, "/events/new", "X-Frame-Options")).toBe("DENY");
     expect(directive(PORTAL, "/preview", "frame-ancestors")).toBe("frame-ancestors 'self'");
     expect(header(PORTAL, "/preview", "X-Frame-Options")).toBe("SAMEORIGIN");
     expect(header(PORTAL, "/preview", "X-Robots-Tag")).toBe("noindex, nofollow");
@@ -256,7 +284,7 @@ describe("siteHeaders", () => {
   });
 
   it("lets only the portal's pages show photos picked on the device", () => {
-    expect(directive(PORTAL, "/photos", "img-src")).toBe(`img-src 'self' data: blob: ${SUPABASE}`);
+    expect(directive(PORTAL, "/events/new", "img-src")).toBe(`img-src 'self' data: blob: ${SUPABASE}`);
     expect(directive(PORTAL, "/preview", "img-src")).toBe(`img-src 'self' data: blob: ${SUPABASE}`);
     const local = policies(headersFor("portal.localhost:3001", "/account", null))[0];
     expect(local.split("; ").find((found) => found.startsWith("img-src "))).toBe("img-src 'self' data: blob:");

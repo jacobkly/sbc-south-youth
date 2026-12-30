@@ -1,6 +1,6 @@
 import { Busy } from "@/components/portal/loading/page-skeletons";
+import { EventKinds } from "@/components/portal/events/event-kinds";
 import { SectionHeading } from "@/components/portal/nav/section-heading";
-import { PostKinds } from "@/components/portal/posts/post-kinds";
 import { Skeleton } from "@/components/portal/ui/skeleton";
 
 // Shown at once when a site editor opens Calendar.
@@ -9,7 +9,7 @@ export default function CalendarLoading() {
     <div className="space-y-8">
       <SectionHeading quiet />
       <div className="space-y-2">
-        <PostKinds current="/calendar" />
+        <EventKinds current="/calendar" />
         <p className="text-sm text-muted-foreground">Turn off a Friday with no youth. The site’s calendar shows it right away.</p>
       </div>
       <Busy label="Loading" className="grid gap-12 space-y-0 @2xl/main:grid-cols-2 @2xl/main:gap-16 @5xl/main:grid-cols-3">

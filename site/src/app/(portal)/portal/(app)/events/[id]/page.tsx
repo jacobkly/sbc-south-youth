@@ -4,20 +4,24 @@ import { notFound } from "next/navigation";
 import { ArrowUpRightIcon, CalendarXIcon, CopyPlusIcon } from "lucide-react";
 import { EventActions } from "@/components/portal/events/event-actions";
 import { EventForm } from "@/components/portal/events/event-form";
+import { PastHeading } from "@/components/portal/events/past-heading";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
 import { BackLink } from "@/components/portal/nav/back-link";
-import { PastHeading } from "@/components/portal/posts/past-heading";
+import { TakePhotoDown } from "@/components/portal/photos/remove-photo";
 import { DETAIL, StatusWord, type Tone } from "@/components/portal/rows";
 import { Alert, AlertDescription, AlertTitle } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
 import { todayInLA } from "@/lib/dates";
 import { readPortalEnv } from "@/lib/env";
 import { publicSiteUrl } from "@/lib/host";
+import { photoUrl } from "@/lib/photo-files";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
 import { eventState, STATE_LABELS, whenLabel, type EventRow, type EventState } from "@/lib/portal/events/list";
 import { loadEvent } from "@/lib/portal/events/queries";
 import { formValues } from "@/lib/portal/events/save";
+import { loadEventPhoto, type PhotoRef } from "@/lib/portal/photos/queries";
 import { hasRole } from "@/lib/portal/roles";
+import { supabaseEnv } from "@/lib/supabase/env";
 
 const STATE_TONES: Record<EventState, Tone> = {
   draft: "muted",
@@ -40,10 +44,12 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
   if (!me || !hasRole(me.roles, "site_editor")) notFound();
   const event = await loadEvent((await params).id);
   if (!event) notFound();
+  const photo = await loadEventPhoto(event.id);
 
   const now = new Date();
   const state = eventState(event, now);
   const env = readPortalEnv();
+  const supabaseUrl = supabaseEnv().url;
   const siteUrl = publicSiteUrl(env.portalUrl);
   // Staging shares production's data, so it doesn't change events.
   const readOnly = env.appEnv === "staging";
@@ -88,6 +94,8 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
         <EventForm
           id={event.id}
           initial={formValues(event)}
+          photo={photo}
+          supabaseUrl={supabaseUrl}
           state={state}
           slug={state === "draft" ? null : event.slug}
           nowIso={now.toISOString()}
@@ -96,7 +104,7 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
           readOnly={readOnly}
         />
       ) : (
-        <EventDetails event={event} />
+        <EventDetails event={event} photo={photo} supabaseUrl={supabaseUrl} readOnly={readOnly} />
       )}
 
       {state !== "past" && <EventActions id={event.id} state={state} readOnly={readOnly} />}
@@ -119,7 +127,17 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
 }
 
 /** A cancelled or past event, as it was. */
-function EventDetails({ event }: { event: EventRow }) {
+function EventDetails({
+  event,
+  photo,
+  supabaseUrl,
+  readOnly,
+}: {
+  event: EventRow;
+  photo: PhotoRef | null;
+  supabaseUrl: string;
+  readOnly: boolean;
+}) {
   const place = [event.location_name, event.address].filter(Boolean).join(", ");
   return (
     <div className="space-y-4">
@@ -131,6 +149,19 @@ function EventDetails({ event }: { event: EventRow }) {
             {event.cancel_reason ?? "No reason given. The site just says it's cancelled."}
           </AlertDescription>
         </Alert>
+      )}
+      {photo && (
+        <div className="space-y-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- already sized when it was uploaded */}
+          <img
+            src={photoUrl(supabaseUrl, photo.id, "lg", photo.mimeType)}
+            alt={photo.alt}
+            width={photo.width}
+            height={photo.height}
+            className="h-auto max-h-96 w-full rounded-lg bg-muted object-cover"
+          />
+          <TakePhotoDown photo={photo} supabaseUrl={supabaseUrl} readOnly={readOnly} />
+        </div>
       )}
       <dl className="divide-y">
         {place && <Detail label="Where">{place}</Detail>}

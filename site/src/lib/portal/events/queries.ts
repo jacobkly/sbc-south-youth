@@ -10,7 +10,7 @@ import type { EventRow } from "./list";
 
 // One template literal, not two strings added together, so its type still names the columns.
 const COLUMNS = `id, slug, title, summary, body, starts_at, ends_at, all_day, location_name, address, cost_note,
-  featured, status, cancel_reason, updated_at`;
+  featured, status, cancel_reason, created_by, updated_at`;
 
 /** How many past events the list shows. Older ones are still in Activity. */
 export const PAST_LIMIT = 20;
