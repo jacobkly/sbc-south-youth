@@ -28,16 +28,14 @@ export function Rail({ user }: { user: NavUser }) {
       >
         <PlusIcon className="size-6" aria-hidden />
       </AddButton>
+      {nav.search && (
+        <button type="button" aria-haspopup="dialog" onClick={openSearch} className={`${RAIL_ITEM} shrink-0`}>
+          <SearchIcon className="size-5.5" aria-hidden />
+          Search
+        </button>
+      )}
       <nav aria-label="Main" className="w-full flex-1 overflow-y-auto">
         <ul className="flex flex-col items-center gap-1">
-          {nav.search && (
-            <li>
-              <button type="button" aria-haspopup="dialog" onClick={openSearch} className={RAIL_ITEM}>
-                <SearchIcon className="size-5.5" aria-hidden />
-                Search
-              </button>
-            </li>
-          )}
           {nav.main.map((item) => (
             <li key={item.href}>
               <Link

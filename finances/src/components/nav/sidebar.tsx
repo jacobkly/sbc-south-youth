@@ -35,10 +35,10 @@ export function Sidebar({ user }: { user: NavUser }) {
           type="button"
           aria-haspopup="dialog"
           onClick={openSearch}
-          className="mt-3 flex min-h-11 shrink-0 items-center gap-3 rounded-full bg-muted px-4 text-base text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+          className="mt-3 flex min-h-11 w-full shrink-0 items-center gap-3 rounded-full bg-muted px-4 text-left text-base text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
         >
-          <SearchIcon className="size-5" aria-hidden />
-          Search
+          <SearchIcon className="size-4.5 shrink-0" aria-hidden />
+          Search or go to…
         </button>
       )}
 

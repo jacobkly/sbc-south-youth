@@ -4,12 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRightIcon, SearchIcon } from "lucide-react";
-import { placesFor, type NavUser } from "@/components/nav/nav-items";
+import { placesFor, type NavItem, type NavUser } from "@/components/nav/nav-items";
 import { initials } from "@/components/nav/user-avatar";
 import { StatusBadge } from "@/components/requests/status-badge";
 import { Input } from "@/components/ui/input";
 import { ResponsiveSheetContent } from "@/components/ui/responsive-sheet";
 import { Sheet, SheetClose, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { isDesktop } from "@/lib/media";
 import { formatCents } from "@/lib/money";
 import { searchEverything, type SearchMatches } from "@/lib/nav/search";
 import { DEFAULT_QUEUE_FILTERS, queueHref } from "@/lib/requests/queue";
@@ -25,6 +26,30 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
     <section aria-label={title}>
       <h3 className="px-3 pb-1 text-sm text-muted-foreground">{title}</h3>
       <ul>{children}</ul>
+    </section>
+  );
+}
+
+/** Every place someone can go, big enough to tap without aiming. */
+function PlaceTiles({ places }: { places: NavItem[] }) {
+  return (
+    <section aria-label="Go to" className="px-3">
+      <h3 className="pb-2 text-sm text-muted-foreground">Go to</h3>
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {places.map((place) => (
+          <li key={place.href}>
+            <SheetClose asChild>
+              <Link
+                href={place.href}
+                className="flex min-h-22 flex-col justify-between gap-3 rounded-2xl bg-muted p-4 text-[1.0625rem] leading-tight font-semibold outline-none transition-[scale] focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] motion-reduce:active:scale-100"
+              >
+                <place.icon className="size-5.5 text-muted-foreground" aria-hidden />
+                {place.label}
+              </Link>
+            </SheetClose>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -57,18 +82,20 @@ function SearchBody({ user }: { user: NavUser }) {
   // The last results stay up while the next ones load, so the list doesn't blink on every letter.
   const matches = term ? (found?.matches ?? null) : null;
   const settled = found?.term === term;
-  const nothing = settled && matches && matches.requests.length + matches.payees.length + places.length === 0;
+  const none = settled && matches !== null && matches.requests.length + matches.payees.length === 0;
+  const nothing = none && places.length === 0;
 
   return (
     <>
       <form
         role="search"
-        className="sticky top-0 z-10 bg-popover p-4 pr-16"
+        className="relative shrink-0 p-4 pr-18"
         onSubmit={(event) => {
           event.preventDefault();
           if (!term) return;
           closeRef.current?.click();
-          router.push(allHref);
+          // Enter lists every matching request, unless what they typed only names a page.
+          router.push(none && places.length === 1 ? places[0].href : allHref);
         }}
       >
         <SearchIcon className="pointer-events-none absolute top-1/2 left-8 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -78,7 +105,7 @@ function SearchBody({ user }: { user: NavUser }) {
           enterKeyHint="search"
           autoComplete="off"
           aria-label="Search requests, payees, and pages"
-          placeholder="Search"
+          placeholder="Search or go to…"
           value={text}
           onChange={(event) => setText(event.target.value)}
           className="rounded-full border-transparent bg-muted pl-12 dark:bg-muted"
@@ -86,7 +113,25 @@ function SearchBody({ user }: { user: NavUser }) {
         <SheetClose ref={closeRef} className="hidden" tabIndex={-1} aria-hidden />
       </form>
 
-      <div className="space-y-5 px-2 pb-2" aria-busy={term !== "" && !settled}>
+      <div
+        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-2 pb-2"
+        aria-busy={term !== "" && !settled}
+      >
+        {!term && <PlaceTiles places={places} />}
+        {term && places.length > 0 && (
+          <Group title="Go to">
+            {places.map((place) => (
+              <li key={place.href}>
+                <SheetClose asChild>
+                  <Link href={place.href} className={ROW}>
+                    <place.icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                    {place.label}
+                  </Link>
+                </SheetClose>
+              </li>
+            ))}
+          </Group>
+        )}
         {matches && matches.requests.length > 0 && (
           <Group title="Requests">
             {matches.requests.map((request) => (
@@ -136,20 +181,6 @@ function SearchBody({ user }: { user: NavUser }) {
             ))}
           </Group>
         )}
-        {places.length > 0 && (
-          <Group title="Go to">
-            {places.map((place) => (
-              <li key={place.href}>
-                <SheetClose asChild>
-                  <Link href={place.href} className={ROW}>
-                    <place.icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-                    {place.label}
-                  </Link>
-                </SheetClose>
-              </li>
-            ))}
-          </Group>
-        )}
         <p role="status" className="px-3 text-muted-foreground empty:hidden">
           {nothing ? `Nothing matches “${term}”.` : null}
           {term && settled && !found?.matches ? "Couldn't search just now. Check your connection and try again." : null}
@@ -159,7 +190,7 @@ function SearchBody({ user }: { user: NavUser }) {
   );
 }
 
-/** Finds a request, a payee, or a page, from anywhere. */
+/** Goes to any page, or finds a request or a payee, from anywhere. */
 export function SearchSheet({
   user,
   open,
@@ -172,17 +203,16 @@ export function SearchSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <ResponsiveSheetContent
-        className="gap-0 touch:h-[92dvh] desktop:h-[min(40rem,85dvh)]"
+        className="gap-0 overflow-hidden touch:h-[92dvh] desktop:h-[min(40rem,85dvh)]"
         onOpenAutoFocus={(event) => {
-          // Straight to typing: that's what search is for.
+          // With a keyboard, straight to typing. On a phone the places show first, without the keyboard over them.
+          if (!isDesktop() || !(event.currentTarget instanceof HTMLElement)) return;
           event.preventDefault();
-          if (event.currentTarget instanceof HTMLElement) {
-            event.currentTarget.querySelector<HTMLInputElement>("input[type=search]")?.focus();
-          }
+          event.currentTarget.querySelector<HTMLInputElement>("input[type=search]")?.focus();
         }}
       >
-        <SheetTitle className="sr-only">Search</SheetTitle>
-        <SheetDescription className="sr-only">Find a request, a payee, or a page.</SheetDescription>
+        <SheetTitle className="sr-only">Search or go to</SheetTitle>
+        <SheetDescription className="sr-only">Pick a page, or type to find a request or a payee.</SheetDescription>
         <SearchBody user={user} />
       </ResponsiveSheetContent>
     </Sheet>

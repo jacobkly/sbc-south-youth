@@ -39,7 +39,8 @@ Answer these first. If you can't, the layout won't fix it.
 | 1024 px and up | Sidebar |
 
 - **Tab bar:** two tabs, a big plus, two tabs. Pick the four places people go most. The plus is a solid ink circle that stands above the bar, with a plain plus icon. It opens a sheet of everything this person can add, or goes straight there when there's only one thing.
-- **Top bar:** logo, search, Activity, and the person's picture. It slides away scrolling down and comes back on the first scroll up, or when something in it takes focus. The rule is `tuckBar` in `finances/src/lib/nav/scroll-bar.ts`.
+- **Top bar:** logo, a wide "Search or go to…" pill, Activity, and the person's picture. It slides away scrolling down and comes back on the first scroll up, or when something in it takes focus. The rule is `tuckBar` in `finances/src/lib/nav/scroll-bar.ts`.
+- **Search goes places too.** Every button that opens it says "Search or go to…", apart from the rail, which only fits "Search". Before someone types, its sheet shows every place they can go as cards with an icon and a name, so nothing on a phone is only in a menu. Typing turns that into a list of matches.
 - **Add:** the middle of the tabs on a phone. On a PC it's at the top of the sidebar or rail, right under the app switcher, never at the bottom.
 - **Account menu:** Account, Settings, theme, the other app, and sign out, all behind the picture. On a phone that's top right. On a PC it's the bottom of the sidebar.
 - A place without a tab still needs a home. Payees sits beside the Requests title on phones, and lights the Requests tab.
@@ -103,7 +104,7 @@ Tokens live in `finances/src/app/globals.css`. Components use tokens only, never
 - **Fields:** 48 px tall with the label above, through `FormField`. Mark optional fields, not required ones. An error replaces the hint.
 - **Choices:** 2 to 4 short options are tiles or a `TextToggle`. More go in a select. On and off is a switch in an open row, not a box.
 - **Lists:** the whole row is the target, at least 64 px tall: name and amount on the first line, quiet details below, status on the right.
-- **Sheets:** `ResponsiveSheetContent` is a bottom sheet on touch and a dialog with a mouse. Use one for a short job that comes back to the same screen. A long form gets its own page.
+- **Sheets:** `ResponsiveSheetContent` is a bottom sheet on touch and a dialog with a mouse. Use one for a short job that comes back to the same screen. A long form gets its own page. Close is a round button in the top corner, level with the title or the search field, and it stays put while the rest scrolls.
 - **Notices:** one `Alert` for something to act on. Never stack them, and never use one for a tip.
 - **Confirmations:** only for what's hard to undo. The button says what it does ("Cancel request"), never "OK" or "Yes".
 

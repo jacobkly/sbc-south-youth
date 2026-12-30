@@ -38,7 +38,6 @@ The portal has more places than tabs, and most people see only a few, so the tab
 | Attendance | None. Attendance is their whole portal, and their home |
 
 - Tabs fill in this order, up to four: Home, Events, Attendance, People, Messages, Activity. With a plus, there's the same number on each side.
-- **Search goes places too.** Its sheet lists every place this person can go before they type, with a word on what's in each, so nothing on a phone is only in a menu.
 - **Beside a title on phones:** Events and Forms. `SectionHeading` shows the pair when one of them has no tab.
 - **Behind the picture:** sections with no other spot on a phone, like System, then Account, Settings, the other apps, and sign out.
 - **The plus** adds an event, a headcount, or a person, whichever the roles allow. Only people who edit the site get one. A count alone is entered on its own screen.

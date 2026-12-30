@@ -41,8 +41,9 @@ function useTucked(bar: React.RefObject<HTMLElement | null>, pathname: string): 
 
 /**
  * The top of the screen on phones and upright tablets: the logo, search,
- * Activity, and the account. It slides away while reading down the page and
- * comes back on the first scroll up, or when something in it takes focus.
+ * Activity, and the account. Search is a labeled pill, since it's also the way
+ * to every page without a tab. The bar slides away while reading down the page
+ * and comes back on the first scroll up, or when something in it takes focus.
  */
 export function TopBar({ user }: { user: NavUser }) {
   const pathname = usePathname();
@@ -62,14 +63,22 @@ export function TopBar({ user }: { user: NavUser }) {
       <Link
         href={nav.home.href}
         aria-label={`SBC South Youth Finances, ${nav.home.label}`}
-        className="mr-auto rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        className="shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring"
       >
         <LogoMark className="size-10" />
       </Link>
-      {nav.search && (
-        <button type="button" aria-label="Search" aria-haspopup="dialog" onClick={openSearch} className={ROUND}>
-          <SearchIcon className="size-5.5" aria-hidden />
+      {nav.search ? (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={openSearch}
+          className="mx-1 flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3.5 text-left text-base text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          <SearchIcon className="size-4.5 shrink-0" aria-hidden />
+          <span className="truncate">Search or go to…</span>
         </button>
+      ) : (
+        <span className="flex-1" />
       )}
       {nav.shortcuts.map((item) => (
         <Link

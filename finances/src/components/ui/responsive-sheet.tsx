@@ -56,7 +56,8 @@ function KeyboardInset() {
  * Sheet content that fits the device. On phones and tablets it's a bottom
  * sheet that rides above the keyboard, kept to a readable width on wider
  * screens. On PCs it's a centered dialog with no sliding. Either way it focuses itself on open, not its first field, so the
- * keyboard doesn't cover it before it's read. Use inside `Sheet`.
+ * keyboard doesn't cover it before it's read. Close lines up with the first
+ * line of a `SheetHeader`, or a field in 1rem of padding. Use inside `Sheet`.
  */
 function ResponsiveSheetContent({
   className,
@@ -89,7 +90,7 @@ function ResponsiveSheetContent({
         <KeyboardInset />
         {children}
         <SheetPrimitive.Close data-slot="sheet-close" asChild>
-          <Button variant="secondary" className="absolute top-4 right-4 z-20" size="icon-sm">
+          <Button variant="secondary" className="absolute top-5 right-5 z-20 size-10" size="icon-sm">
             <XIcon />
             <span className="sr-only">Close</span>
           </Button>
