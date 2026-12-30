@@ -9,7 +9,7 @@ import { formatClock } from "./schedule";
  * months.
  */
 
-/** Months shown after this one, and the most when an event is further out. */
+/** Months shown after the first one, and the most when an event is further out. */
 const MONTHS_AHEAD = 3;
 const MOST_MONTHS_AHEAD = 6;
 
@@ -30,9 +30,9 @@ export type CalendarMonth = {
   blanks: number;
   /** One for each day of the month, or null when nothing is on. */
   days: (CalendarDay | null)[];
-  /** Everything on in this month besides the weekly nights. */
+  /** Everything on in this month besides the weekly nights, until it's over. */
   events: { slug: string; title: string; when: string }[];
-  /** Nights that are off, like "Friday, January 1". */
+  /** Nights still to come that are off, like "Friday, January 1". */
   off: string[];
 };
 
@@ -55,7 +55,6 @@ export function calendarMonths({
   now: Date;
 }): CalendarMonth[] {
   const today = todayInLA(now);
-  const firstMonth = `${monthOf(today)}-01`;
   const spans = events
     .filter((event) => !event.cancelled)
     .map((event) => ({
@@ -65,6 +64,11 @@ export function calendarMonths({
       through: event.allDay ? addDays(laDateOf(event.endsAt), -1) : laDateOf(event.endsAt),
     }))
     .sort((a, b) => a.from.localeCompare(b.from));
+
+  // The first month with something left in it, so the last few days of one open on the next.
+  let upcoming = today;
+  while (!dayOf(upcoming)) upcoming = addDays(upcoming, 1);
+  const firstMonth = `${monthOf(upcoming)}-01`;
 
   const usual = monthOf(addMonths(firstMonth, MONTHS_AHEAD));
   const furthest = monthOf(addMonths(firstMonth, MOST_MONTHS_AHEAD));
@@ -97,9 +101,9 @@ export function calendarMonths({
       blanks: weekdayOf(first),
       days,
       events: spans
-        .filter(({ from, through }) => from < next && through >= first)
+        .filter(({ from, through }) => from < next && through >= first && through >= today)
         .map(({ event }) => ({ slug: event.slug, title: event.title, when: itemDateLabel(eventItem(event), first) })),
-      off: dates.filter((_, index) => days[index]?.kind === "off").map((date) => monthDay.format(asUtc(date))),
+      off: dates.filter((date, index) => date >= today && days[index]?.kind === "off").map((date) => monthDay.format(asUtc(date))),
     });
   }
   return months;

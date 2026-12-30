@@ -24,15 +24,32 @@ const retreat: SiteEvent = {
   featured: true,
 };
 
-const now = new Date("2026-12-29T12:00:00-08:00");
+const now = new Date("2026-12-20T12:00:00-08:00");
 const months = (events: SiteEvent[] = [], at = now) => calendarMonths({ gatherings: [youth], sunday: church, events, now: at });
 const day = (events: SiteEvent[], month: number, date: number) => months(events)[month].days[date - 1];
 
 describe("calendarMonths", () => {
   it("starts with this month in Los Angeles and runs three more", () => {
     expect(months().map(({ id }) => id)).toEqual(["2026-12", "2027-01", "2027-02", "2027-03"]);
-    // 11 PM on New Year's Eve in LA is already January in UTC.
-    expect(months([], new Date("2026-12-31T23:00:00-08:00"))[0].id).toBe("2026-12");
+    // 11 PM on March 31 in LA is already April in UTC, and that day is a Wednesday with an event on.
+    const last = { ...retreat, startsAt: "2027-03-31T18:00:00-07:00", endsAt: "2027-03-31T23:30:00-07:00" };
+    expect(months([last], new Date("2027-03-31T23:00:00-07:00"))[0].id).toBe("2027-03");
+  });
+
+  it("starts with next month once this one has nothing left", () => {
+    // The last Sunday is the 27th, and the next thing on is January 1.
+    expect(months([], new Date("2026-12-27T12:00:00-08:00"))[0].id).toBe("2026-12");
+    expect(months([], new Date("2026-12-28T12:00:00-08:00"))[0].id).toBe("2027-01");
+  });
+
+  it("lists only events and skipped nights that aren't over", () => {
+    const past = { ...retreat, startsAt: "2026-12-12T09:00:00-08:00", endsAt: "2026-12-13T12:00:00-08:00" };
+    const [december] = months([past]);
+    expect(december.events).toEqual([]);
+    expect(december.days[11]?.kind).toBe("event");
+    expect(months([past], new Date("2026-12-13T09:00:00-08:00"))[0].events).toHaveLength(1);
+    expect(months([], new Date("2027-01-01T09:00:00-08:00"))[0].off).toHaveLength(1);
+    expect(months([], new Date("2027-01-02T09:00:00-08:00"))[0].off).toEqual([]);
   });
 
   it("lines the first up under its weekday, with every day of the month", () => {
