@@ -16,7 +16,7 @@ Members who buy supplies for the youth cafe or youth events get paid back by the
 
 The app only keeps records. It never moves money.
 
-**Stack:** Next.js (TypeScript, App Router, Tailwind CSS), Supabase (Postgres, Auth, Storage). Finances runs in Docker behind a Cloudflare tunnel, and the site on Vercel.
+**Stack:** Next.js (TypeScript, App Router, Tailwind CSS), Supabase (Postgres, Auth, Storage). Finances runs in Docker behind a Cloudflare tunnel.
 
 See [`finances/README.md`](finances/README.md) for local setup.
 
@@ -130,14 +130,18 @@ Finances runs as a Docker image on a host with a Cloudflare tunnel and Watchtowe
 
 ### Site
 
-The site is a Vercel project connected to this repo, with its **Root Directory** set to `site/` and builds skipped when that folder hasn't changed.
+The site isn't deployed yet. These hold wherever it runs:
 
-- `main` is production. The site project serves both `sbcsouthyouth.com` and `portal.sbcsouthyouth.com`.
-- `dev` deploys to `staging.sbcsouthyouth.com`, behind Vercel Authentication. Staging shares production's data, so its portal is read-only and sends email only to the owner alert address. Its forms still save, marked as staging tests.
-- The staging portal is another domain on the site project, assigned to `dev`, whose name starts with `portal-`, like `portal-staging.sbcsouthyouth.com`. The site treats any host named like that as a portal, and links it to `staging.sbcsouthyouth.com`.
-- Site changes go to `dev` first. Finances changes go to `main`, and `dev` merges `main` afterward.
-- One sign-in for both apps needs `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN=sbcsouthyouth.com` in the site's Vercel Production settings and in finances' repository variables, then a new build of both. Leave it unset on Preview, so staging keeps its own sign-in. The cookie then reaches every `sbcsouthyouth.com` host, so the public site keeps its outside scripts to Turnstile alone.
-- The site's forms need a Cloudflare Turnstile widget with `sbcsouthyouth.com` and `staging.sbcsouthyouth.com` as its hostnames. Its site key and secret go on the site's Vercel project, with `FORM_IP_SALT` and `YOUTH_INBOX_EMAIL`.
+- One build of `site/` serves both `sbcsouthyouth.com` and `portal.sbcsouthyouth.com`, so both names point to it and the host has to pass the original `Host` header through.
+- [`site/.env.example`](site/.env.example) explains every variable. `NEXT_PUBLIC_*` values and `SITE_INDEXED` are read while the site builds, so changing one needs a new build.
+- The forms count messages per sender by the `cf-connecting-ip` header, which Cloudflare sets. Without Cloudflare in front, the host's proxy must set `x-real-ip` itself and drop any `cf-connecting-ip` a sender adds.
+- The forms need a Cloudflare Turnstile widget with each public hostname on it. Its site key and secret go with `FORM_IP_SALT` and `YOUTH_INBOX_EMAIL`.
+- One sign-in for both apps needs `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN=sbcsouthyouth.com` in the site's production settings and in finances' repository variables, then a new build of both. The cookie then reaches every `sbcsouthyouth.com` host, so the public site keeps its outside scripts to Turnstile alone.
+- Apply new migrations before deploying code that needs them.
+
+A staging copy must set `APP_ENV=staging`. It shares production's data, so its portal is read-only and sends email only to the owner alert address. Its forms still save, marked as staging tests. Leave the cookie domain unset there, so staging keeps its own sign-in, and keep the copy private. Its portal's hostname starts with `portal-`: the site treats any host like that as a portal, and links `portal-staging.sbcsouthyouth.com` to `staging.sbcsouthyouth.com`.
+
+Site changes go to `dev` first. Finances changes go to `main`, and `dev` merges `main` afterward.
 
 ## License
 

@@ -123,7 +123,6 @@ describe("routing on the portal host", () => {
   it.each([
     "/_next/static/chunks/main.js",
     "/_next/image",
-    "/_vercel/insights/script.js",
     "/favicon.ico",
     "/opengraph-image.png",
   ])("leaves the file %s alone on the portal host", (pathname) => {
@@ -323,7 +322,6 @@ describe("the proxy", () => {
   it.each([
     "/_next/static/chunks/main.js",
     "/_next/image",
-    "/_vercel/insights/script.js",
     "/favicon.ico",
     "/icon.png",
     "/robots.txt",

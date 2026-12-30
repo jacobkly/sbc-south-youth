@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentSecurityPolicy, securityHeaders } from "./security-headers";
+import { contentSecurityPolicy, securityHeaders, servedOverHttps } from "./security-headers";
 
 /** The policy as a map from directive name to its sources. */
 function directives(policy: string): Record<string, string[]> {
@@ -95,5 +95,17 @@ describe("securityHeaders", () => {
     const policy = securityHeaders({ dev: false, https: true }).find((header) => header.key === "Permissions-Policy");
     expect(policy?.value).toContain("camera=()");
     expect(policy?.value).not.toMatch(/web-share|clipboard/);
+  });
+});
+
+describe("servedOverHttps", () => {
+  it("is on for a build with the hosted database, whichever host runs it", () => {
+    expect(servedOverHttps({ dev: false, supabaseUrl: "https://example-ref.supabase.co" })).toBe(true);
+  });
+
+  it("is off for the dev server and the local stack, which are plain HTTP", () => {
+    expect(servedOverHttps({ dev: true, supabaseUrl: "https://example-ref.supabase.co" })).toBe(false);
+    expect(servedOverHttps({ dev: false, supabaseUrl: "http://127.0.0.1:54321" })).toBe(false);
+    expect(servedOverHttps({ dev: false, supabaseUrl: undefined })).toBe(false);
   });
 });

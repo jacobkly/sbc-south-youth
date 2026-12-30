@@ -5,8 +5,8 @@ import { reportAppError } from "@/lib/supabase/admin";
 import { errorRecord, isControlFlow } from "./record";
 
 /**
- * The owners' error log. Vercel's free plan keeps runtime logs for only a
- * short time, so unexpected server errors also go to app_errors, where
+ * The owners' error log. The host's own logs are out of owners' reach and
+ * may not last, so unexpected server errors also go to app_errors, where
  * owners see them on Home for 30 days. Only owners can read it, so the
  * message never reaches anyone else.
  */

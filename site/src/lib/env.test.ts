@@ -51,16 +51,11 @@ describe("readPortalEnv", () => {
     expect(() => readPortalEnv({ NEXT_PUBLIC_AUTH_COOKIE_DOMAIN: "https://x.test" })).toThrow(/COOKIE_DOMAIN/);
   });
 
-  it("treats a Vercel preview as staging when APP_ENV is unset, so a forgotten variable stays safe", () => {
-    expect(readPortalEnv({ VERCEL_ENV: "preview" }).appEnv).toBe("staging");
-    expect(readPortalEnv({ VERCEL_ENV: "production" }).appEnv).toBe("production");
-    expect(readPortalEnv({ VERCEL_ENV: "development" }).appEnv).toBe("production");
-  });
-
-  it("lets APP_ENV say which it is", () => {
-    expect(readPortalEnv({ APP_ENV: "staging", VERCEL_ENV: "production" }).appEnv).toBe("staging");
-    expect(readPortalEnv({ APP_ENV: " production ", VERCEL_ENV: "preview" }).appEnv).toBe("production");
-    expect(readPortalEnv({ APP_ENV: "", VERCEL_ENV: "preview" }).appEnv).toBe("staging");
+  it("is production unless APP_ENV says staging", () => {
+    expect(readPortalEnv({ APP_ENV: "staging" }).appEnv).toBe("staging");
+    expect(readPortalEnv({ APP_ENV: " production " }).appEnv).toBe("production");
+    expect(readPortalEnv({ APP_ENV: "" }).appEnv).toBe("production");
+    expect(readPortalEnv({}).appEnv).toBe("production");
   });
 
   it.each(["prod", "Staging", "dev"])("rejects APP_ENV %j by name", (value) => {
@@ -96,7 +91,7 @@ describe("assertWritable", () => {
 
   it("refuses to write on staging, which shares production's data", () => {
     expect(() => assertWritable({ APP_ENV: "staging" })).toThrow(ReadOnlyError);
-    expect(() => assertWritable({ VERCEL_ENV: "preview" })).toThrow(/staging/i);
+    expect(() => assertWritable({ APP_ENV: " staging " })).toThrow(/staging/i);
   });
 });
 
@@ -156,8 +151,8 @@ describe("readEmailEnv", () => {
   );
 
   it("follows APP_ENV like the portal does", () => {
-    expect(readEmailEnv({ VERCEL_ENV: "preview" }).appEnv).toBe("staging");
-    expect(readEmailEnv({ APP_ENV: "production", VERCEL_ENV: "preview" }).appEnv).toBe("production");
+    expect(readEmailEnv({ APP_ENV: "staging" }).appEnv).toBe("staging");
+    expect(readEmailEnv({}).appEnv).toBe("production");
   });
 
   it("reads the owner alert address in lowercase", () => {
@@ -208,7 +203,7 @@ describe("readFormEnv", () => {
   });
 
   it("sends staging's alerts to the owner instead, so a test never reaches the youth inbox", () => {
-    expect(readFormEnv({ ...ready, VERCEL_ENV: "preview" })).toMatchObject({
+    expect(readFormEnv({ ...ready, APP_ENV: "staging" })).toMatchObject({
       appEnv: "staging",
       alertTo: "owner@example.test",
     });
@@ -229,16 +224,19 @@ describe("readFormEnv", () => {
     });
   });
 
-  it("takes Cloudflare's test keys locally and on staging", () => {
-    expect(readFormEnv({ ...ready, TURNSTILE_SECRET_KEY: TEST_SECRET }).turnstileSecret).toBe(TEST_SECRET);
-    expect(readFormEnv({ ...ready, TURNSTILE_SECRET_KEY: TEST_SECRET, VERCEL_ENV: "preview" }).turnstileSecret).toBe(
-      TEST_SECRET,
-    );
+  it.each([
+    ["the dev server", { NODE_ENV: "development", NEXT_PUBLIC_SUPABASE_URL: "https://example-ref.supabase.co" }],
+    ["a local build on the local stack", { NODE_ENV: "production", NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321" }],
+    ["staging", { NODE_ENV: "production", APP_ENV: "staging", NEXT_PUBLIC_SUPABASE_URL: "https://example-ref.supabase.co" }],
+  ])("takes Cloudflare's test keys on %s", (_, source) => {
+    expect(readFormEnv({ ...ready, ...source, TURNSTILE_SECRET_KEY: TEST_SECRET }).turnstileSecret).toBe(TEST_SECRET);
   });
 
   it("refuses Cloudflare's test keys in production, where they'd let every bot through", () => {
     for (const secret of [TEST_SECRET, "2x0000000000000000000000000000000AA"]) {
-      expect(() => readFormEnv({ ...ready, TURNSTILE_SECRET_KEY: secret, VERCEL_ENV: "production" })).toThrow(
+      const live = { ...ready, NODE_ENV: "production", TURNSTILE_SECRET_KEY: secret };
+      expect(() => readFormEnv(live)).toThrow(/TURNSTILE_SECRET_KEY/);
+      expect(() => readFormEnv({ ...live, NEXT_PUBLIC_SUPABASE_URL: "https://example-ref.supabase.co" })).toThrow(
         /TURNSTILE_SECRET_KEY/,
       );
     }

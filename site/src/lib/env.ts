@@ -75,16 +75,14 @@ const webAddress = z.url({ protocol: /^https?$/, error: "must be an http or http
 
 const portalSchema = z.object({
   APP_ENV: blankAsMissing.pipe(z.enum(["production", "staging"]).optional()).optional(),
-  /** Set by Vercel on every build: production, preview, or development. */
-  VERCEL_ENV: z.string().optional(),
   FINANCES_URL: blankAsMissing.pipe(webAddress.optional()).optional(),
   PORTAL_URL: blankAsMissing.pipe(webAddress.optional()).optional(),
 });
 
 /**
  * The portal's server variables, naming any bad one in the error. Without
- * APP_ENV, a Vercel preview counts as staging, so forgetting to set it
- * can't let a preview write real data.
+ * APP_ENV this is production, so a staging copy must set it to staging
+ * before it can touch production's data.
  */
 export function readPortalEnv(source: Record<string, string | undefined> = process.env): PortalEnv {
   const result = portalSchema.safeParse(source);
@@ -92,9 +90,9 @@ export function readPortalEnv(source: Record<string, string | undefined> = proce
     const problems = result.error.issues.map((issue) => `${issue.path.join(".")} ${issue.message}`);
     throw new Error(`Invalid environment variables: ${problems.join("; ")}`);
   }
-  const { APP_ENV, VERCEL_ENV, FINANCES_URL, PORTAL_URL } = result.data;
+  const { APP_ENV, FINANCES_URL, PORTAL_URL } = result.data;
   return {
-    appEnv: APP_ENV ?? (VERCEL_ENV === "preview" ? "staging" : "production"),
+    appEnv: APP_ENV ?? "production",
     financesUrl: (FINANCES_URL ?? "https://finances.sbcsouthyouth.com").replace(/\/+$/, ""),
     portalUrl: (PORTAL_URL ?? "https://portal.sbcsouthyouth.com").replace(/\/+$/, ""),
     sharedSignIn: Boolean(cookieOptionsFrom({ domain: source.NEXT_PUBLIC_AUTH_COOKIE_DOMAIN }).domain),
@@ -202,19 +200,24 @@ const formSchema = z.object({
   TURNSTILE_SECRET_KEY: blankAsMissing.pipe(z.string().optional()).optional(),
   FORM_IP_SALT: blankAsMissing.pipe(z.string().min(32, "must be at least 32 characters").optional()).optional(),
   YOUTH_INBOX_EMAIL: blankAsMissing.pipe(emailAddress.toLowerCase().optional()).optional(),
-  VERCEL_ENV: z.string().optional(),
 });
 
+/** The live site: a production build, not staging, and not on the local Supabase stack. */
+function isLive(source: Record<string, string | undefined>): boolean {
+  if (source.NODE_ENV !== "production" || source.APP_ENV?.trim() === "staging") return false;
+  return !loopback.test(source.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "");
+}
+
 /**
- * The public forms' settings, naming any bad one in the error. A real
- * production build refuses Cloudflare's test secrets, which would let
- * every bot through.
+ * The public forms' settings, naming any bad one in the error. The live
+ * site refuses Cloudflare's test secrets, which would let every bot
+ * through.
  */
 export function readFormEnv(source: Record<string, string | undefined> = process.env): FormEnv {
   const result = formSchema.safeParse(source);
   const problems = result.error?.issues.map((issue) => `${issue.path.join(".")} ${issue.message}`) ?? [];
   const secret = result.data?.TURNSTILE_SECRET_KEY;
-  if (secret && result.data?.VERCEL_ENV === "production" && turnstileTestSecret.test(secret)) {
+  if (secret && isLive(source) && turnstileTestSecret.test(secret)) {
     problems.push("TURNSTILE_SECRET_KEY must be the real secret in production, not a test one");
   }
   if (!result.success || problems.length > 0) {
