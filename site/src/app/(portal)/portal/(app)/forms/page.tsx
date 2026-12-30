@@ -34,7 +34,7 @@ export default async function SignUpsPage() {
             <h2 id="coming-heading" className="section-title">
               Coming up
             </h2>
-            <p className="text-sm text-muted-foreground">Who&apos;s coming to big events, and who still has to pay.</p>
+            <p className="text-sm text-muted-foreground">Who&apos;s coming, whose payment to check, and who still owes.</p>
           </div>
           {coming.length > 0 ? (
             <SignUpEventRows events={coming} now={now} today={today} />
@@ -54,7 +54,7 @@ export default async function SignUpsPage() {
               Add sign-ups to an event
             </h2>
             <p className="text-sm text-muted-foreground">
-              Set the spots, the last day, and how to pay. It stays off the site until you turn it on.
+              Set the price, the spots, and what to ask. It stays off the site until you turn it on.
             </p>
           </div>
           {others.length > 0 ? (

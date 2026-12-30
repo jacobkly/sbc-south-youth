@@ -29,6 +29,7 @@ update public.users set is_active = false where id = '00000000-0000-4000-8000-00
 -- Only these files and this history. Files are deleted the way the Storage
 -- API does.
 select set_config('storage.allow_delete_query', 'true', true);
+delete from site.photos;
 delete from storage.objects;
 delete from public.activity_log;
 

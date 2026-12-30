@@ -1,18 +1,34 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PencilIcon } from "lucide-react";
 import { ContactButtons } from "@/components/portal/contact-buttons";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
 import { BackLink } from "@/components/portal/nav/back-link";
+import { GroupWord } from "@/components/portal/sign-ups/group-word";
 import { PersonActions } from "@/components/portal/sign-ups/person-actions";
 import { ReadOnlyNotice } from "@/components/portal/sign-ups/read-only-notice";
-import { STATUS_TONES } from "@/components/portal/sign-ups/status-tones";
-import { DETAIL, StatusWord } from "@/components/portal/rows";
+import { DETAIL } from "@/components/portal/rows";
+import { Button } from "@/components/portal/ui/button";
 import { readPortalEnv } from "@/lib/env";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
 import { when } from "@/lib/portal/when";
 import { hasRole } from "@/lib/portal/roles";
-import { countStatuses, fullName, peopleIn, signUpsHref, spotsText, STATUS_LABELS } from "@/lib/portal/sign-ups/list";
+import {
+  countPeople,
+  fullName,
+  GROUP_LABELS,
+  groupOf,
+  hasRoom,
+  payText,
+  personHref,
+  signUpsHref,
+  spotsText,
+  type RegistrationStatus,
+} from "@/lib/portal/sign-ups/list";
 import { loadEventSettings, loadPeople, loadPerson } from "@/lib/portal/sign-ups/queries";
+import { reminderFor } from "@/lib/portal/sign-ups/remind";
+import { isFree } from "@/lib/portal/sign-ups/settings";
 
 export const metadata: Metadata = { title: "Sign-up" };
 
@@ -32,11 +48,21 @@ export default async function PersonPage({ params }: PageProps<"/portal/forms/pe
 
   const now = new Date();
   const readOnly = readPortalEnv().appEnv === "staging";
-  const place = peopleIn(people, "waitlisted").findIndex(({ id }) => id === person.id) + 1;
+  const { event, settings } = found;
+  const free = isFree(settings);
+  const group = groupOf(person, free);
+  const counts = countPeople(people, settings);
+  const room = hasRoom(settings, counts);
+  // Everyone waiting counts, whether or not they say they paid. They come in order of signing up.
+  const place = people.filter(({ status }) => status === "waitlisted").findIndex(({ id }) => id === person.id) + 1;
+  // Someone put back keeps their spot only if one is left and there's nothing to pay first.
+  const putBackTo: RegistrationStatus = !room ? "waitlisted" : free || person.paid_at ? "registered" : "unpaid";
   const facts = [
-    ["Event", found.event.title],
+    ["Event", event.title],
     ["Signed up", whenCapital(person.created_at, now)],
-    ["Place in line", place > 0 ? `${place} of ${countStatuses(people).waitlisted}` : null],
+    ["Place in line", place > 0 ? `${place} of ${counts.waiting}` : null],
+    ["Paying", !person.paid_at && payText(person)],
+    ["Said so", !person.paid_at && person.said_paid_at && whenCapital(person.said_paid_at, now)],
     // A cancelled person keeps the day they paid, since they may be owed a refund.
     ["Paid", person.paid_at && whenCapital(person.paid_at, now)],
     ["Cancelled", person.cancelled_at && whenCapital(person.cancelled_at, now)],
@@ -49,16 +75,14 @@ export default async function PersonPage({ params }: PageProps<"/portal/forms/pe
     <NarrowPage className="space-y-12">
       <div className="space-y-3">
         <BackLink
-          fallbackHref={signUpsHref(person.event_id, person.status)}
-          fallbackLabel={STATUS_LABELS[person.status]}
+          fallbackHref={signUpsHref(person.event_id, group)}
+          fallbackLabel={GROUP_LABELS[group]}
         />
         <header className="space-y-2">
           <h1 className="page-title break-words">{fullName(person)}</h1>
           <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-            <StatusWord tone={STATUS_TONES[person.status]}>{STATUS_LABELS[person.status]}</StatusWord>
-            <p className="text-sm text-muted-foreground">
-              {spotsText({ settings: found.settings, counts: countStatuses(people) })}
-            </p>
+            <GroupWord group={group} />
+            <p className="text-sm text-muted-foreground">{spotsText({ settings, counts })}</p>
           </div>
         </header>
       </div>
@@ -68,14 +92,26 @@ export default async function PersonPage({ params }: PageProps<"/portal/forms/pe
         id={person.id}
         eventId={person.event_id}
         firstName={person.first_name}
-        status={person.status}
+        group={group}
+        hasSpot={person.status === "registered"}
+        putBackTo={putBackTo}
+        room={room}
+        reminder={reminderFor(person, event.title, settings)}
         readOnly={readOnly}
       />
 
       <section aria-labelledby="details-heading" className="space-y-3">
-        <h2 id="details-heading" className="section-title">
-          Details
-        </h2>
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="details-heading" className="section-title">
+            Details
+          </h2>
+          <Button asChild variant="ghost" className="-mr-3">
+            <Link href={`${personHref(person.id)}/edit`}>
+              <PencilIcon aria-hidden />
+              Edit
+            </Link>
+          </Button>
+        </div>
         <dl className="divide-y">
           {facts.map(([label, value]) => (
             <div key={label} className={DETAIL}>
@@ -96,13 +132,15 @@ export default async function PersonPage({ params }: PageProps<"/portal/forms/pe
           note={person.guardian_agreed ? "Said yes to them going." : null}
         />
       )}
-      <Contact
-        id="emergency"
-        heading="Emergency contact"
-        name={person.emergency_name}
-        phone={person.emergency_phone}
-        note={null}
-      />
+      {person.emergency_name && (
+        <Contact
+          id="emergency"
+          heading="Emergency contact"
+          name={person.emergency_name}
+          phone={person.emergency_phone}
+          note={null}
+        />
+      )}
       {person.food_note && <Note id="food" heading="Food" text={person.food_note} />}
       {person.other_note && <Note id="other" heading="Anything else" text={person.other_note} />}
 

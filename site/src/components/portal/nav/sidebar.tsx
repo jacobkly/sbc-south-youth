@@ -19,7 +19,7 @@ export function Sidebar({ user }: { user: NavUser }) {
   const openSearch = useOpenSearch();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-68 flex-col border-r bg-background px-4 py-5 wide:flex">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-68 flex-col border-r bg-background px-4 py-5 wide:flex print:hidden!">
       <AppSwitcher destinations={user.destinations} />
 
       <AddButton className="mt-5 flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-base font-semibold text-primary-foreground outline-none transition-[scale,opacity] hover:opacity-90 focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] motion-reduce:active:scale-100">

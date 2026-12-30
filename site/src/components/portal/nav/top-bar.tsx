@@ -56,7 +56,7 @@ export function TopBar({ user }: { user: NavUser }) {
     <header
       ref={bar}
       className={cn(
-        "sticky top-0 z-30 flex items-center gap-1 bg-background px-5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 transition-transform duration-200 ease-out focus-within:translate-y-0 motion-reduce:transition-none rail:hidden wide:hidden",
+        "sticky top-0 z-30 flex items-center gap-1 bg-background px-5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 transition-transform duration-200 ease-out focus-within:translate-y-0 motion-reduce:transition-none rail:hidden wide:hidden print:hidden!",
         tucked && "-translate-y-full",
       )}
     >

@@ -3,18 +3,22 @@ import { formatMonthDay, type IsoDate } from "@/lib/dates";
 
 /** An event's sign-ups, as the public pages know them. */
 export type SignUps = {
-  /** Full once every spot is paid for. Closed when an owner turns it off, its last day is over, or the event starts. */
+  /** Full once every spot is taken. Closed when an owner turns it off, its last day is over, or the event starts. */
   state: "open" | "full" | "closed";
   minAge: number;
-  spots: number;
+  /** How many can come. Left out when there's no limit. */
+  spots?: number;
   /** The last day to sign up. */
   closesOn?: IsoDate;
 };
 
 type Row = Database["site"]["Functions"]["public_signups"]["Returns"][number];
 
-/** The generated types call every column a function returns non-null. This one can be null. */
-export type SignUpsRow = Omit<Row, "closes_on"> & { closes_on: string | null };
+/** The generated types call every column a function returns non-null. These two can be null. */
+export type SignUpsRow = Pick<Row, "event_id" | "state" | "min_age"> & {
+  spots: number | null;
+  closes_on: string | null;
+};
 
 /** Each event's sign-ups, by the event's id. A state this version doesn't know counts as closed. */
 export function signUpsByEvent(rows: SignUpsRow[]): Record<string, SignUps> {
@@ -24,7 +28,7 @@ export function signUpsByEvent(rows: SignUpsRow[]): Record<string, SignUps> {
       {
         state: row.state === "open" || row.state === "full" ? row.state : "closed",
         minAge: row.min_age,
-        spots: row.spots,
+        ...(row.spots && { spots: row.spots }),
         ...(row.closes_on && { closesOn: row.closes_on }),
       } satisfies SignUps,
     ]),
@@ -35,7 +39,7 @@ export function signUpsByEvent(rows: SignUpsRow[]): Record<string, SignUps> {
 export function signUpFacts({ minAge, spots, closesOn }: SignUps): string[] {
   return [
     `Ages ${minAge} and up`,
-    `${spots} ${spots === 1 ? "spot" : "spots"}`,
+    ...(spots ? [`${spots} ${spots === 1 ? "spot" : "spots"}`] : []),
     ...(closesOn ? [`Sign up by ${formatMonthDay(closesOn)}`] : []),
   ];
 }

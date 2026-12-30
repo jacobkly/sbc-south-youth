@@ -181,9 +181,14 @@ function messageTitle(row: Pick<FeedRow, "changes">): string {
 /** A sign-up for an event. Only owners see these rows, and the log never keeps whose it is. */
 function signUpTitle(row: Pick<FeedRow, "changes">): string {
   const status = changeOf(row, "status")?.to;
-  if (status === "registered") return "Sign-up marked paid";
-  if (status === "waitlisted") return "Sign-up moved back to the waitlist";
   if (status === "cancelled") return "Sign-up cancelled";
+  if (status === "waitlisted") return "Sign-up moved to the waitlist";
+  if (status === "unpaid") return "Sign-up moved to Not paid";
+  // Marking someone paid can give them a spot too, and the money is the news.
+  const paid = changeOf(row, "paid_at");
+  if (paid && paid.to != null) return "Sign-up marked paid";
+  if (status === "registered") return "Sign-up given a spot";
+  if (paid) return "Sign-up marked not paid";
   return "Sign-up changed";
 }
 
@@ -303,6 +308,11 @@ const CONTENT_STATUS: LogField = {
 const TITLE: LogField = { field: "title", label: "Title", format: formatText, isStartingValue: () => true };
 
 const STARTS: LogField = { field: "starts_at", label: "Starts", format: formatInstant, isStartingValue: () => false };
+/** A question the sign-up form asks unless an owner turns it off. */
+const ASKED: Pick<LogField, "format" | "isStartingValue"> = {
+  format: (value) => (value === false ? "No" : "Yes"),
+  isStartingValue: (value) => value !== false,
+};
 
 /** An income entry's line shows it whole, so its fields show only when they change. */
 function incomeField(field: string, label: string, format: (value: Json | undefined) => string): LogField {
@@ -377,9 +387,18 @@ const LOG_FIELDS: Partial<Record<string, readonly LogField[]>> = {
       format: (value) => (value === true ? "On" : "Off"),
       isStartingValue: (value) => value !== true,
     },
-    { field: "spots", label: "Spots", format: (value) => String(value ?? "None"), isStartingValue: () => false },
+    { field: "spots", label: "Spots", format: (value) => String(value ?? "No limit"), isStartingValue: () => false },
+    {
+      field: "price_cents",
+      label: "Price",
+      format: (value) => (typeof value === "number" ? formatCents(value) : "None"),
+      isStartingValue: (value) => value == null,
+    },
     { field: "min_age", label: "Youngest age", format: (value) => String(value ?? "None"), isStartingValue: () => false },
     { field: "closes_on", label: "Last day", format: formatNight, isStartingValue: (value) => value == null },
+    { field: "ask_emergency", label: "Asks for an emergency contact", ...ASKED },
+    { field: "ask_food", label: "Asks about food", ...ASKED },
+    { field: "ask_other", label: "Asks if there's anything else", ...ASKED },
   ],
   registration: [
     {
@@ -387,6 +406,12 @@ const LOG_FIELDS: Partial<Record<string, readonly LogField[]>> = {
       label: "Status",
       format: (value) => formatLabel(SIGN_UP_LABELS, value),
       isStartingValue: () => true,
+    },
+    {
+      field: "paid_at",
+      label: "Paid",
+      format: (value) => (value == null ? "No" : "Yes"),
+      isStartingValue: (value) => value == null,
     },
   ],
   message: [
@@ -740,7 +765,10 @@ const MESSAGE_ICONS: Partial<Record<string, ActivityIcon>> = {
 /** A sign-up's change, by where it went. */
 const SIGN_UP_ICONS: Partial<Record<string, ActivityIcon>> = {
   "Sign-up marked paid": "paid",
-  "Sign-up moved back to the waitlist": "undo",
+  "Sign-up marked not paid": "undo",
+  "Sign-up given a spot": "approved",
+  "Sign-up moved to the waitlist": "undo",
+  "Sign-up moved to Not paid": "undo",
   "Sign-up cancelled": "cancelled",
 };
 

@@ -19,7 +19,7 @@ export function Rail({ user }: { user: NavUser }) {
   const openSearch = useOpenSearch();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-22 flex-col items-center gap-3 border-r bg-background py-3 rail:flex">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-22 flex-col items-center gap-3 border-r bg-background py-3 rail:flex print:hidden!">
       <AppSwitcher destinations={user.destinations} compact />
       <AddButton
         aria-label="Add"

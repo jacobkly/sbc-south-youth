@@ -110,7 +110,10 @@ select set_eq(
     'remove_photo',
     'photo_uploads_open',
     'photos_with_files_left',
-    'set_registration_status'
+    'set_registration_status',
+    'set_registration_paid',
+    'add_registration',
+    'update_registration'
   ],
   'signed-in users can call only the app''s RPCs (helpers and trigger functions stay private)'
 );

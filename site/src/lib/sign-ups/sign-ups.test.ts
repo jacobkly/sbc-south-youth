@@ -10,6 +10,12 @@ describe("signUpsByEvent", () => {
     });
   });
 
+  it("leaves out a limit that isn't set", () => {
+    const row = { event_id: "picnic", state: "open", min_age: 13, spots: null, closes_on: null };
+    expect(signUpsByEvent([row])).toEqual({ picnic: { state: "open", minAge: 13 } });
+    expect(signUpFacts({ state: "open", minAge: 13 })).toEqual(["Ages 13 and up"]);
+  });
+
   it("closes a state it doesn't know", () => {
     const row = { event_id: "camp", state: "paused", min_age: 15, spots: 40, closes_on: null };
     expect(signUpsByEvent([row]).camp.state).toBe("closed");

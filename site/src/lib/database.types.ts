@@ -1540,6 +1540,9 @@ export type Database = {
     Tables: {
       event_signups: {
         Row: {
+          ask_emergency: boolean
+          ask_food: boolean
+          ask_other: boolean
           closes_on: string | null
           created_at: string
           event_id: string
@@ -1547,11 +1550,15 @@ export type Database = {
           id: string
           is_open: boolean
           min_age: number
-          spots: number
+          price_cents: number | null
+          spots: number | null
           updated_at: string
           updated_by: string | null
         }
         Insert: {
+          ask_emergency?: boolean
+          ask_food?: boolean
+          ask_other?: boolean
           closes_on?: string | null
           created_at?: string
           event_id: string
@@ -1559,11 +1566,15 @@ export type Database = {
           id?: string
           is_open?: boolean
           min_age?: number
-          spots: number
+          price_cents?: number | null
+          spots?: number | null
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
+          ask_emergency?: boolean
+          ask_food?: boolean
+          ask_other?: boolean
           closes_on?: string | null
           created_at?: string
           event_id?: string
@@ -1571,7 +1582,8 @@ export type Database = {
           id?: string
           is_open?: boolean
           min_age?: number
-          spots?: number
+          price_cents?: number | null
+          spots?: number | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -1894,8 +1906,8 @@ export type Database = {
           cancelled_at: string | null
           created_at: string
           email: string | null
-          emergency_name: string
-          emergency_phone: string
+          emergency_name: string | null
+          emergency_phone: string | null
           event_id: string
           first_name: string
           food_note: string | null
@@ -1907,7 +1919,11 @@ export type Database = {
           last_name: string
           other_note: string | null
           paid_at: string | null
+          pay_key_hash: string | null
+          pay_method: Database["site"]["Enums"]["pay_method"] | null
+          payer_name: string | null
           phone: string
+          said_paid_at: string | null
           status: Database["site"]["Enums"]["registration_status"]
           updated_at: string
           updated_by: string | null
@@ -1916,8 +1932,8 @@ export type Database = {
           cancelled_at?: string | null
           created_at?: string
           email?: string | null
-          emergency_name: string
-          emergency_phone: string
+          emergency_name?: string | null
+          emergency_phone?: string | null
           event_id: string
           first_name: string
           food_note?: string | null
@@ -1929,7 +1945,11 @@ export type Database = {
           last_name: string
           other_note?: string | null
           paid_at?: string | null
+          pay_key_hash?: string | null
+          pay_method?: Database["site"]["Enums"]["pay_method"] | null
+          payer_name?: string | null
           phone: string
+          said_paid_at?: string | null
           status?: Database["site"]["Enums"]["registration_status"]
           updated_at?: string
           updated_by?: string | null
@@ -1938,8 +1958,8 @@ export type Database = {
           cancelled_at?: string | null
           created_at?: string
           email?: string | null
-          emergency_name?: string
-          emergency_phone?: string
+          emergency_name?: string | null
+          emergency_phone?: string | null
           event_id?: string
           first_name?: string
           food_note?: string | null
@@ -1951,7 +1971,11 @@ export type Database = {
           last_name?: string
           other_note?: string | null
           paid_at?: string | null
+          pay_key_hash?: string | null
+          pay_method?: Database["site"]["Enums"]["pay_method"] | null
+          payer_name?: string | null
           phone?: string
+          said_paid_at?: string | null
           status?: Database["site"]["Enums"]["registration_status"]
           updated_at?: string
           updated_by?: string | null
@@ -1971,6 +1995,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_registration: {
+        Args: { p_answers: Json; p_event_id: string }
+        Returns: string
+      }
+      choose_payment: {
+        Args: {
+          p_ip_hash: string
+          p_key: string
+          p_method: Database["site"]["Enums"]["pay_method"]
+          p_payer_name: string
+        }
+        Returns: Json
+      }
       message_assignees: {
         Args: never
         Returns: {
@@ -2044,9 +2081,13 @@ export type Database = {
       public_signups: {
         Args: never
         Returns: {
+          ask_emergency: boolean
+          ask_food: boolean
+          ask_other: boolean
           closes_on: string
           event_id: string
           min_age: number
+          price_cents: number
           spots: number
           state: string
         }[]
@@ -2057,6 +2098,10 @@ export type Database = {
       }
       remove_photo: {
         Args: { p_id: string; p_message_id?: string; p_reason: string }
+        Returns: undefined
+      }
+      set_registration_paid: {
+        Args: { p_id: string; p_paid: boolean }
         Returns: undefined
       }
       set_registration_status: {
@@ -2084,15 +2129,20 @@ export type Database = {
         Args: { p_changes: Json; p_id: string }
         Returns: undefined
       }
+      update_registration: {
+        Args: { p_answers: Json; p_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       event_status: "draft" | "published" | "cancelled"
       message_kind: "visit" | "join" | "serve" | "contact" | "takedown"
       message_status: "new" | "in_progress" | "handled" | "spam"
+      pay_method: "cash_app" | "zelle" | "cash"
       photo_status: "published" | "removed"
       post_status: "draft" | "published"
       post_tone: "info" | "cancellation"
-      registration_status: "waitlisted" | "registered" | "cancelled"
+      registration_status: "unpaid" | "waitlisted" | "registered" | "cancelled"
       serve_outcome: "placed" | "not_now"
     }
     CompositeTypes: {
@@ -2265,10 +2315,11 @@ export const Constants = {
       event_status: ["draft", "published", "cancelled"],
       message_kind: ["visit", "join", "serve", "contact", "takedown"],
       message_status: ["new", "in_progress", "handled", "spam"],
+      pay_method: ["cash_app", "zelle", "cash"],
       photo_status: ["published", "removed"],
       post_status: ["draft", "published"],
       post_tone: ["info", "cancellation"],
-      registration_status: ["waitlisted", "registered", "cancelled"],
+      registration_status: ["unpaid", "waitlisted", "registered", "cancelled"],
       serve_outcome: ["placed", "not_now"],
     },
   },

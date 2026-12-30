@@ -2,33 +2,47 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CircleCheckIcon, LoaderCircleIcon, TriangleAlertIcon } from "lucide-react";
+import { CircleCheckIcon, LoaderCircleIcon, MessageSquareTextIcon, TriangleAlertIcon } from "lucide-react";
+import { cn } from "cn";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
 import { ResponsiveSheetContent } from "@/components/portal/ui/responsive-sheet";
 import { Sheet, SheetClose, SheetDescription, SheetHeader, SheetTitle } from "@/components/portal/ui/sheet";
-import { deleteSignUp, setStatus, type SignUpResult } from "@/lib/portal/sign-ups/actions";
-import { signUpsHref, type RegistrationStatus } from "@/lib/portal/sign-ups/list";
+import { deleteSignUp, setPaid, setStatus, type SignUpResult } from "@/lib/portal/sign-ups/actions";
+import { signUpsHref, type Group, type RegistrationStatus } from "@/lib/portal/sign-ups/list";
+import type { Reminder } from "@/lib/portal/sign-ups/remind";
 
 const OFFLINE = "Couldn't reach the portal. Check your connection and try again.";
 
-type Step = "unpay" | "cancel" | "delete";
+type Step = "missing" | "takeBack" | "cancel" | "delete";
 
 /**
- * What an owner can do with one sign-up. Marking someone paid takes one tap,
- * since it's the everyday step and can be undone. The others ask first.
+ * What an owner can do with one sign-up. The everyday steps, like seeing the
+ * money or giving someone a spot, take one tap and can be undone. Anything
+ * that costs someone their spot asks first.
  */
 export function PersonActions({
   id,
   eventId,
   firstName,
-  status,
+  group,
+  hasSpot,
+  putBackTo,
+  room,
+  reminder,
   readOnly,
 }: {
   id: string;
   eventId: string;
   firstName: string;
-  status: RegistrationStatus;
+  group: Group;
+  /** Whether they hold one of the event's spots. */
+  hasSpot: boolean;
+  /** Where a cancelled person lands when they're put back. */
+  putBackTo: RegistrationStatus;
+  /** Whether a spot is left to give. */
+  room: boolean;
+  reminder: Reminder | null;
   readOnly: boolean;
 }) {
   const router = useRouter();
@@ -58,6 +72,7 @@ export function PersonActions({
   }
 
   const change = (next: RegistrationStatus) => void run(() => setStatus(id, next));
+  const markPaid = (paid: boolean) => void run(() => setPaid(id, paid));
 
   function open(next: Step) {
     setFailure(null);
@@ -66,18 +81,25 @@ export function PersonActions({
   }
 
   const steps: Record<Step, { title: string; text: string; button: string; act: () => void }> = {
-    unpay: {
+    missing: {
+      title: `Can't find ${firstName}'s payment?`,
+      text: hasSpot
+        ? "They move to Not paid, and their spot opens up. The site doesn't tell them, so send a reminder after."
+        : "They move to Not paid and come off the waitlist. The site doesn't tell them, so send a reminder after.",
+      button: "Move to Not paid",
+      act: () => change("unpaid"),
+    },
+    takeBack: {
       title: `Take back ${firstName}'s spot?`,
-      text: "They go back to their place on the waitlist, and the spot opens up. Use this if the payment didn't come through.",
-      button: "Move to the waitlist",
-      act: () => change("waitlisted"),
+      text: "They move to Not paid, and the spot opens up for someone else. The site doesn't tell them.",
+      button: "Take back the spot",
+      act: () => change("unpaid"),
     },
     cancel: {
       title: `Cancel ${firstName}'s sign-up?`,
-      text:
-        status === "registered"
-          ? "Their spot opens up for someone else. The site doesn't tell them, and any refund is up to you."
-          : "They come off the waitlist. The site doesn't tell them.",
+      text: hasSpot
+        ? `Their spot opens up for someone else. The site doesn't tell them${group === "going" ? "." : ", and any refund is up to you."}`
+        : "They come off the list. The site doesn't tell them.",
       button: "Cancel sign-up",
       act: () => change("cancelled"),
     },
@@ -99,50 +121,74 @@ export function PersonActions({
       <AlertDescription>{failure}</AlertDescription>
     </Alert>
   );
-  const spinner = busy && !step && <LoaderCircleIcon className="animate-spin" aria-hidden />;
   const disabled = readOnly || busy;
+  const noSpot = disabled || (!hasSpot && !room);
+  const waiting = busy && !step;
+  const full = !hasSpot && !room && group !== "cancelled";
+
+  // The last button has a row to itself on a phone when nothing else shares it.
+  const alone = group === "waitlisted" || group === "going" || group === "cancelled";
+  const main: { label: string; act: () => void; disabled: boolean } | null =
+    group === "check" || group === "owes" || group === "unpaid"
+      ? { label: "Got the money", act: () => markPaid(true), disabled: noSpot }
+      : group === "waitlisted"
+        ? { label: "Give them a spot", act: () => change("registered"), disabled: noSpot }
+        : group === "cancelled"
+          ? { label: "Put them back", act: () => change(putBackTo), disabled }
+          : null;
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        {status === "waitlisted" && (
-          <Button disabled={disabled} onClick={() => change("registered")}>
-            {spinner}
-            {busy && !step ? "Saving…" : "Mark paid"}
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        {main && (
+          <Button className="col-span-2" disabled={main.disabled} onClick={main.act}>
+            {waiting && <LoaderCircleIcon className="animate-spin" aria-hidden />}
+            {waiting ? "Saving…" : main.label}
           </Button>
         )}
-        {status === "registered" && (
-          <Button variant="outline" disabled={disabled} onClick={() => open("unpay")}>
+        {group === "check" && (
+          <Button variant="outline" disabled={disabled} onClick={() => open("missing")}>
+            Can&apos;t find it
+          </Button>
+        )}
+        {(group === "owes" || group === "unpaid") && reminder && (
+          <Button asChild variant="outline" className="col-span-2">
+            <a href={reminder.href}>
+              <MessageSquareTextIcon aria-hidden />
+              {reminder.toParent ? "Remind their parent" : "Remind them"}
+            </a>
+          </Button>
+        )}
+        {group === "unpaid" && (
+          <Button variant="outline" disabled={noSpot} onClick={() => change("registered")}>
+            Give a spot
+          </Button>
+        )}
+        {group === "owes" && (
+          <Button variant="outline" disabled={disabled} onClick={() => open("takeBack")}>
+            Take back spot
+          </Button>
+        )}
+        {group === "paid" && (
+          <Button variant="outline" disabled={disabled} onClick={() => markPaid(false)}>
             Not paid after all
           </Button>
         )}
-        {status === "cancelled" ? (
-          <>
-            <Button variant="outline" disabled={disabled} onClick={() => change("waitlisted")}>
-              {spinner}
-              {busy && !step ? "Saving…" : "Put back on the waitlist"}
-            </Button>
-            <Button
-              variant="outline"
-              className="text-destructive hover:text-destructive"
-              disabled={disabled}
-              onClick={() => open("delete")}
-            >
-              Delete for good
-            </Button>
-          </>
-        ) : (
-          <Button
-            variant="outline"
-            className="text-destructive hover:text-destructive"
-            disabled={disabled}
-            onClick={() => open("cancel")}
-          >
-            Cancel sign-up
-          </Button>
-        )}
+        <Button
+          variant="outline"
+          className={cn("text-destructive hover:text-destructive", alone && "col-span-2")}
+          disabled={disabled}
+          onClick={() => open(group === "cancelled" ? "delete" : "cancel")}
+        >
+          {group === "cancelled" ? "Delete for good" : "Cancel sign-up"}
+        </Button>
       </div>
 
+      {full && (
+        <p className="text-sm text-muted-foreground">
+          Every spot is taken. Free one up, or raise the number of spots in Settings.
+        </p>
+      )}
       {!step && alert}
       <p role="status" className="flex items-center gap-2 text-sm empty:hidden">
         {done && (
@@ -176,7 +222,7 @@ export function PersonActions({
                   </Button>
                 </SheetClose>
                 <Button
-                  variant={step === "unpay" ? "default" : "destructive"}
+                  variant={step === "cancel" || step === "delete" ? "destructive" : "default"}
                   disabled={disabled}
                   onClick={shown.act}
                 >

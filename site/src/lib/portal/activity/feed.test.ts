@@ -659,17 +659,29 @@ describe("sign-ups", () => {
   it("says where a sign-up went, and links to it", () => {
     const link = { href: `/forms/person/${ID}`, label: "Open sign-up" };
     expect(entryOf(moved("waitlisted", "registered"))).toMatchObject({
-      title: "Sign-up marked paid",
+      title: "Sign-up given a spot",
       subject: null,
-      icon: "paid",
+      icon: "approved",
       link,
     });
-    expect(entryOf(moved("registered", "waitlisted"))).toMatchObject({
-      title: "Sign-up moved back to the waitlist",
-      icon: "undo",
-      link,
-    });
+    expect(entryOf(moved("cancelled", "waitlisted"))).toMatchObject({ title: "Sign-up moved to the waitlist", link });
+    expect(entryOf(moved("registered", "unpaid"))).toMatchObject({ title: "Sign-up moved to Not paid", icon: "undo" });
     expect(entryOf(moved("waitlisted", "cancelled"))).toMatchObject({ title: "Sign-up cancelled", icon: "cancelled" });
+  });
+
+  it("says when money was marked in or not, and that it can come with a spot", () => {
+    const at = "2026-10-02T17:00:00Z";
+    const paid = (changes: FeedRow["changes"]) => signUp({ action: "registration.updated", changes });
+    const both = paid({ status: { from: "unpaid", to: "registered" }, paid_at: { from: null, to: at } });
+    expect(entryOf(both)).toMatchObject({ title: "Sign-up marked paid", icon: "paid" });
+    expect(eventChanges(both)).toEqual([
+      { label: "Status", from: "Not paid", to: "Has a spot" },
+      { label: "Paid", from: "No", to: "Yes" },
+    ]);
+    expect(entryOf(paid({ paid_at: { from: at, to: null } }))).toMatchObject({
+      title: "Sign-up marked not paid",
+      icon: "undo",
+    });
   });
 
   it("has no link once a sign-up is deleted", () => {
@@ -681,8 +693,10 @@ describe("sign-ups", () => {
   it("shows what changed in an event's sign-up settings", () => {
     const changes = {
       is_open: { from: false, to: true },
-      spots: { from: 40, to: 45 },
+      spots: { from: 40, to: null },
       closes_on: { from: null, to: "2027-02-14" },
+      price_cents: { from: null, to: 4000 },
+      ask_food: { from: true, to: false },
     };
     const event = signUp({ action: "event_signup.updated", changes });
     expect(entryOf(event)).toMatchObject({
@@ -691,8 +705,10 @@ describe("sign-ups", () => {
     });
     expect(eventChanges(event)).toEqual([
       { label: "Sign-ups", from: "Off", to: "On" },
-      { label: "Spots", from: "40", to: "45" },
+      { label: "Spots", from: "40", to: "No limit" },
+      { label: "Price", from: "None", to: "$40.00" },
       { label: "Last day", from: "None", to: "Feb 14, 2027" },
+      { label: "Asks about food", from: "Yes", to: "No" },
     ]);
   });
 });

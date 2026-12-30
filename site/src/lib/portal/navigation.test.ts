@@ -60,6 +60,9 @@ describe("pageLabel", () => {
     expect(pageLabel(`/forms/${ID}`)).toBe("Forms");
     expect(pageLabel(`/forms/${ID}/settings`)).toBe("Sign-up settings");
     expect(pageLabel(`/forms/person/${ID}`)).toBe("Sign-up");
+    expect(pageLabel(`/forms/person/${ID}/edit`)).toBe("Edit answers");
+    expect(pageLabel(`/forms/${ID}/add`)).toBe("Add someone");
+    expect(pageLabel(`/forms/${ID}/print`)).toBe("Print list");
   });
 
   it("falls back to Back", () => {

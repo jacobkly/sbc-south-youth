@@ -273,51 +273,91 @@ cross join (values
 
 select set_config('request.jwt.claims', '', false);
 
--- Sign-ups for the retreat, entered as the owner: 12 spots, three of them
--- paid for, five people waiting to pay, and one who can't come. They come
--- through the site's own function, so its checks run on them too.
+-- Sign-ups for the retreat, which costs $40 and has 5 spots. Two people have
+-- paid, two say they did, one owes cash, one is on the waitlist, two haven't
+-- said how they're paying, and one can't come. They come through the site's
+-- own functions, so its checks run on them too.
 select set_config(
   'request.jwt.claims', '{"sub": "00000000-0000-4000-8000-5eed0000a001", "role": "authenticated", "aal": "aal2"}', false
 );
 
-insert into site.event_signups (event_id, is_open, min_age, spots, how_to_pay) values (
-  '00000000-0000-4000-8000-5eed0000e003', true, 15, 12,
+insert into site.event_signups (event_id, is_open, min_age, spots, price_cents, how_to_pay) values (
+  '00000000-0000-4000-8000-5eed0000e003', true, 15, 5, 4000,
   'Send $40 to $example-youth. This one is made up, so don''t send anything.'
 );
 
-select site.submit_registration(
-  '00000000-0000-4000-8000-5eed0000e003',
-  jsonb_build_object(
-    'first_name', p.first_name, 'last_name', 'Example', 'phone', '555-555-01' || p.n,
-    'email', p.email, 'is_minor', p.minor,
-    'guardian_name', 'Parent of ' || p.first_name, 'guardian_phone', '555-555-02' || p.n, 'guardian_agreed', true,
-    'emergency_name', 'Aunt of ' || p.first_name, 'emergency_phone', '555-555-03' || p.n,
-    'food_note', p.food
-  ),
-  repeat('a', 64)
-)
-from (values
-  (10, 'Maya', 'maya@example.test', true, 'No peanuts, please.'),
-  (11, 'Leo', null, true, null),
-  (12, 'Nadia', 'nadia@example.test', false, null),
-  (13, 'Owen', null, true, null),
-  (14, 'Priya', null, false, 'I don''t eat meat.'),
-  (15, 'Theo', 'theo@example.test', true, null),
-  (16, 'Lena', null, false, null),
-  (17, 'Marcus', null, true, null),
-  (18, 'Ivy', 'ivy@example.test', true, null)
-) as p (n, first_name, email, minor, food);
+select set_config('request.jwt.claims', '', false);
+
+do $$
+declare
+  p record;
+  v_keys jsonb := '{}';
+begin
+  -- Everyone signs up before anyone pays, while there's still room.
+  for p in
+    select *
+    from (values
+      (10, 'Maya', 'maya@example.test', true, 'No peanuts, please.'),
+      (11, 'Leo', null, true, null),
+      (12, 'Nadia', 'nadia@example.test', false, null),
+      (13, 'Owen', null, true, null),
+      (14, 'Priya', null, false, 'I don''t eat meat.'),
+      (15, 'Theo', 'theo@example.test', true, null),
+      (16, 'Lena', null, false, null),
+      (17, 'Marcus', null, true, null),
+      (18, 'Ivy', 'ivy@example.test', true, null)
+    ) as v (n, first_name, email, minor, food)
+    order by n
+  loop
+    v_keys := v_keys || jsonb_build_object(p.first_name, site.submit_registration(
+      '00000000-0000-4000-8000-5eed0000e003',
+      jsonb_build_object(
+        'first_name', p.first_name, 'last_name', 'Example', 'phone', '555-555-01' || p.n,
+        'email', p.email, 'is_minor', p.minor,
+        'guardian_name', 'Parent of ' || p.first_name, 'guardian_phone', '555-555-02' || p.n, 'guardian_agreed', true,
+        'emergency_name', 'Aunt of ' || p.first_name, 'emergency_phone', '555-555-03' || p.n,
+        'food_note', p.food
+      ),
+      repeat('a', 64)
+    ) ->> 'key');
+  end loop;
+
+  -- Lena is last, once every spot is taken.
+  for p in
+    select *
+    from (values
+      (1, 'Maya', 'cash_app', 'Maya''s Mom'),
+      (2, 'Leo', 'cash', null),
+      (3, 'Nadia', 'zelle', 'Nadia Example'),
+      (4, 'Owen', 'cash_app', 'Owen''s Dad'),
+      (5, 'Theo', 'cash', null),
+      (6, 'Lena', 'cash', null)
+    ) as v (n, first_name, method, payer)
+    order by n
+  loop
+    perform site.choose_payment(
+      v_keys ->> p.first_name, p.method::site.pay_method, p.payer, repeat('a', 64)
+    );
+  end loop;
+end;
+$$;
 
 -- They all arrived in one transaction, so spread them out for the list's order.
 update site.registrations r
 set created_at = now() - make_interval(hours => 5 * (19 - right(r.phone, 2)::integer))
 where r.event_id = '00000000-0000-4000-8000-5eed0000e003';
 
-select site.set_registration_status(r.id, p.status::site.registration_status)
-from (values ('Maya', 'registered'), ('Leo', 'registered'), ('Owen', 'registered'), ('Priya', 'cancelled'))
-  as p (first_name, status)
-join site.registrations r
-  on r.event_id = '00000000-0000-4000-8000-5eed0000e003' and r.first_name = p.first_name;
+select set_config(
+  'request.jwt.claims', '{"sub": "00000000-0000-4000-8000-5eed0000a001", "role": "authenticated", "aal": "aal2"}', false
+);
+
+select site.set_registration_paid(r.id, true)
+from site.registrations r
+where r.event_id = '00000000-0000-4000-8000-5eed0000e003' and r.first_name in ('Maya', 'Leo');
+
+select site.set_registration_status(r.id, 'cancelled')
+from site.registrations r
+where r.event_id = '00000000-0000-4000-8000-5eed0000e003' and r.first_name = 'Priya';
 
 select set_config('request.jwt.claims', '', false);
 

@@ -10,7 +10,7 @@ import { getCurrentUser } from "@/lib/portal/auth/current-user";
 import { whenLabel } from "@/lib/portal/events/list";
 import { hasRole } from "@/lib/portal/roles";
 import { signUpsHref } from "@/lib/portal/sign-ups/list";
-import { countRegistered, loadEventSettings } from "@/lib/portal/sign-ups/queries";
+import { countTaken, loadEventSettings } from "@/lib/portal/sign-ups/queries";
 import { settingsValues } from "@/lib/portal/sign-ups/settings";
 
 export const metadata: Metadata = { title: "Sign-up settings" };
@@ -21,7 +21,7 @@ export default async function SignUpSettingsPage({ params }: PageProps<"/portal/
   const found = await loadEventSettings((await params).eventId);
   if (!found) notFound();
   const { event, settings } = found;
-  const taken = settings ? await countRegistered(event.id) : 0;
+  const taken = settings ? await countTaken(event.id) : 0;
   const readOnly = readPortalEnv().appEnv === "staging";
 
   return (

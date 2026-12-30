@@ -51,11 +51,11 @@ export async function AppShell({ children }: { children: ReactNode }) {
  */
 export function ShellLayout({ user, staging, children }: { user: NavUser; staging: boolean; children: ReactNode }) {
   return (
-    <div className="min-h-dvh rail:pl-22 wide:pl-68">
+    <div className="min-h-dvh rail:pl-22 wide:pl-68 print:p-0!">
       <NavProvider user={user}>
         <PortalNav user={user} />
         <RefreshOnHistory />
-        <main className="@container/main mx-auto w-full max-w-[clamp(80rem,68vw,140rem)] px-5 pt-3 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-8 rail:py-8 wide:px-10 wide:py-10">
+        <main className="@container/main mx-auto w-full max-w-[clamp(80rem,68vw,140rem)] px-5 pt-3 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-8 rail:py-8 wide:px-10 wide:py-10 print:max-w-none! print:p-0!">
           {staging && <StagingBanner />}
           {children}
         </main>

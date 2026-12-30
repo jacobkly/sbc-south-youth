@@ -26,6 +26,8 @@ update public.users set roles = '{site_messages}', is_active = false where id = 
 
 -- An empty outbox and history, so the alerts and triage below are the only
 -- ones.
+delete from site.messages;
+delete from site.form_rate_limits;
 delete from public.email_log;
 delete from public.activity_log;
 

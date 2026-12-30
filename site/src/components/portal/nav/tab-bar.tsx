@@ -37,7 +37,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-0.5rem))] rail:hidden wide:hidden typing:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-0.5rem))] rail:hidden wide:hidden typing:hidden print:hidden!"
     >
       <ul className="pointer-events-auto mx-auto flex max-w-md items-center rounded-full border bg-popover p-1 shadow-lg shadow-black/10 dark:shadow-black/40">
         {nav.tabs.left.map((item) => (

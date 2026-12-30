@@ -29,8 +29,11 @@ const RECORD_LABELS: [RegExp, string][] = [
   [/^\/messages\/[^/]+$/, "Message"],
   [/^\/people\/[^/]+$/, "Person"],
   [/^\/forms\/person\/[^/]+$/, "Sign-up"],
+  [/^\/forms\/person\/[^/]+\/edit$/, "Edit answers"],
   [/^\/forms\/[^/]+$/, "Forms"],
   [/^\/forms\/[^/]+\/settings$/, "Sign-up settings"],
+  [/^\/forms\/[^/]+\/add$/, "Add someone"],
+  [/^\/forms\/[^/]+\/print$/, "Print list"],
 ];
 
 /** Everything else on this host, like sign-in and the draft preview, isn't a page to go back to. */
