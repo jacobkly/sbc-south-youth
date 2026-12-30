@@ -46,7 +46,7 @@ It's one band, drawn as SVG in `src/components/site/ribbon.tsx`, in hundredths o
 
 ## Motion
 
-A press shrinks a button a little, and a field that shows up after a choice rises into place. That's all. Both stop when the phone asks for less motion.
+A press shrinks a button a little, and a field that shows up after a choice rises into place. The top bar slides away going down the page and back going up. That's all. A photo further down fades in over a faint mark. If the next page takes a moment, our mark shows on a dark screen until it's there, and never on a quick one. They all stop when the phone asks for less motion.
 
 ## Words
 

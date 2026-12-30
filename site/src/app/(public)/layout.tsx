@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { PageLoading } from "@/components/site/page-loading";
 import { SiteDocument, siteViewport } from "@/components/site/site-document";
 import { site } from "@/content/site";
 import { isIndexable } from "@/lib/indexing";
@@ -29,5 +30,10 @@ export const viewport: Viewport = siteViewport;
 
 // The public site's root layout. The leader portal has its own in (portal).
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  return <SiteDocument>{children}</SiteDocument>;
+  return (
+    <SiteDocument>
+      {children}
+      <PageLoading />
+    </SiteDocument>
+  );
 }

@@ -1,0 +1,45 @@
+.cover {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-out;
+}
+
+.cover[data-on] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mark {
+  width: 4.5rem;
+  fill: var(--text);
+}
+
+.ribbon {
+  fill: var(--accent);
+}
+
+.cover[data-on] .mark {
+  animation: breathe 900ms ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover {
+    transition: none;
+  }
+
+  .cover[data-on] .mark {
+    animation: none;
+  }
+}

@@ -14,6 +14,25 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: opacity 400ms ease-out;
+}
+
+.photo img[data-waiting] {
+  opacity: 0;
+}
+
+.waiting {
+  position: absolute;
+  inset: 0;
+  width: 2.5rem;
+  margin: auto;
+  opacity: 0.15;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo img {
+    transition: none;
+  }
 }
 
 /* Photos ease toward you a little as they pass. */

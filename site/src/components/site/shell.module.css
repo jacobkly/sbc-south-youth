@@ -26,15 +26,48 @@
   left: 0;
 }
 
+/* Follows the page without taking any room. Not fixed: the page's own width would hold that in place. */
 .header {
-  position: absolute;
+  position: sticky;
   z-index: 5;
+  top: 0;
+  height: 0;
+}
+
+.bar {
+  position: absolute;
   inset: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: calc(1rem + env(safe-area-inset-top)) var(--gutter) 1rem;
   font-weight: 500;
+  transition: translate 250ms var(--ease-out-soft);
+}
+
+/* Clear over the top of the page, solid over anything else. */
+.bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity 250ms var(--ease-out-soft);
+}
+
+.header[data-bar="hidden"] .bar {
+  translate: 0 -100%;
+}
+
+.header[data-bar="shown"] .bar::before {
+  opacity: 1;
+}
+
+/* Turns solid once it's out of sight, so it's ready to come back. */
+.header[data-bar="hidden"] .bar::before {
+  opacity: 1;
+  transition: opacity 0s 250ms;
 }
 
 .logo {
@@ -187,6 +220,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bar,
+  .bar::before,
+  .header[data-bar="hidden"] .bar::before {
+    transition: none;
+  }
+
   .menu[open] {
     animation: none;
   }

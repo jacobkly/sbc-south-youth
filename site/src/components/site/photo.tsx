@@ -8,6 +8,8 @@ import roomSmall from "@/assets/art/room-sm.webp";
 import sunday from "@/assets/art/sunday.webp";
 import sundaySmall from "@/assets/art/sunday-sm.webp";
 import type { Photo as PhotoData } from "@/lib/content/types";
+import { LogoMark } from "./logo";
+import { PhotoImage } from "./photo-image";
 import s from "./photo.module.css";
 
 /** Drawn scenes that hold a photo's place until the portal has a real one. */
@@ -44,17 +46,9 @@ export function Photo({
 
   return (
     <div className={`${s.photo} ${className}`}>
-      {/* Every photo already comes in a phone size and a large one, so nothing goes through the image optimizer. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={source.src}
-        srcSet={source.srcSet}
-        sizes={sizes}
-        alt={source.alt}
-        loading={eager ? "eager" : "lazy"}
-        fetchPriority={eager ? "high" : undefined}
-        decoding="async"
-      />
+      {/* Holds the place until the photo covers it. */}
+      {!eager && <LogoMark className={s.waiting} />}
+      <PhotoImage src={source.src} srcSet={source.srcSet} sizes={sizes} alt={source.alt} eager={eager} />
     </div>
   );
 }
