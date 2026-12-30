@@ -2,7 +2,7 @@ import { MailIcon, MessageSquareTextIcon, PhoneIcon } from "lucide-react";
 import { Button } from "@/components/portal/ui/button";
 import { phoneHref } from "@/lib/portal/messages/list";
 
-const BUTTON = "h-11 min-w-0 flex-1 px-3 sm:flex-none sm:px-5";
+const BUTTON = "min-w-0 flex-1 px-3 sm:flex-none sm:px-5";
 
 /** A mailto link that keeps the address as one, even with ? or & in it. */
 function mailtoHref(email: string): string {

@@ -1,3 +1,5 @@
+import { Busy } from "@/components/portal/loading/page-skeletons";
+import { SectionHeading } from "@/components/portal/nav/section-heading";
 import { PostKinds } from "@/components/portal/posts/post-kinds";
 import { Skeleton } from "@/components/portal/ui/skeleton";
 
@@ -5,25 +7,24 @@ import { Skeleton } from "@/components/portal/ui/skeleton";
 export default function CalendarLoading() {
   return (
     <div className="space-y-8">
-      <div className="flex items-start justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Posts</h1>
-          <p className="text-muted-foreground">Turn off a Friday with no youth. The site’s calendar shows it right away.</p>
-        </div>
-        <Skeleton className="h-11 w-24 shrink-0" />
+      <SectionHeading quiet />
+      <div className="space-y-2">
+        <PostKinds current="/calendar" />
+        <p className="text-sm text-muted-foreground">Turn off a Friday with no youth. The site’s calendar shows it right away.</p>
       </div>
-      <PostKinds current="/calendar" />
-      <div className="space-y-3">
-        <Skeleton className="h-6 w-28" />
-        <ul className="divide-y rounded-xl border bg-card" aria-busy="true" aria-label="Loading">
-          {[0, 1, 2, 3].map((row) => (
-            <li key={row} className="flex min-h-15 items-center justify-between px-4">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-5 w-8" />
-            </li>
-          ))}
-        </ul>
-      </div>
+      <Busy label="Loading" className="grid gap-12 space-y-0 @2xl/main:grid-cols-2 @2xl/main:gap-16 @5xl/main:grid-cols-3">
+        {[0, 1, 2].map((month) => (
+          <div key={month} className="space-y-4">
+            <Skeleton className="h-8 w-32" />
+            {[0, 1, 2, 3].map((night) => (
+              <div key={night} className="flex min-h-12 items-center justify-between">
+                <Skeleton className="h-5 w-24" />
+                <Skeleton className="h-6 w-11 rounded-full" />
+              </div>
+            ))}
+          </div>
+        ))}
+      </Busy>
     </div>
   );
 }

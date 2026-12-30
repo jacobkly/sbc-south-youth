@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { CircleAlertIcon, CircleCheckIcon, SearchIcon, TriangleAlertIcon } from "lucide-react";
+import { cn } from "cn";
+import { CHECK_ROW, OPTION_TILE } from "@/components/portal/choices";
 import { describedBy, FormField } from "@/components/portal/form-field";
+import { ROW_BUTTON, ROW_DETAIL, ROW_TITLE } from "@/components/portal/rows";
 import { Alert, AlertDescription, AlertTitle } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
 import { Checkbox } from "@/components/portal/ui/checkbox";
@@ -32,12 +35,6 @@ const FIELD_IDS: Record<keyof InviteErrors, string> = {
   adult: "invite-adult",
 };
 const PAYEE_CHOOSE_ID = "invite-payee-choose";
-
-/** A tappable row in a list of checkboxes or radio buttons, with room for a description. */
-const OPTION_ROW = "min-h-11 cursor-pointer items-start gap-3 px-4 py-3 font-normal leading-snug";
-const PAYEE_BUTTON =
-  "flex min-h-11 w-full min-w-0 flex-col items-start justify-center rounded-lg px-2 py-2 text-left outline-none " +
-  "hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /**
  * Invites someone with a name, an email, and the roles they need. A
@@ -161,7 +158,7 @@ export function InviteForm({ payees, readOnly }: { payees: OpenPayee[]; readOnly
           submit();
         }}
       >
-        <fieldset disabled={readOnly || pending} className="min-w-0 space-y-6">
+        <fieldset disabled={readOnly || pending} className="min-w-0 space-y-7">
           <FormField id={FIELD_IDS.fullName} label="Name" error={errors.fullName}>
             <Input
               id={FIELD_IDS.fullName}
@@ -214,12 +211,12 @@ export function InviteForm({ payees, readOnly }: { payees: OpenPayee[]; readOnly
               role="group"
               aria-labelledby="invite-roles-label"
               aria-describedby={describedBy("invite-roles", errors.roles, true)}
-              className="divide-y overflow-hidden rounded-xl border bg-card"
+              className="space-y-1"
             >
               {INVITE_ROLES.map((role) => {
                 const id = `invite-role-${role}`;
                 return (
-                  <Label key={role} htmlFor={id} className={OPTION_ROW}>
+                  <Label key={role} htmlFor={id} className={CHECK_ROW}>
                     <Checkbox
                       id={id}
                       className="mt-0.5"
@@ -236,7 +233,7 @@ export function InviteForm({ payees, readOnly }: { payees: OpenPayee[]; readOnly
                       }}
                     />
                     <span className="min-w-0 space-y-0.5">
-                      <span id={`${id}-title`} className="block text-base font-medium desktop:text-sm">
+                      <span id={`${id}-title`} className="block text-base font-medium">
                         {ROLE_LABELS[role]}
                       </span>
                       <span id={`${id}-description`} className="block text-sm text-muted-foreground">
@@ -268,7 +265,7 @@ export function InviteForm({ payees, readOnly }: { payees: OpenPayee[]; readOnly
           )}
 
           <div className="space-y-2">
-            <Label htmlFor={FIELD_IDS.adult} className="min-h-11 cursor-pointer items-start gap-3 py-1 font-normal">
+            <Label htmlFor={FIELD_IDS.adult} className={CHECK_ROW}>
               <Checkbox
                 id={FIELD_IDS.adult}
                 className="mt-0.5"
@@ -281,8 +278,8 @@ export function InviteForm({ payees, readOnly }: { payees: OpenPayee[]; readOnly
                   clearError("adult");
                 }}
               />
-              <span className="min-w-0 space-y-0.5 leading-snug">
-                <span id={`${FIELD_IDS.adult}-title`} className="block text-base font-medium desktop:text-sm">
+              <span className="min-w-0 space-y-0.5">
+                <span id={`${FIELD_IDS.adult}-title`} className="block text-base font-medium">
                   They&apos;re 18 or older
                 </span>
                 <span id={`${FIELD_IDS.adult}-hint`} className="block text-sm text-muted-foreground">
@@ -297,7 +294,7 @@ export function InviteForm({ payees, readOnly }: { payees: OpenPayee[]; readOnly
             )}
           </div>
 
-          <Button type="submit" className="h-11 w-full px-6 sm:w-auto">
+          <Button type="submit" size="lg" className="w-full">
             {pending ? "Sending…" : "Send invite"}
           </Button>
         </fieldset>
@@ -334,9 +331,9 @@ function PayeeField({
         onValueChange={(value) => onModeChange(value as "new" | "existing")}
         aria-labelledby="invite-payee-label"
         aria-describedby={describedBy("invite-payee", error)}
-        className="gap-0 divide-y overflow-hidden rounded-xl border bg-card"
+        className="gap-2.5"
       >
-        <Label htmlFor="invite-payee-new" className={OPTION_ROW}>
+        <Label htmlFor="invite-payee-new" className={cn(OPTION_TILE, "items-start py-3")}>
           <RadioGroupItem
             id="invite-payee-new"
             value="new"
@@ -345,7 +342,7 @@ function PayeeField({
             aria-describedby="invite-payee-new-description"
           />
           <span className="min-w-0 space-y-0.5">
-            <span id="invite-payee-new-title" className="block text-base font-medium desktop:text-sm">
+            <span id="invite-payee-new-title" className="block text-base font-medium">
               New payee
             </span>
             <span id="invite-payee-new-description" className="block text-sm text-muted-foreground">
@@ -357,11 +354,8 @@ function PayeeField({
         </Label>
 
         {payees.length > 0 && (
-          <div className="space-y-3 px-4 py-3">
-            <Label
-              htmlFor="invite-payee-existing"
-              className="cursor-pointer items-start gap-3 font-normal leading-snug"
-            >
+          <div className="space-y-3">
+            <Label htmlFor="invite-payee-existing" className={cn(OPTION_TILE, "items-start py-3")}>
               <RadioGroupItem
                 id="invite-payee-existing"
                 value="existing"
@@ -370,7 +364,7 @@ function PayeeField({
                 aria-describedby="invite-payee-existing-description"
               />
               <span className="min-w-0 space-y-0.5">
-                <span id="invite-payee-existing-title" className="block text-base font-medium desktop:text-sm">
+                <span id="invite-payee-existing-title" className="block text-base font-medium">
                   Existing payee
                 </span>
                 <span id="invite-payee-existing-description" className="block text-sm text-muted-foreground">
@@ -379,9 +373,9 @@ function PayeeField({
               </span>
             </Label>
             {mode === "existing" && (
-              <div className="flex min-w-0 items-center gap-3 pl-7">
+              <div className="flex min-w-0 items-center gap-3">
                 {payee && (
-                  <p className="min-w-0 flex-1 truncate text-sm">
+                  <p className="min-w-0 flex-1 truncate">
                     <span className="font-medium">{payee.full_name}</span>
                     {payee.email && <span className="text-muted-foreground"> · {payee.email}</span>}
                   </p>
@@ -391,7 +385,6 @@ function PayeeField({
                   id={PAYEE_CHOOSE_ID}
                   type="button"
                   variant="outline"
-                  className="h-11 px-4"
                   aria-invalid={error ? true : undefined}
                   onClick={() => setPicking(true)}
                 >
@@ -448,20 +441,19 @@ function PayeePicker({
       }}
     >
       <ResponsiveSheetContent
-        className="p-4"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           returnFocus.current?.focus();
         }}
       >
-        <SheetHeader className="p-0 pr-12">
+        <SheetHeader>
           <SheetTitle>Choose a payee</SheetTitle>
           <SheetDescription>Only payees that aren&apos;t linked to anyone are here.</SheetDescription>
         </SheetHeader>
 
-        <div className="relative">
+        <div className="relative mx-5">
           <SearchIcon
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
             aria-hidden
           />
           <Input
@@ -473,23 +465,23 @@ function PayeePicker({
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            className="pl-9"
+            className="pl-11"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
 
         {shown.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground" role="status">
+          <p className="px-5 py-6 text-muted-foreground" role="status">
             No payees match &ldquo;{query.trim()}&rdquo;.
           </p>
         ) : (
-          <ul className="-mx-2 space-y-0.5" aria-label="Payees">
+          <ul className="px-5" aria-label="Payees">
             {shown.map((row) => (
               <li key={row.id}>
-                <button type="button" className={PAYEE_BUTTON} onClick={() => onPick(row)}>
-                  <span className="w-full truncate text-base font-medium desktop:text-sm">{row.full_name}</span>
-                  {row.email && <span className="w-full truncate text-sm text-muted-foreground">{row.email}</span>}
+                <button type="button" className={cn(ROW_BUTTON, "flex-col items-start justify-center gap-0.5")} onClick={() => onPick(row)}>
+                  <span className={cn("w-full truncate", ROW_TITLE)}>{row.full_name}</span>
+                  {row.email && <span className={cn("w-full truncate", ROW_DETAIL)}>{row.email}</span>}
                 </button>
               </li>
             ))}
@@ -527,13 +519,13 @@ function InviteDone({
   const notSent = emailProblem(result.sent, result.kind === "access" ? "access" : "invite");
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-3 rounded-xl border bg-card p-4 sm:p-6">
-        <CircleCheckIcon className="size-6 text-muted-foreground" aria-hidden />
-        <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+    <div className="space-y-8">
+      <div className="space-y-3">
+        <CircleCheckIcon className="size-8 text-good" aria-hidden />
+        <h2 ref={headingRef} tabIndex={-1} className="section-title outline-none">
           {heading}
         </h2>
-        <p className="text-sm text-muted-foreground">{detail}</p>
+        <p className="text-muted-foreground">{detail}</p>
       </div>
 
       {notSent && (
@@ -553,10 +545,10 @@ function InviteDone({
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button type="button" className="h-11 px-6" onClick={onAnother}>
+        <Button type="button" onClick={onAnother}>
           Invite someone else
         </Button>
-        <Button asChild variant="outline" className="h-11 px-6">
+        <Button asChild variant="outline">
           <Link href="/people">Back to People</Link>
         </Button>
       </div>

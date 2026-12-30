@@ -1,11 +1,11 @@
 "use client";
 
-import { useOptimistic, useTransition, type ReactNode } from "react";
+import { useOptimistic, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDownIcon, HistoryIcon, SearchXIcon } from "lucide-react";
-import { cn } from "cn";
+import { ChevronDownIcon } from "lucide-react";
 import { ActivityFeed } from "@/components/portal/activity/activity-feed";
 import { ActivityFeedSkeleton } from "@/components/portal/activity/activity-skeleton";
+import { EmptyState } from "@/components/portal/empty-state";
 import { Button } from "@/components/portal/ui/button";
 import {
   DropdownMenu,
@@ -77,7 +77,7 @@ export function ActivityView({
     : "Anyone";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-10">
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
         {visible.length > 1 && (
           <FilterMenu
@@ -114,13 +114,13 @@ export function ActivityView({
           />
         )}
         {filtered && (
-          <Button variant="ghost" className="h-10 rounded-full px-3.5" onClick={clear}>
+          <Button variant="ghost" className="px-4" onClick={clear}>
             Clear
           </Button>
         )}
       </div>
 
-      <div aria-busy={pending} className="space-y-4">
+      <div aria-busy={pending} className="space-y-8">
         {switching ? (
           <ActivityFeedSkeleton />
         ) : days.length === 0 ? (
@@ -129,7 +129,7 @@ export function ActivityView({
           <>
             <ActivityFeed days={days} showScope={visible.length > 1 && shown.scope === "all"} />
             {capped && (
-              <p className="text-center text-sm text-balance text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Showing the newest {MAX_ACTIVITY_EVENTS.toLocaleString("en-US")} events. Pick a person or action to
                 see older ones.
               </p>
@@ -137,7 +137,7 @@ export function ActivityView({
             {older && (
               <Button
                 variant="outline"
-                className="h-11 w-full @4xl/main:mx-auto @4xl/main:flex @4xl/main:w-auto @4xl/main:px-8"
+                className="w-full @4xl/main:ml-62 @4xl/main:w-auto @4xl/main:px-8"
                 disabled={loadingMore}
                 onClick={() => navigate({ ...shown, since: older })}
               >
@@ -172,8 +172,8 @@ function FilterMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant={active ? "default" : "outline"}
-          className={cn("h-10 max-w-full rounded-full px-3.5", !active && "bg-card")}
+          variant={active ? "default" : "secondary"}
+          className="max-w-full px-4"
           aria-label={`${label}: ${value}`}
         >
           <span className="truncate">{value}</span>
@@ -182,12 +182,12 @@ function FilterMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-auto max-w-[calc(100vw-2rem)] min-w-48">
         <DropdownMenuRadioGroup value={selected} onValueChange={onSelect}>
-          <DropdownMenuRadioItem value={first.value} className="min-h-10">
+          <DropdownMenuRadioItem value={first.value}>
             {first.label}
           </DropdownMenuRadioItem>
           {rest.length > 0 && <DropdownMenuSeparator />}
           {rest.map((option) => (
-            <DropdownMenuRadioItem key={option.value} value={option.value} className="min-h-10">
+            <DropdownMenuRadioItem key={option.value} value={option.value}>
               <span className="truncate">{option.label}</span>
             </DropdownMenuRadioItem>
           ))}
@@ -212,29 +212,20 @@ function EmptyActivity({
   visible: ActivityScope[];
   onClear: () => void;
 }) {
-  let body: ReactNode;
   if (filtered) {
-    body = (
-      <>
-        <SearchXIcon className="mx-auto size-6 text-muted-foreground" aria-hidden />
-        <p className="font-semibold">Nothing matches these filters</p>
-        <Button variant="outline" className="h-11 px-5" onClick={onClear}>
+    return (
+      <EmptyState id="activity-empty" title="Nothing matches these filters">
+        <Button variant="outline" onClick={onClear}>
           Clear filters
         </Button>
-      </>
-    );
-  } else {
-    body = (
-      <>
-        <HistoryIcon className="mx-auto size-6 text-muted-foreground" aria-hidden />
-        <div className="space-y-1">
-          <p className="font-semibold">No activity yet</p>
-          <p className="text-sm text-balance text-muted-foreground">
-            {visible.length === 1 ? EMPTY_SCOPE_TEXT[visible[0]] : "Changes leaders make show up here."}
-          </p>
-        </div>
-      </>
+      </EmptyState>
     );
   }
-  return <div className="space-y-3 rounded-xl border border-dashed p-6 text-center">{body}</div>;
+  return (
+    <EmptyState
+      id="activity-empty"
+      title="No activity yet"
+      text={visible.length === 1 ? EMPTY_SCOPE_TEXT[visible[0]] : "Changes leaders make show up here."}
+    />
+  );
 }

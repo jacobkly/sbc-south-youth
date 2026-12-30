@@ -104,7 +104,7 @@ export function PersonAccess({
   return (
     <section aria-labelledby="access-heading" className="space-y-4">
       <div className="space-y-1">
-        <h2 id="access-heading" ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">
+        <h2 id="access-heading" ref={heading} tabIndex={-1} className="section-title outline-none">
           Access
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -119,7 +119,7 @@ export function PersonAccess({
       </div>
 
       {(controls.resend || controls.remove || controls.reinstate) && (
-        <div className="divide-y overflow-hidden rounded-xl border bg-card">
+        <div className="divide-y">
           {controls.resend && (
             <AccessRow
               title="Invite"
@@ -128,7 +128,7 @@ export function PersonAccess({
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 w-full sm:w-auto"
+                className="w-full sm:w-auto"
                 disabled={busy}
                 onClick={resend}
               >
@@ -146,7 +146,7 @@ export function PersonAccess({
                 ref={removeButton}
                 type="button"
                 variant="outline"
-                className="h-11 w-full text-destructive hover:text-destructive sm:w-auto"
+                className="w-full text-destructive hover:text-destructive sm:w-auto"
                 disabled={busy}
                 onClick={() => {
                   setMessage(null);
@@ -161,7 +161,7 @@ export function PersonAccess({
           )}
           {controls.reinstate && (
             <AccessRow title="Reinstate" description="They sign in with the same email and password as before.">
-              <Button type="button" className="h-11 w-full sm:w-auto" disabled={busy} onClick={reinstate}>
+              <Button type="button" className="w-full sm:w-auto" disabled={busy} onClick={reinstate}>
                 <RotateCcwIcon aria-hidden />
                 {pending && doing === "reinstate" ? "Reinstating…" : `Reinstate ${first}`}
               </Button>
@@ -179,7 +179,7 @@ export function PersonAccess({
       {message?.kind === "saved" && (
         <div className="space-y-3">
           <p role="status" className="flex items-start gap-2 text-sm text-muted-foreground">
-            <CircleCheckIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-good" aria-hidden />
             {message.text}
           </p>
           {message.warning && (
@@ -206,7 +206,7 @@ export function PersonAccess({
             removed.current = false;
           }}
         >
-          <SheetHeader className="pr-12">
+          <SheetHeader>
             <SheetTitle>Remove {first}&apos;s access?</SheetTitle>
             <SheetDescription asChild>
               <div className="space-y-2">
@@ -216,21 +216,21 @@ export function PersonAccess({
             </SheetDescription>
           </SheetHeader>
           {removeError && (
-            <Alert variant="destructive" className="mx-4 w-auto">
+            <Alert variant="destructive" className="mx-5 w-auto">
               <TriangleAlertIcon />
               <AlertDescription>{removeError}</AlertDescription>
             </Alert>
           )}
-          <div className="flex flex-col-reverse gap-2 px-4 pt-2 desktop:flex-row desktop:justify-end">
+          <div className="flex flex-col-reverse gap-2 px-5 pt-2 desktop:flex-row desktop:justify-end">
             <SheetClose asChild>
-              <Button type="button" variant="outline" className="h-11 desktop:min-w-28" disabled={pending}>
+              <Button type="button" variant="outline" className="desktop:min-w-28" disabled={pending}>
                 Cancel
               </Button>
             </SheetClose>
             <Button
               type="button"
               variant="destructive"
-              className="h-11 desktop:min-w-28"
+              className="desktop:min-w-28"
               disabled={busy}
               onClick={remove}
             >
@@ -253,9 +253,9 @@ function AccessRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-3 p-4 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:space-y-0">
+    <div className="space-y-4 py-5 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:space-y-0">
       <div className="min-w-0 space-y-0.5">
-        <h3 className="font-medium">{title}</h3>
+        <h3 className="text-[1.0625rem] font-semibold">{title}</h3>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       <div className="shrink-0">{children}</div>

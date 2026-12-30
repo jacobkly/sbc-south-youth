@@ -17,11 +17,11 @@ export function AuthPage({
   children: ReactNode;
 }) {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
+    <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-10">
       <div className="w-full max-w-sm">
-        <LogoMark className="mb-6 size-12 rounded-xl" />
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+        <LogoMark className="mb-8 size-12 rounded-xl" />
+        <h1 className="page-title">{title}</h1>
+        <p className="mt-2 text-muted-foreground">{description}</p>
         {children}
         {backToSignIn && (
           <p className="mt-6 text-center text-sm">

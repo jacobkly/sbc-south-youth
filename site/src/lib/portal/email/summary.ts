@@ -190,6 +190,20 @@ export function emailOverview(summary: EmailSummary): EmailOverview {
   };
 }
 
+/**
+ * The Email screen's first line: whether the limits are holding anything
+ * back, or anything went wrong in the last 31 days.
+ */
+export function emailHealth({ note, templates }: EmailOverview): { level: UsageLevel; title: string } {
+  if (note) return { level: note.level, title: "Some emails aren't sending right now" };
+  const problems = templates.flatMap((row) => row.problems).reduce((sum, { emails }) => sum + emails, 0);
+  if (problems === 0) return { level: "ok", title: "Every email is going out" };
+  return {
+    level: "warning",
+    title: `${problems} ${problems === 1 ? "email" : "emails"} had a problem in the last 31 days`,
+  };
+}
+
 const LEVEL_RANK: Record<UsageLevel, number> = { ok: 0, warning: 1, critical: 2 };
 
 export type EmailAlert = { level: Exclude<UsageLevel, "ok">; title: string; text: string };

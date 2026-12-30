@@ -83,7 +83,7 @@ export function RemovePhoto({
 
   return (
     <>
-      <SheetHeader className="pr-12">
+      <SheetHeader>
         <SheetTitle>Take this photo down?</SheetTitle>
         <SheetDescription>
           It comes off the site and its files are deleted. Who took it down and why are kept for 2 years.
@@ -91,7 +91,7 @@ export function RemovePhoto({
       </SheetHeader>
 
       <form
-        className="space-y-4 px-4"
+        className="space-y-6 px-5"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -138,7 +138,7 @@ export function RemovePhoto({
               <SelectTrigger
                 id={REQUEST_ID}
                 aria-describedby={`${REQUEST_ID}-hint`}
-                className="w-full text-base data-[size=default]:h-11 desktop:text-sm"
+                className="w-full text-base"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -163,10 +163,10 @@ export function RemovePhoto({
         )}
 
         <div className="flex flex-col-reverse gap-2 pt-2 desktop:flex-row desktop:justify-end">
-          <Button type="button" variant="outline" className="h-11 px-5" disabled={busy} onClick={onBack}>
+          <Button type="button" variant="outline" disabled={busy} onClick={onBack}>
             Back
           </Button>
-          <Button type="submit" variant="destructive" className="h-11 px-5" disabled={readOnly || busy}>
+          <Button type="submit" variant="destructive" disabled={readOnly || busy}>
             {busy ? <LoaderCircleIcon className="animate-spin" aria-hidden /> : <Trash2Icon aria-hidden />}
             {busy ? "Taking it down…" : "Take it down"}
           </Button>
@@ -200,7 +200,6 @@ export function DeleteFilesButton({ id, readOnly }: { id: string; readOnly: bool
       <Button
         type="button"
         variant="outline"
-        className="h-11 px-4"
         disabled={readOnly || busy}
         onClick={() => void run()}
       >

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailAlert, emailOverview, parseEmailSummary, templateLabel, type EmailSummary } from "./summary";
+import { emailAlert, emailHealth, emailOverview, parseEmailSummary, templateLabel, type EmailSummary } from "./summary";
 
 function summary(overrides: Partial<EmailSummary> = {}): EmailSummary {
   return { day: 0, month: 0, templates: [], warned_at: null, ...overrides };
@@ -202,6 +202,34 @@ describe("templateLabel", () => {
 
   it("shows a template it doesn't know by its name", () => {
     expect(templateLabel("new-thing")).toBe("new-thing");
+  });
+});
+
+describe("emailHealth", () => {
+  const bounced = { template: "invite", status: "bounced" as const, counted: true, emails: 1 };
+
+  it("says every email is going out when nothing went wrong", () => {
+    expect(emailHealth(emailOverview(summary({ day: 3, month: 40 })))).toEqual({
+      level: "ok",
+      title: "Every email is going out",
+    });
+  });
+
+  it("counts the emails that had a problem", () => {
+    expect(emailHealth(emailOverview(summary({ templates: [bounced] }))).title).toBe(
+      "1 email had a problem in the last 31 days",
+    );
+    expect(emailHealth(emailOverview(summary({ templates: [{ ...bounced, emails: 3 }] })))).toEqual({
+      level: "warning",
+      title: "3 emails had a problem in the last 31 days",
+    });
+  });
+
+  it("puts a limit that holds emails back first", () => {
+    expect(emailHealth(emailOverview(summary({ day: 86, templates: [bounced] })))).toEqual({
+      level: "warning",
+      title: "Some emails aren't sending right now",
+    });
   });
 });
 

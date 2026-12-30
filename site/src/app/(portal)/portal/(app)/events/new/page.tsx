@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeftIcon } from "lucide-react";
 import { EventForm } from "@/components/portal/events/event-form";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
-import { Button } from "@/components/portal/ui/button";
+import { BackLink } from "@/components/portal/nav/back-link";
 import { readPortalEnv } from "@/lib/env";
 import { publicSiteUrl } from "@/lib/host";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
@@ -28,15 +26,10 @@ export default async function NewEventPage({ searchParams }: PageProps<"/portal/
   const env = readPortalEnv();
 
   return (
-    <NarrowPage className="space-y-6">
-      <div className="space-y-1">
-        <Button variant="ghost" className="-ml-3 h-11 px-3 text-muted-foreground" asChild>
-          <Link href="/events">
-            <ChevronLeftIcon aria-hidden />
-            Events
-          </Link>
-        </Button>
-        <h1 className="text-2xl font-semibold tracking-tight">{source ? "New event like it" : "New event"}</h1>
+    <NarrowPage className="space-y-8">
+      <div className="space-y-2">
+        <BackLink fallbackHref="/events" fallbackLabel="Events" />
+        <h1 className="page-title">{source ? "New event like it" : "New event"}</h1>
         <p className="text-muted-foreground">
           {source
             ? `The same details as ${source.title}. Pick the days, then publish.`

@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
+import { cn } from "cn";
+import { ROW, ROW_PRESS, ROW_TITLE } from "@/components/portal/rows";
 import { messagePreview, type MessageRow } from "@/lib/portal/messages/list";
 import { when } from "@/lib/portal/posts/list";
 import { MessageBadges } from "./message-badges";
-
-const ROW =
-  "flex min-w-0 items-start gap-3 p-4 outline-none hover:bg-muted/50 " +
-  "focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset";
 
 /** Who has a message or closed it, as the list says it. */
 export type People = { names: ReadonlyMap<string, string>; meId: string };
@@ -34,21 +32,29 @@ function metaLine(message: MessageRow, now: Date, people: People): string {
  */
 export function MessageRows({ messages, now, people }: { messages: MessageRow[]; now: Date; people: People }) {
   return (
-    <ul className="@container divide-y overflow-hidden rounded-xl border bg-card">
+    <ul className="space-y-1">
       {messages.map((message) => (
         <li key={message.id}>
-          <Link href={`/messages/${message.id}`} className={ROW}>
-            <div className="min-w-0 flex-1 space-y-1.5 @3xl:grid @3xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] @3xl:gap-x-6 @3xl:gap-y-1.5 @3xl:space-y-0">
-              <p className="truncate font-medium @3xl:col-start-1 @3xl:row-start-1">{message.name}</p>
-              <p className="line-clamp-2 text-sm break-words text-muted-foreground @3xl:col-start-2 @3xl:row-span-3 @3xl:row-start-1">
+          <Link href={`/messages/${message.id}`} className={cn(ROW, ROW_PRESS, "items-start")}>
+            {message.status === "new" && (
+              <span className="mt-2.5 size-2 shrink-0 rounded-full bg-review">
+                <span className="sr-only">New</span>
+              </span>
+            )}
+            <span className="grid min-w-0 flex-1 gap-y-1 @4xl/main:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] @4xl/main:gap-x-8">
+              <span className={cn("truncate", message.status === "new" ? ROW_TITLE : "text-[1.0625rem] font-medium")}>
+                {message.name}
+              </span>
+              <span className="line-clamp-2 break-words @4xl/main:col-start-2 @4xl/main:row-span-2 @4xl/main:row-start-1">
                 {messagePreview(message)}
-              </p>
-              <p className="text-sm text-muted-foreground @3xl:col-start-1 @3xl:row-start-2">
-                {metaLine(message, now, people)}
-              </p>
-              <MessageBadges message={message} />
-            </div>
-            <ChevronRightIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              </span>
+              <MessageBadges
+                message={message}
+                meta={metaLine(message, now, people)}
+                className="@4xl/main:col-start-1 @4xl/main:row-start-2"
+              />
+            </span>
+            <ChevronRightIcon className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden />
           </Link>
         </li>
       ))}
@@ -74,9 +80,9 @@ export function MessageSection({
   return (
     <section aria-labelledby={`${id}-heading`} className="space-y-3">
       <div className="space-y-1">
-        <h2 id={`${id}-heading`} className="flex items-baseline gap-2 text-lg font-semibold">
+        <h2 id={`${id}-heading`} className="section-title flex items-baseline gap-2">
           {title}
-          <span className="text-sm font-normal text-muted-foreground">{count}</span>
+          <span className="text-base font-normal text-muted-foreground tabular-nums">{count}</span>
         </h2>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>

@@ -1,6 +1,5 @@
-import { CircleCheckIcon } from "lucide-react";
 import { LoadError } from "@/components/portal/load-error";
-import { Badge } from "@/components/portal/ui/badge";
+import { StatusWord } from "@/components/portal/rows";
 import { Skeleton } from "@/components/portal/ui/skeleton";
 import { reportPortalError } from "@/lib/portal/errors";
 import { ERROR_DAYS, type ErrorsOverview } from "@/lib/portal/home/errors";
@@ -12,27 +11,20 @@ import { loadErrors } from "@/lib/portal/home/queries";
  */
 export function ErrorsCard({ overview }: { overview: ErrorsOverview }) {
   if (overview.groups.length === 0) {
-    return (
-      <div className="flex items-start gap-3 rounded-xl border bg-card p-4 text-sm">
-        <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-        <p className="text-muted-foreground">No errors in the last {ERROR_DAYS} days.</p>
-      </div>
-    );
+    return <StatusWord tone="good">No errors in the last {ERROR_DAYS} days</StatusWord>;
   }
 
   return (
-    <div className="space-y-2">
-      <ul className="divide-y rounded-xl border bg-card">
+    <div className="space-y-5">
+      <ul className="space-y-5">
         {overview.groups.map((group) => (
-          <li key={group.id} className="space-y-1 px-4 py-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="font-medium break-words">{group.source}</p>
-              {group.times > 1 && <Badge variant="outline">{group.times} times</Badge>}
-              {group.staging && <Badge variant="secondary">Staging</Badge>}
-            </div>
+          <li key={group.id} className="space-y-1">
+            <p className="font-medium break-words">{group.source}</p>
             <p className="line-clamp-3 text-sm break-words">{group.message}</p>
             <p className="text-sm text-muted-foreground">
               <time dateTime={group.at}>{group.when}</time>
+              {group.times > 1 && <> · {group.times} times</>}
+              {group.staging && <> · Staging</>}
               {group.who && <> · {group.who}</>}
               {group.code && (
                 <>
@@ -51,9 +43,9 @@ export function ErrorsCard({ overview }: { overview: ErrorsOverview }) {
 
 export function ErrorsCardSkeleton() {
   return (
-    <div className="divide-y rounded-xl border bg-card" aria-busy="true" aria-label="Loading errors">
+    <div className="space-y-5" aria-busy="true" aria-label="Loading errors">
       {[0, 1].map((row) => (
-        <div key={row} className="space-y-2 px-4 py-3">
+        <div key={row} className="space-y-2">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-64 max-w-full" />
           <Skeleton className="h-4 w-32" />

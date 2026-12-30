@@ -16,19 +16,19 @@ export default async function EmailPage() {
   if (!me?.roles.includes("owner")) notFound();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <EmailHeader />
 
       {/* On a PC, how much is used on the left, and what went wrong on the right. */}
-      <div className="grid grid-cols-1 gap-8 @4xl/main:grid-cols-2 @4xl/main:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-12 @4xl/main:grid-cols-2 @4xl/main:gap-x-16">
         <Suspense fallback={<EmailUsageSkeleton />}>
           <EmailUsageSections />
         </Suspense>
 
-        <div className="space-y-8">
-          <section aria-labelledby="problems-heading" className="space-y-3">
+        <div className="space-y-12">
+          <section aria-labelledby="problems-heading" className="space-y-5">
             <div className="space-y-1">
-              <h2 id="problems-heading" className="text-lg font-semibold">
+              <h2 id="problems-heading" className="section-title">
                 Recent problems
               </h2>
               <p className="text-sm text-muted-foreground">
@@ -40,9 +40,9 @@ export default async function EmailPage() {
             </Suspense>
           </section>
 
-          <section aria-labelledby="blocked-heading" className="space-y-3">
+          <section aria-labelledby="blocked-heading" className="space-y-5">
             <div className="space-y-1">
-              <h2 id="blocked-heading" className="text-lg font-semibold">
+              <h2 id="blocked-heading" className="section-title">
                 Blocked addresses
               </h2>
               <p className="text-sm text-muted-foreground">

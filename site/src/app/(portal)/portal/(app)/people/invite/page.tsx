@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeftIcon } from "lucide-react";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { BackLink } from "@/components/portal/nav/back-link";
 import { InviteForm } from "@/components/portal/people/invite-form";
-import { Button } from "@/components/portal/ui/button";
 import { readPortalEnv } from "@/lib/env";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
@@ -32,15 +30,10 @@ export default async function InvitePage() {
   const readOnly = readPortalEnv().appEnv === "staging";
 
   return (
-    <NarrowPage className="space-y-6">
-      <div className="space-y-1">
-        <Button variant="ghost" className="-ml-3 h-11 px-3 text-muted-foreground" asChild>
-          <Link href="/people">
-            <ChevronLeftIcon aria-hidden />
-            People
-          </Link>
-        </Button>
-        <h1 className="text-2xl font-semibold tracking-tight">Invite someone</h1>
+    <NarrowPage className="space-y-8">
+      <div className="space-y-2">
+        <BackLink fallbackHref="/people" fallbackLabel="People" />
+        <h1 className="page-title">Invite someone</h1>
         <p className="text-muted-foreground">
           They&apos;ll get an email to set up their account, then sign in with their email and a password.
         </p>

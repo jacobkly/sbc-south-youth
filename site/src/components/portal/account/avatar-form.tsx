@@ -92,7 +92,7 @@ export function AvatarForm({ userId, name, avatarPath }: { userId: string; name:
       : null;
 
   return (
-    <section aria-labelledby="picture-heading" className="flex items-center gap-4">
+    <section aria-labelledby="picture-heading" className="flex items-center gap-5">
       <UserAvatar name={name} path={path} src={draft?.url} className="size-20 text-2xl" />
 
       <div className="min-w-0 flex-1 space-y-2">
@@ -119,14 +119,13 @@ export function AvatarForm({ userId, name, avatarPath }: { userId: string; name:
         <div className="flex flex-wrap gap-2">
           {draft ? (
             <>
-              <Button type="button" className="h-11 px-5" disabled={busy !== null} onClick={() => void save()}>
+              <Button type="button" disabled={busy !== null} onClick={() => void save()}>
                 {busy === "saving" && <LoaderCircleIcon className="animate-spin" aria-hidden />}
                 {busy === "saving" ? "Saving…" : "Save photo"}
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 px-5"
                 disabled={busy !== null}
                 onClick={() => {
                   setDraft(null);
@@ -141,7 +140,7 @@ export function AvatarForm({ userId, name, avatarPath }: { userId: string; name:
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 px-4"
+                className="px-4"
                 disabled={busy !== null}
                 onClick={() => input.current?.click()}
               >
@@ -156,7 +155,7 @@ export function AvatarForm({ userId, name, avatarPath }: { userId: string; name:
                 <Button
                   type="button"
                   variant="ghost"
-                  className="h-11 px-4 text-muted-foreground"
+                  className="px-4 text-muted-foreground"
                   disabled={busy !== null}
                   onClick={() => void remove()}
                 >

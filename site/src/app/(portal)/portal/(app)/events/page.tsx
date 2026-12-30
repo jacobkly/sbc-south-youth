@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarPlusIcon, PlusIcon } from "lucide-react";
+import { EmptyState } from "@/components/portal/empty-state";
 import { EventSection } from "@/components/portal/events/event-list";
+import { SectionHeading } from "@/components/portal/nav/section-heading";
 import { PostKinds } from "@/components/portal/posts/post-kinds";
 import { Button } from "@/components/portal/ui/button";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
@@ -25,44 +26,27 @@ export default async function EventsPage() {
 
   return (
     <div className="space-y-8">
-      <header className="flex items-start justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Posts</h1>
-          <p className="text-muted-foreground">On the site’s Events page, their own pages, and calendars.</p>
-        </div>
-        <Button asChild className="h-11 shrink-0 px-5">
-          <Link href="/events/new">
-            <PlusIcon aria-hidden />
-            New
-          </Link>
-        </Button>
-      </header>
+      <SectionHeading quiet />
 
-      <PostKinds current="/events" />
+      <div className="space-y-2">
+        <PostKinds current="/events" />
+        <p className="text-sm text-muted-foreground">On the site’s Events page, their own pages, and calendars.</p>
+      </div>
 
       {/* On a PC the groups flow down two columns that the browser balances by height. */}
-      <div className="@4xl/main:columns-2 @4xl/main:gap-8">
+      <div className="@4xl/main:columns-2 @4xl/main:gap-16">
         {current.length === 0 && (
-          <section
-            aria-labelledby="empty-heading"
-            className="mb-8 break-inside-avoid space-y-3 rounded-xl border border-dashed p-6 text-center last:mb-0"
+          <EmptyState
+            className="break-inside-avoid pt-0 pb-12"
+            id="empty-heading"
+            title="Nothing coming up"
+            text="Add a retreat, a game night, or anything past the usual weekly nights. It gets its own page, shows on Events, and lands in calendars that subscribe."
           >
-            <CalendarPlusIcon className="mx-auto size-6 text-muted-foreground" aria-hidden />
-            <div className="space-y-1">
-              <h2 id="empty-heading" className="font-semibold">
-                Nothing coming up
-              </h2>
-              <p className="text-sm text-balance text-muted-foreground">
-                Add a retreat, a game night, or anything past the usual weekly nights. It gets its own page, shows on
-                Events, and lands in calendars that subscribe.
-              </p>
-            </div>
-            <Button asChild variant="outline" className="h-11 px-5">
+            <Button asChild>
               <Link href="/events/new">Add an event</Link>
             </Button>
-          </section>
+          </EmptyState>
         )}
-
         <EventSection
           id="coming"
           title="Coming up"

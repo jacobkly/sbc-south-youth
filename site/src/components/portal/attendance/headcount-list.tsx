@@ -2,28 +2,23 @@
 
 import { useRef, useState } from "react";
 import { ChevronRightIcon, CircleCheckIcon } from "lucide-react";
-import { Badge } from "@/components/portal/ui/badge";
+import { cn } from "cn";
+import { ROW, ROW_BUTTON, ROW_DETAIL, ROW_TITLE } from "@/components/portal/rows";
 import { ResponsiveSheetContent } from "@/components/portal/ui/responsive-sheet";
 import { Sheet } from "@/components/portal/ui/sheet";
 import { formatWeekdayDate, type IsoDate } from "@/lib/dates";
 import type { Headcount } from "@/lib/portal/attendance/headcount";
 import { HeadcountEditor } from "./headcount-editor";
 
-const ROW =
-  "flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left outline-none hover:bg-muted/50 " +
-  "focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset";
-
 function Night({ count, today }: { count: Headcount; today: IsoDate }) {
   return (
     <>
       <span className="min-w-0 flex-1 space-y-0.5">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-medium">{formatWeekdayDate(count.night, today)}</span>
-          {count.combined && <Badge variant="secondary">Combined event</Badge>}
-        </span>
-        {count.note && <span className="block text-sm break-words text-muted-foreground">{count.note}</span>}
+        <span className={cn("block", ROW_TITLE)}>{formatWeekdayDate(count.night, today)}</span>
+        {count.combined && <span className={cn("block", ROW_DETAIL)}>Combined event</span>}
+        {count.note && <span className={cn("block break-words", ROW_DETAIL)}>{count.note}</span>}
       </span>
-      <span className="text-lg font-semibold tabular-nums">
+      <span className="text-[1.0625rem] font-semibold tabular-nums">
         {count.total}
         <span className="sr-only"> came</span>
       </span>
@@ -60,11 +55,11 @@ export function HeadcountList({
   }
 
   return (
-    <section aria-labelledby="nights-heading" className="space-y-3">
+    <section aria-labelledby="nights-heading" className="space-y-4">
       <div className="space-y-1">
-        <h2 id="nights-heading" className="flex items-baseline gap-2 text-lg font-semibold">
+        <h2 id="nights-heading" className="section-title flex items-baseline gap-2">
           Every night
-          <span className="text-sm font-normal text-muted-foreground">{counts.length}</span>
+          <span className="text-base font-normal text-muted-foreground tabular-nums">{counts.length}</span>
         </h2>
         <p className="text-sm text-muted-foreground">
           {canEdit ? "Newest first. Tap a night to fix it." : "Newest first."}
@@ -83,13 +78,13 @@ export function HeadcountList({
         </p>
       )}
 
-      <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+      <ul className="@5xl/main:columns-2 @5xl/main:gap-16">
         {counts.map((count) => (
-          <li key={count.id}>
+          <li key={count.id} className="break-inside-avoid">
             {canEdit ? (
               <button
                 type="button"
-                className={ROW}
+                className={ROW_BUTTON}
                 onClick={(event) => {
                   opener.current = event.currentTarget;
                   setDone(null);
@@ -98,10 +93,10 @@ export function HeadcountList({
                 }}
               >
                 <Night count={count} today={today} />
-                <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
               </button>
             ) : (
-              <div className="flex min-w-0 items-center gap-3 px-4 py-3">
+              <div className={ROW}>
                 <Night count={count} today={today} />
               </div>
             )}

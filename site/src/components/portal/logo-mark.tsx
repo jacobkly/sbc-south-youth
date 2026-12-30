@@ -16,7 +16,7 @@ export function LogoMark({ className }: { className?: string }) {
       )}
     >
       {/* Already small, so no resizing needed. */}
-      <Image src={logo} alt="" unoptimized className="h-3/5 w-auto" />
+      <Image src={logo} alt="" unoptimized loading="eager" className="h-3/5 w-auto" />
     </span>
   );
 }

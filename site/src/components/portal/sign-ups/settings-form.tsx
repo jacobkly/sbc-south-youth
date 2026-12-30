@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CircleCheckIcon, LoaderCircleIcon, TriangleAlertIcon } from "lucide-react";
+import { SWITCH_ROW } from "@/components/portal/choices";
 import { describedBy, FormField } from "@/components/portal/form-field";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
@@ -75,20 +76,20 @@ export function SettingsForm({
 
   return (
     <form
-      className="space-y-6"
+      className="space-y-7"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
-      <fieldset disabled={readOnly || busy} className="min-w-0 space-y-6">
+      <fieldset disabled={readOnly || busy} className="min-w-0 space-y-7">
         <Label
           htmlFor="sign-up-open"
-          className="min-h-11 cursor-pointer items-start justify-between gap-3 rounded-xl border bg-card px-4 py-3 leading-snug font-normal"
+          className={SWITCH_ROW}
         >
           <span className="min-w-0 space-y-0.5">
-            <span id="sign-up-open-title" className="block text-base font-medium desktop:text-sm">
+            <span id="sign-up-open-title" className="block text-base font-medium">
               Take sign-ups
             </span>
             <span id="sign-up-open-hint" className="block text-sm text-muted-foreground">
@@ -97,7 +98,6 @@ export function SettingsForm({
           </span>
           <Switch
             id="sign-up-open"
-            className="mt-0.5"
             checked={values.isOpen}
             disabled={readOnly || busy}
             aria-labelledby="sign-up-open-title"
@@ -115,7 +115,6 @@ export function SettingsForm({
           >
             <Input
               id={IDS.spots}
-              className="h-11"
               inputMode="numeric"
               autoComplete="off"
               placeholder="40"
@@ -128,7 +127,6 @@ export function SettingsForm({
           <FormField id={IDS.minAge} label="Youngest age" error={errors.minAge}>
             <Input
               id={IDS.minAge}
-              className="h-11"
               inputMode="numeric"
               autoComplete="off"
               value={values.minAge}
@@ -149,7 +147,6 @@ export function SettingsForm({
           <Input
             id={IDS.closesOn}
             type="date"
-            className="h-11"
             max={lastDay}
             value={values.closesOn}
             aria-invalid={errors.closesOn ? true : undefined}
@@ -182,15 +179,15 @@ export function SettingsForm({
         </Alert>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <Button type="submit" className="h-11 px-5" disabled={readOnly || busy}>
+      <div className="space-y-3">
+        <Button type="submit" size="lg" className="w-full" disabled={readOnly || busy}>
           {busy && <LoaderCircleIcon className="animate-spin" aria-hidden />}
           {busy ? "Saving…" : "Save"}
         </Button>
-        <p role="status" className="flex items-center gap-2 text-sm">
+        <p role="status" className="flex items-center gap-2 text-sm empty:hidden">
           {saved && (
             <>
-              <CircleCheckIcon className="size-4 shrink-0 text-primary" aria-hidden />
+              <CircleCheckIcon className="size-4 shrink-0 text-good" aria-hidden />
               {saved}
             </>
           )}

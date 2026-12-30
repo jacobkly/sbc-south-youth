@@ -43,7 +43,6 @@ export function HeadcountFields({
           type="date"
           max={today}
           required
-          className="h-11"
           value={values.night}
           disabled={disabled}
           aria-invalid={errors.night ? true : undefined}
@@ -60,7 +59,6 @@ export function HeadcountFields({
           enterKeyHint="done"
           maxLength={6}
           required
-          className="h-11"
           value={values.total}
           disabled={disabled}
           aria-invalid={errors.total ? true : undefined}
@@ -68,7 +66,7 @@ export function HeadcountFields({
           onChange={(event) => onChange("total", event.target.value)}
         />
       </FormField>
-      <div className="space-y-4 sm:col-span-2">
+      <div className="space-y-5 sm:col-span-2">
         <FormField
           id={note}
           label="Note"
@@ -81,7 +79,6 @@ export function HeadcountFields({
             autoComplete="off"
             enterKeyHint="done"
             maxLength={MAX_NOTE}
-            className="h-11"
             value={values.note}
             disabled={disabled}
             aria-invalid={errors.note ? true : undefined}
@@ -100,7 +97,7 @@ export function HeadcountFields({
             onCheckedChange={(checked) => onChange("combined", checked === true)}
           />
           <span className="min-w-0 space-y-0.5 leading-snug">
-            <span id={`${combined}-title`} className="block text-base font-medium desktop:text-sm">
+            <span id={`${combined}-title`} className="block text-base font-medium">
               Combined event
             </span>
             <span id={`${combined}-hint`} className="block text-sm text-muted-foreground">

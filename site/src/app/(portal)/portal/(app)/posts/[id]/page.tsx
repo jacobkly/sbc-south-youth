@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeftIcon, RotateCcwIcon } from "lucide-react";
+import { RotateCcwIcon } from "lucide-react";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { BackLink } from "@/components/portal/nav/back-link";
 import { PastHeading } from "@/components/portal/posts/past-heading";
 import { PostActions } from "@/components/portal/posts/post-actions";
 import { PostBadges } from "@/components/portal/posts/post-badges";
 import { PostForm } from "@/components/portal/posts/post-form";
-import { Badge } from "@/components/portal/ui/badge";
+import { StatusWord, type Tone } from "@/components/portal/rows";
 import { Button } from "@/components/portal/ui/button";
 import { readPortalEnv } from "@/lib/env";
 import { publicSiteUrl } from "@/lib/host";
@@ -33,6 +34,13 @@ const STATE_LABELS: Record<PostState, string> = {
   past: "Came down",
 };
 
+const STATE_TONES: Record<PostState, Tone> = {
+  live: "good",
+  scheduled: "review",
+  draft: "muted",
+  past: "muted",
+};
+
 export default async function PostPage({ params }: PageProps<"/portal/posts/[id]">) {
   // The actions check again, and RLS checks after them.
   const me = await getCurrentUser();
@@ -46,28 +54,21 @@ export default async function PostPage({ params }: PageProps<"/portal/posts/[id]
   // Staging shares production's data, so it doesn't change heads-ups.
   const readOnly = env.appEnv === "staging";
 
-  const back = (
-    <Button variant="ghost" className="-ml-3 h-11 px-3 text-muted-foreground" asChild>
-      <Link href="/posts">
-        <ChevronLeftIcon aria-hidden />
-        Posts
-      </Link>
-    </Button>
-  );
+  const back = <BackLink fallbackHref="/posts" fallbackLabel="Posts" />;
 
   // One that's come down stays as it was. Posting it again makes a new one with the same words.
   if (state === "past") {
     return (
-      <NarrowPage className="space-y-6">
+      <NarrowPage className="space-y-8">
         <div className="space-y-2">
-          <div>{back}</div>
+          {back}
           <PastHeading>{post.title}</PastHeading>
           <p className="text-muted-foreground">{whenLabel(post, now)}.</p>
           <PostBadges post={post} />
         </div>
 
         {(post.body || post.link_url) && (
-          <div className="space-y-2 rounded-xl border bg-card p-4">
+          <div className="space-y-2">
             {post.body && <p className="whitespace-pre-line">{post.body}</p>}
             {post.link_url && (
               <p className="text-sm text-muted-foreground">
@@ -78,7 +79,7 @@ export default async function PostPage({ params }: PageProps<"/portal/posts/[id]
         )}
 
         <div className="space-y-2">
-          <Button asChild className="h-11 px-6">
+          <Button asChild>
             <Link href={`/posts/new?from=${post.id}`}>
               <RotateCcwIcon aria-hidden />
               Post it again
@@ -98,10 +99,12 @@ export default async function PostPage({ params }: PageProps<"/portal/posts/[id]
   return (
     <NarrowPage className="space-y-8">
       <div className="space-y-2">
-        <div>{back}</div>
-        <h1 className="text-2xl font-semibold tracking-tight">Edit heads-up</h1>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
-          <Badge variant={state === "live" ? "default" : "outline"}>{STATE_LABELS[state]}</Badge>
+        {back}
+        <h1 className="page-title">Edit heads-up</h1>
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
+          <StatusWord tone={STATE_TONES[state]} hollow={state === "draft"}>
+            {STATE_LABELS[state]}
+          </StatusWord>
           <span>
             {whenLabel(post, now)}.{state === "draft" && " Only leaders see it until it's published."}
           </span>

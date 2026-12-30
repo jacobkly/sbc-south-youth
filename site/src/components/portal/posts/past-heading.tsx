@@ -16,7 +16,7 @@ export function PastHeading({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold tracking-tight text-pretty outline-none">
+    <h1 ref={heading} tabIndex={-1} className="page-title text-pretty outline-none">
       {children}
     </h1>
   );

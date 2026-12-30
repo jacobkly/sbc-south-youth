@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeftIcon } from "lucide-react";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { BackLink } from "@/components/portal/nav/back-link";
 import { PostForm } from "@/components/portal/posts/post-form";
-import { Button } from "@/components/portal/ui/button";
 import { readPortalEnv } from "@/lib/env";
 import { publicSiteUrl } from "@/lib/host";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
@@ -33,15 +31,10 @@ export default async function NewPostPage({ searchParams }: PageProps<"/portal/p
   const { photo, choices } = await loadPostPhotos(null, source?.id ?? null, now);
 
   return (
-    <NarrowPage className="space-y-6">
-      <div className="space-y-1">
-        <Button variant="ghost" className="-ml-3 h-11 px-3 text-muted-foreground" asChild>
-          <Link href="/posts">
-            <ChevronLeftIcon aria-hidden />
-            Posts
-          </Link>
-        </Button>
-        <h1 className="text-2xl font-semibold tracking-tight">{source ? "Post it again" : "New heads-up"}</h1>
+    <NarrowPage className="space-y-8">
+      <div className="space-y-2">
+        <BackLink fallbackHref="/posts" fallbackLabel="Posts" />
+        <h1 className="page-title">{source ? "Post it again" : "New heads-up"}</h1>
         <p className="text-muted-foreground">
           {source
             ? "The same words as before. Check the times, then publish."

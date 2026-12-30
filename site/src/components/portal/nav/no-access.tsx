@@ -17,14 +17,14 @@ export function NoAccess({ email, financesUrl }: { email: string | null; finance
   );
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm space-y-6">
+    <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-10">
+      <div className="w-full max-w-sm space-y-8">
         <LogoMark className="size-12" />
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="page-title">
             {financesUrl ? "Your account is for finances" : "No access"}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground">
             {financesUrl ? (
               <>
                 {you}. This account can submit reimbursements in finances, but it can&apos;t use the portal. If you
@@ -40,14 +40,14 @@ export function NoAccess({ email, financesUrl }: { email: string | null; finance
         </div>
         <div className="space-y-3">
           {financesUrl && (
-            <Button asChild className="h-11 w-full">
+            <Button asChild size="lg" className="w-full">
               <a href={financesUrl}>
                 Go to finances
                 <ArrowRightIcon aria-hidden />
               </a>
             </Button>
           )}
-          <SignOutButton variant="outline" className="h-11 w-full" />
+          <SignOutButton variant="outline" size="lg" className="w-full" />
         </div>
       </div>
     </main>

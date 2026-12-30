@@ -54,29 +54,29 @@ export default async function StartPage({ searchParams }: PageProps<"/portal/sta
 function StartChoices({ destinations, name }: { destinations: Destination[]; name: string }) {
   return (
     <AuthPage title="Where to?" description={`Signed in as ${name}.`}>
-      <ul className="mt-6 space-y-2">
+      <ul className="-mx-3 mt-6 space-y-1">
         {destinations.map((destination) => (
           <li key={destination.key}>
             <DestinationLink
               destination={destination}
-              className="flex min-h-16 items-center gap-3 rounded-xl border bg-card p-3 text-card-foreground shadow-xs outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+              className="group flex min-h-18 items-center gap-4 rounded-2xl px-3 py-3 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
-              <AppTile app={destination.key} className="size-10 rounded-lg" />
+              <AppTile app={destination.key} className="size-12 group-hover:bg-background" />
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block font-medium">{destination.name}</span>
+                <span className="block text-lg font-semibold">{destination.name}</span>
                 <span className="mt-0.5 block text-sm text-muted-foreground">{destination.description}</span>
               </span>
               {destination.key === "site" ? (
-                <ArrowUpRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <ArrowUpRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
               ) : (
-                <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
               )}
             </DestinationLink>
           </li>
         ))}
       </ul>
-      <div className="mt-8 flex justify-center border-t pt-6">
-        <SignOutButton variant="link" className="h-11 text-muted-foreground hover:text-foreground" />
+      <div className="mt-10 flex justify-center">
+        <SignOutButton variant="ghost" className="text-muted-foreground" />
       </div>
     </AuthPage>
   );

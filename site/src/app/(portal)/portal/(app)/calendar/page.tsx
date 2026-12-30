@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PlusIcon, TriangleAlertIcon } from "lucide-react";
+import { TriangleAlertIcon } from "lucide-react";
 import { NightList } from "@/components/portal/calendar/night-list";
+import { SectionHeading } from "@/components/portal/nav/section-heading";
 import { PostKinds } from "@/components/portal/posts/post-kinds";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
-import { Button } from "@/components/portal/ui/button";
 import { todayInLA } from "@/lib/dates";
 import { readPortalEnv } from "@/lib/env";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
@@ -30,20 +29,12 @@ export default async function CalendarPage() {
 
   return (
     <div className="space-y-8">
-      <header className="flex items-start justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Posts</h1>
-          <p className="text-muted-foreground">Turn off a Friday with no youth. The site’s calendar shows it right away.</p>
-        </div>
-        <Button asChild className="h-11 shrink-0 px-5">
-          <Link href="/events/new">
-            <PlusIcon aria-hidden />
-            Event
-          </Link>
-        </Button>
-      </header>
+      <SectionHeading quiet />
 
-      <PostKinds current="/calendar" />
+      <div className="space-y-2">
+        <PostKinds current="/calendar" />
+        <p className="text-sm text-muted-foreground">Turn off a Friday with no youth. The site’s calendar shows it right away.</p>
+      </div>
 
       {readOnly && (
         <Alert>

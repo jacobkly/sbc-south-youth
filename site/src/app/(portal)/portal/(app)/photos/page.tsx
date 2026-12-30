@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CircleCheckIcon, FlagIcon, ImagesIcon, TriangleAlertIcon } from "lucide-react";
+import { CircleCheckIcon, FlagIcon, TriangleAlertIcon } from "lucide-react";
+import { EmptyState } from "@/components/portal/empty-state";
+import { SectionHeading } from "@/components/portal/nav/section-heading";
 import { EmptySpots } from "@/components/portal/photos/empty-spots";
 import { PhotoGrid } from "@/components/portal/photos/photo-grid";
 import { PhotoUpload } from "@/components/portal/photos/photo-upload";
@@ -52,12 +54,11 @@ export default async function PhotosPage({ searchParams }: PageProps<"/portal/ph
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-12">
+      <SectionHeading quiet />
+
       <PhotoUpload readOnly={readOnly}>
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Photos</h1>
-          <p className="text-muted-foreground">The library for the public site.</p>
-        </div>
+        <p className="text-muted-foreground">The library for the public site.</p>
       </PhotoUpload>
 
       {readOnly && (
@@ -95,18 +96,11 @@ export default async function PhotosPage({ searchParams }: PageProps<"/portal/ph
       <EmptySpots photos={photos} />
 
       {photos.length === 0 ? (
-        <section aria-labelledby="empty-heading" className="space-y-3 rounded-xl border border-dashed p-6 text-center">
-          <ImagesIcon className="mx-auto size-6 text-muted-foreground" aria-hidden />
-          <div className="space-y-1">
-            <h2 id="empty-heading" className="font-semibold">
-              No photos yet
-            </h2>
-            <p className="text-sm text-balance text-muted-foreground">
-              Add photos from Fridays and events. They&apos;re shrunk on your phone first, and their location
-              and camera details are left behind.
-            </p>
-          </div>
-        </section>
+        <EmptyState
+          id="empty-heading"
+          title="No photos yet"
+          text="Add photos from Fridays and events. They're shrunk on your phone first, and their location and camera details are left behind."
+        />
       ) : (
         <PhotoGrid photos={photos} {...shared} />
       )}

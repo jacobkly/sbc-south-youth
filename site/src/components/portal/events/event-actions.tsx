@@ -114,12 +114,12 @@ export function EventActions({
 
   return (
     <section aria-labelledby="event-actions-heading" className="space-y-4">
-      <h2 id="event-actions-heading" ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">
+      <h2 id="event-actions-heading" ref={heading} tabIndex={-1} className="section-title outline-none">
         {state === "draft" ? "Don't need it?" : state === "cancelled" ? "Back on after all?" : "Called off?"}
       </h2>
 
-      <div className="space-y-3 rounded-xl border bg-card p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
-        <p className="min-w-0 text-sm text-muted-foreground">
+      <div className="space-y-4 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:space-y-0">
+        <p className="min-w-0 text-muted-foreground">
           {state === "draft"
             ? "A draft was never on the site, so deleting it leaves nothing behind."
             : state === "cancelled"
@@ -130,7 +130,7 @@ export function EventActions({
           <Button
             type="button"
             variant="outline"
-            className="h-11 w-full shrink-0 sm:w-auto"
+            className="w-full shrink-0 sm:w-auto"
             disabled={busy}
             onClick={restore}
           >
@@ -142,7 +142,7 @@ export function EventActions({
             ref={opener}
             type="button"
             variant="outline"
-            className="h-11 w-full shrink-0 text-destructive hover:text-destructive sm:w-auto"
+            className="w-full shrink-0 text-destructive hover:text-destructive sm:w-auto"
             disabled={busy}
             onClick={() => {
               setMessage(null);
@@ -182,12 +182,12 @@ export function EventActions({
             confirmed.current = false;
           }}
         >
-          <SheetHeader className="pr-12">
+          <SheetHeader>
             <SheetTitle>{sheet.title}</SheetTitle>
             <SheetDescription>{sheet.description}</SheetDescription>
           </SheetHeader>
           {kind === "cancel" && (
-            <div className="px-4">
+            <div className="px-5">
               <FormField
                 id="event-cancel-reason"
                 label="Why"
@@ -209,21 +209,21 @@ export function EventActions({
             </div>
           )}
           {sheetError && (
-            <Alert variant="destructive" className="mx-4 w-auto">
+            <Alert variant="destructive" className="mx-5 w-auto">
               <TriangleAlertIcon />
               <AlertDescription>{sheetError}</AlertDescription>
             </Alert>
           )}
-          <div className="flex flex-col-reverse gap-2 px-4 pt-2 desktop:flex-row desktop:justify-end">
+          <div className="flex flex-col-reverse gap-2 px-5 pt-2 desktop:flex-row desktop:justify-end">
             <SheetClose asChild>
-              <Button type="button" variant="outline" className="h-11 desktop:min-w-28" disabled={pending}>
+              <Button type="button" variant="outline" className="desktop:min-w-28" disabled={pending}>
                 {sheet.keep}
               </Button>
             </SheetClose>
             <Button
               type="button"
               variant="destructive"
-              className="h-11 desktop:min-w-28"
+              className="desktop:min-w-28"
               disabled={busy}
               onClick={confirm}
             >

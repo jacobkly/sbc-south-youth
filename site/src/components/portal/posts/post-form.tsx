@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
+import { cn } from "cn";
 import {
   ArrowUpRightIcon,
   CalendarClockIcon,
@@ -11,6 +12,7 @@ import {
   CircleCheckIcon,
   TriangleAlertIcon,
 } from "lucide-react";
+import { OPTION_TILE, SWITCH_ROW } from "@/components/portal/choices";
 import { describedBy, FormField } from "@/components/portal/form-field";
 import type { AddedPhoto } from "@/components/portal/photos/photo-upload";
 import { PreviewPane } from "@/components/portal/preview/preview-pane";
@@ -51,9 +53,6 @@ const FIELD_IDS: Record<keyof PostErrors, string> = {
   startsAt: "post-start-at",
   endsAt: "post-end",
 };
-
-/** A tappable row in a list of radio buttons, with room for a description. */
-const OPTION_ROW = "min-h-11 cursor-pointer items-start gap-3 px-4 py-3 font-normal leading-snug";
 
 const TONES = [
   { value: "info", title: "Heads-up", description: "News, merch, or something coming up." },
@@ -270,7 +269,7 @@ export function PostForm({
   const busy = readOnly || pending;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {readOnly && (
         <Alert>
           <TriangleAlertIcon />
@@ -280,14 +279,14 @@ export function PostForm({
         </Alert>
       )}
 
-      <form noValidate onSubmit={(event) => event.preventDefault()} className="space-y-6">
-        <Tabs value={tab} onValueChange={openTab} className="gap-6">
-          <TabsList className="w-full group-data-horizontal/tabs:h-11">
+      <form noValidate onSubmit={(event) => event.preventDefault()} className="space-y-7">
+        <Tabs value={tab} onValueChange={openTab} className="gap-7">
+          <TabsList variant="text">
             <TabsTrigger value="edit">Edit</TabsTrigger>
             <TabsTrigger value="preview">Preview</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="edit" forceMount className="space-y-6 text-base data-[state=inactive]:hidden">
+          <TabsContent value="edit" forceMount className="space-y-7 text-base data-[state=inactive]:hidden">
             {showTemplates && (
               <div className="space-y-2">
                 <p id="post-templates-label" className="text-sm font-medium">
@@ -299,7 +298,6 @@ export function PostForm({
                       key={template.id}
                       type="button"
                       variant="outline"
-                      className="h-11 rounded-full px-4"
                       disabled={busy}
                       onClick={() => applyTemplate(template)}
                     >
@@ -315,7 +313,7 @@ export function PostForm({
               </div>
             )}
 
-            <fieldset disabled={busy} className="min-w-0 space-y-6">
+            <fieldset disabled={busy} className="min-w-0 space-y-7">
               <FormField
                 id={FIELD_IDS.title}
                 label="Title"
@@ -327,7 +325,6 @@ export function PostForm({
                   autoComplete="off"
                   autoCapitalize="sentences"
                   maxLength={POST_LIMITS.title}
-                  className="h-11"
                   value={values.title}
                   aria-invalid={errors.title ? true : undefined}
                   aria-describedby={describedBy(FIELD_IDS.title, errors.title, true)}
@@ -372,12 +369,12 @@ export function PostForm({
                   onValueChange={(value) => set("tone", value)}
                   aria-labelledby="post-tone-label"
                   aria-describedby={describedBy("post-tone", errors.tone)}
-                  className="gap-0 divide-y overflow-hidden rounded-xl border bg-card"
+                  className="gap-2"
                 >
                   {TONES.map((tone) => {
                     const toneId = `post-tone-${tone.value}`;
                     return (
-                      <Label key={tone.value} htmlFor={toneId} className={OPTION_ROW}>
+                      <Label key={tone.value} htmlFor={toneId} className={cn(OPTION_TILE, "items-start py-3")}>
                         <RadioGroupItem
                           id={toneId}
                           value={tone.value}
@@ -387,7 +384,7 @@ export function PostForm({
                           aria-describedby={`${toneId}-description`}
                         />
                         <span className="min-w-0 space-y-0.5">
-                          <span id={`${toneId}-title`} className="block text-base font-medium desktop:text-sm">
+                          <span id={`${toneId}-title`} className="block text-base font-medium">
                             {tone.title}
                           </span>
                           <span id={`${toneId}-description`} className="block text-sm text-muted-foreground">
@@ -415,7 +412,6 @@ export function PostForm({
                   autoCorrect="off"
                   spellCheck={false}
                   maxLength={POST_LIMITS.link}
-                  className="h-11"
                   value={values.linkUrl}
                   aria-invalid={errors.linkUrl ? true : undefined}
                   aria-describedby={describedBy(FIELD_IDS.linkUrl, errors.linkUrl, true)}
@@ -439,7 +435,6 @@ export function PostForm({
                     autoComplete="off"
                     maxLength={POST_LIMITS.linkLabel}
                     placeholder="Learn more"
-                    className="h-11"
                     value={values.linkLabel}
                     aria-invalid={errors.linkLabel ? true : undefined}
                     aria-describedby={describedBy(FIELD_IDS.linkLabel, errors.linkLabel, true)}
@@ -448,9 +443,9 @@ export function PostForm({
                 </FormField>
               )}
 
-              <Label htmlFor="post-pinned" className={`${OPTION_ROW} justify-between rounded-xl border bg-card`}>
+              <Label htmlFor="post-pinned" className={SWITCH_ROW}>
                 <span className="min-w-0 space-y-0.5">
-                  <span id="post-pinned-title" className="block text-base font-medium desktop:text-sm">
+                  <span id="post-pinned-title" className="block text-base font-medium">
                     Pin it
                   </span>
                   <span id="post-pinned-description" className="block text-sm text-muted-foreground">
@@ -459,7 +454,6 @@ export function PostForm({
                 </span>
                 <Switch
                   id="post-pinned"
-                  className="mt-0.5"
                   checked={values.pinned}
                   aria-labelledby="post-pinned-title"
                   aria-describedby="post-pinned-description"
@@ -481,30 +475,27 @@ export function PostForm({
                     onValueChange={(value) => moveStart(value === "later", laterAt)}
                     aria-labelledby="post-start-label"
                     aria-describedby={describedBy("post-start", errors.startsAt)}
-                    className="gap-0 divide-y overflow-hidden rounded-xl border bg-card"
+                    className="gap-2"
                   >
-                    <Label htmlFor="post-start-now" className={OPTION_ROW}>
-                      <RadioGroupItem id="post-start-now" value="now" className="mt-0.5" />
-                      <span className="text-base font-medium desktop:text-sm">As soon as it&apos;s published</span>
+                    <Label htmlFor="post-start-now" className={OPTION_TILE}>
+                      <RadioGroupItem id="post-start-now" value="now" />
+                      As soon as it&apos;s published
                     </Label>
-                    <div className="space-y-3 px-4 py-3">
-                      <Label htmlFor="post-start-later" className="cursor-pointer items-start gap-3 font-normal">
-                        <RadioGroupItem id="post-start-later" value="later" className="mt-0.5" />
-                        <span className="text-base font-medium desktop:text-sm">At a set time</span>
-                      </Label>
-                      {later && (
-                        <Input
-                          id={FIELD_IDS.startsAt}
-                          type="datetime-local"
-                          aria-label="Start date and time"
-                          className="h-11"
-                          value={laterAt}
-                          aria-invalid={errors.startsAt ? true : undefined}
-                          aria-describedby={describedBy("post-start", errors.startsAt)}
-                          onChange={(event) => moveStart(true, event.target.value)}
-                        />
-                      )}
-                    </div>
+                    <Label htmlFor="post-start-later" className={OPTION_TILE}>
+                      <RadioGroupItem id="post-start-later" value="later" />
+                      At a set time
+                    </Label>
+                    {later && (
+                      <Input
+                        id={FIELD_IDS.startsAt}
+                        type="datetime-local"
+                        aria-label="Start date and time"
+                        value={laterAt}
+                        aria-invalid={errors.startsAt ? true : undefined}
+                        aria-describedby={describedBy("post-start", errors.startsAt)}
+                        onChange={(event) => moveStart(true, event.target.value)}
+                      />
+                    )}
                   </RadioGroup>
                 </FormField>
               )}
@@ -515,8 +506,7 @@ export function PostForm({
                     <Button
                       key={option.id}
                       type="button"
-                      variant={preset === option.id ? "default" : "outline"}
-                      className="h-11 rounded-full px-4"
+                      variant={preset === option.id ? "secondary" : "outline"}
                       aria-pressed={preset === option.id}
                       onClick={() => pickPreset(option.id)}
                     >
@@ -527,18 +517,12 @@ export function PostForm({
                 <Input
                   id={FIELD_IDS.endsAt}
                   type="datetime-local"
-                  className="h-11"
                   value={values.endsAt}
                   aria-invalid={errors.endsAt ? true : undefined}
                   aria-describedby={describedBy(FIELD_IDS.endsAt, errors.endsAt)}
                   onChange={(event) => set("endsAt", event.target.value)}
                 />
               </FormField>
-
-              <p className="flex items-start gap-2 rounded-xl bg-muted/60 px-4 py-3 text-sm">
-                <CalendarClockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                {summary}
-              </p>
             </fieldset>
           </TabsContent>
 
@@ -553,7 +537,7 @@ export function PostForm({
         </Tabs>
 
         {/* Saving works from either tab. */}
-        <fieldset disabled={busy} className="min-w-0 space-y-6">
+        <fieldset disabled={busy} className="min-w-0 space-y-7">
           {alert && (
             <Alert variant="destructive">
               <CircleAlertIcon />
@@ -561,12 +545,19 @@ export function PostForm({
             </Alert>
           )}
 
+          <p className="flex items-start gap-3 text-muted-foreground">
+            <CalendarClockIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
+            <span>
+              Anyone can see it on the public site once it&apos;s up. <span className="text-foreground">{summary}</span>
+            </span>
+          </p>
+
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button type="button" className="h-11 px-6" onClick={() => submit("publish")}>
+            <Button type="button" size="lg" onClick={() => submit("publish")}>
               {pending && doing === "publish" ? primary.pending : primary.label}
             </Button>
             {(state === null || state === "draft") && (
-              <Button type="button" variant="outline" className="h-11 px-6" onClick={() => submit("draft")}>
+              <Button type="button" size="lg" variant="outline" onClick={() => submit("draft")}>
                 {pending && doing === "draft" ? "Saving…" : "Save draft"}
               </Button>
             )}
@@ -620,13 +611,13 @@ function PostDone({
   onAnother: () => void;
 }) {
   return (
-    <div className="space-y-6">
-      <div className="space-y-3 rounded-xl border bg-card p-4 sm:p-6">
-        <CircleCheckIcon className="size-6 text-muted-foreground" aria-hidden />
-        <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-pretty outline-none">
+    <div className="space-y-8">
+      <div className="space-y-3">
+        <CircleCheckIcon className="size-8 text-good" aria-hidden />
+        <h2 ref={headingRef} tabIndex={-1} className="section-title text-pretty outline-none">
           {title}
         </h2>
-        <p className="text-sm text-muted-foreground">{result.message}</p>
+        <p className="text-muted-foreground">{result.message}</p>
       </div>
 
       {result.photoProblem && (
@@ -637,21 +628,21 @@ function PostDone({
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Button asChild className="h-11 px-6">
+        <Button asChild>
           <Link href="/posts">Back to Posts</Link>
         </Button>
         {result.state === "live" && (
-          <Button asChild variant="outline" className="h-11 px-6">
+          <Button asChild variant="outline">
             <a href={`${siteUrl}${THIS_WEEK_PATH}`} target="_blank" rel="noopener">
               See it on the site
               <ArrowUpRightIcon aria-hidden />
             </a>
           </Button>
         )}
-        <Button asChild variant="outline" className="h-11 px-6">
+        <Button asChild variant="outline">
           <Link href={`/posts/${result.id}`}>Keep editing</Link>
         </Button>
-        <Button type="button" variant="ghost" className="h-11 px-6" onClick={onAnother}>
+        <Button type="button" variant="ghost" onClick={onAnother}>
           Write another
         </Button>
       </div>

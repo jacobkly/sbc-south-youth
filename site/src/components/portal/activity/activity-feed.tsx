@@ -30,6 +30,8 @@ import {
   UserXIcon,
   type LucideIcon,
 } from "lucide-react";
+import { cn } from "cn";
+import { ROW_BUTTON, ROW_DETAIL, ROW_TITLE } from "@/components/portal/rows";
 import { Button } from "@/components/portal/ui/button";
 import { ResponsiveSheetContent } from "@/components/portal/ui/responsive-sheet";
 import { Sheet, SheetDescription, SheetHeader, SheetTitle } from "@/components/portal/ui/sheet";
@@ -62,12 +64,9 @@ const ICONS: Record<ActivityIcon, LucideIcon> = {
   deleted: Trash2Icon,
 };
 
-const ROW =
-  "flex w-full min-w-0 items-start gap-3 p-4 text-left outline-none hover:bg-muted/50 " +
-  "focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset";
-
 const RELATED_LINK =
-  "-mx-2 block truncate rounded-md px-2 py-2.5 outline-none hover:bg-muted focus-visible:bg-muted";
+  "-mx-3 block truncate rounded-2xl px-3 py-3 outline-none hover:bg-muted focus-visible:ring-[3px] " +
+  "focus-visible:ring-ring/50 focus-visible:ring-inset";
 
 /**
  * Feed items under a heading for each day, newest first. Each opens a sheet
@@ -79,13 +78,17 @@ export function ActivityFeed({ days, showScope }: { days: DayView[]; showScope: 
   const [entry, setEntry] = useState<EntryView | null>(null);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10 @4xl/main:space-y-12">
       {days.map((day) => (
-        <section key={day.date} aria-labelledby={`day-${day.date}`} className="space-y-2">
-          <h2 id={`day-${day.date}`} className="text-sm font-medium text-muted-foreground">
+        <section
+          key={day.date}
+          aria-labelledby={`day-${day.date}`}
+          className="grid grid-cols-[minmax(0,1fr)] gap-2 @4xl/main:grid-cols-[13rem_minmax(0,1fr)] @4xl/main:gap-x-10"
+        >
+          <h2 id={`day-${day.date}`} className="section-title @4xl/main:pt-3 @4xl/main:text-xl">
             {day.label}
           </h2>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul>
             {day.entries.map((item) => (
               <li key={item.key}>
                 <EntryRow
@@ -124,20 +127,20 @@ function ItemIcon({ icon }: { icon: ActivityIcon }) {
 function EntryRow({ entry, showScope, onOpen }: { entry: EntryView; showScope: boolean; onOpen: () => void }) {
   const meta = [showScope ? SCOPE_LABELS[entry.scope] : null, entry.byline].filter(Boolean).join(" · ");
   return (
-    <button type="button" className={ROW} aria-haspopup="dialog" onClick={onOpen}>
+    <button type="button" className={cn(ROW_BUTTON, "items-start gap-4")} aria-haspopup="dialog" onClick={onOpen}>
       <ItemIcon icon={entry.icon} />
       <span className="min-w-0 flex-1 space-y-0.5">
         <span className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 font-medium">{entry.title}</span>
+          <span className={cn("min-w-0", ROW_TITLE)}>{entry.title}</span>
           <time dateTime={entry.createdAt} className="shrink-0 text-sm text-muted-foreground tabular-nums">
             {entry.time}
           </time>
         </span>
-        {entry.subject && <span className="block truncate text-sm text-muted-foreground">{entry.subject}</span>}
+        {entry.subject && <span className={cn("block truncate", ROW_DETAIL)}>{entry.subject}</span>}
         {entry.relatedSummary && (
-          <span className="block truncate text-sm text-muted-foreground">{entry.relatedSummary}</span>
+          <span className={cn("block truncate", ROW_DETAIL)}>{entry.relatedSummary}</span>
         )}
-        {meta && <span className="block text-xs text-muted-foreground">{meta}</span>}
+        {meta && <span className={cn("block", ROW_DETAIL)}>{meta}</span>}
       </span>
       <ChevronRightIcon className="mt-1.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
     </button>
@@ -151,7 +154,7 @@ function EntryDetails({ entry }: { entry: EntryView }) {
 
   return (
     <>
-      <SheetHeader className="pr-12">
+      <SheetHeader>
         <SheetTitle>{entry.title}</SheetTitle>
         <SheetDescription>
           {entry.when}
@@ -159,16 +162,16 @@ function EntryDetails({ entry }: { entry: EntryView }) {
         </SheetDescription>
       </SheetHeader>
 
-      <div className="space-y-4 px-4">
-        {entry.subject && <p className="font-medium break-words">{entry.subject}</p>}
+      <div className="space-y-6 px-5">
+        {entry.subject && <p className="text-[1.0625rem] font-semibold break-words">{entry.subject}</p>}
 
         {several ? (
-          <ol className="space-y-3 border-l-2 pl-4">
+          <ol className="divide-y">
             {entry.events.map((event) => (
-              <li key={event.key} className="space-y-1">
+              <li key={event.key} className="space-y-2 py-4 first:pt-0">
                 <p className="flex items-baseline justify-between gap-3">
                   <span className="font-medium">{event.title}</span>
-                  <span className="shrink-0 text-muted-foreground tabular-nums">{event.time}</span>
+                  <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{event.time}</span>
                 </p>
                 <EventDetails event={event} />
               </li>
@@ -181,7 +184,7 @@ function EntryDetails({ entry }: { entry: EntryView }) {
         {entry.related.length > 0 && <RelatedList related={entry.related} summary={entry.relatedSummary} />}
 
         {entry.link && (
-          <Button asChild variant="outline" className="h-11 w-full">
+          <Button asChild variant="outline" className="w-full">
             {entry.link.href.startsWith("/") ? (
               <Link href={entry.link.href}>
                 {entry.link.label}
@@ -211,10 +214,10 @@ function EventDetails({ event }: { event: EventView }) {
         </p>
       )}
       {event.changes.length > 0 && (
-        <dl className="space-y-2">
+        <dl className="space-y-3">
           {event.changes.map((change) => (
             <div key={change.label}>
-              <dt className="text-xs font-medium text-muted-foreground">{change.label}</dt>
+              <dt className="text-sm text-muted-foreground">{change.label}</dt>
               <dd className="break-words whitespace-pre-wrap">
                 <ChangeText change={change} />
               </dd>
@@ -223,7 +226,7 @@ function EventDetails({ event }: { event: EventView }) {
         </dl>
       )}
       {event.note && (
-        <blockquote className="border-l-2 pl-3 break-words whitespace-pre-wrap">{event.note}</blockquote>
+        <blockquote className="rounded-lg bg-card p-4 break-words whitespace-pre-wrap">{event.note}</blockquote>
       )}
     </>
   );
@@ -251,7 +254,7 @@ function ChangeText({ change }: { change: FieldChange }) {
 function RelatedList({ related, summary }: { related: EntryView["related"]; summary: string | null }) {
   return (
     <section aria-labelledby="related-heading" className="space-y-1">
-      <h3 id="related-heading" className="text-xs font-medium text-muted-foreground">
+      <h3 id="related-heading" className="font-semibold">
         {summary}
       </h3>
       <ul>
@@ -262,7 +265,7 @@ function RelatedList({ related, summary }: { related: EntryView["related"]; summ
                 {item.label}
               </a>
             ) : (
-              <p className="truncate py-2.5 text-muted-foreground">{item.label}</p>
+              <p className="truncate py-3 text-muted-foreground">{item.label}</p>
             )}
           </li>
         ))}

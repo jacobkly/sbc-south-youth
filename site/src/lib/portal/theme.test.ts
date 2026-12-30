@@ -50,7 +50,7 @@ afterEach(() => {
 
 describe("parseTheme", () => {
   it("keeps a known theme and falls back to light for anything else", () => {
-    expect(parseTheme("grey")).toBe("grey");
+    expect(parseTheme("dark")).toBe("dark");
     expect(parseTheme("system")).toBe("system");
     expect(parseTheme("purple")).toBe("light");
     expect(parseTheme(null)).toBe("light");
@@ -65,16 +65,18 @@ describe("applyTheme", () => {
     expect(page.meta.content).toBe("#ffffff");
   });
 
-  it("puts dark, and grey on top of dark, on <html>", () => {
+  it("puts dark on <html>", () => {
     const dark = fakePage({ saved: "dark" });
     applyTheme(THEME_CONFIG);
     expect([...dark.classes]).toEqual(["font-sans", "dark"]);
     expect(dark.meta.content).toBe(THEME_CONFIG.colors.dark);
+  });
 
-    const grey = fakePage({ saved: "grey" });
+  it("shows dark for a saved grey, a theme there used to be", () => {
+    const page = fakePage({ saved: "grey", prefersDark: false });
     applyTheme(THEME_CONFIG);
-    expect([...grey.classes]).toEqual(["font-sans", "dark", "grey"]);
-    expect(grey.meta.content).toBe(THEME_CONFIG.colors.grey);
+    expect([...page.classes]).toEqual(["font-sans", "dark"]);
+    expect(page.meta.content).toBe(THEME_CONFIG.colors.dark);
   });
 
   it("follows the device for system", () => {
@@ -87,8 +89,8 @@ describe("applyTheme", () => {
     expect(day.classes.has("dark")).toBe(false);
   });
 
-  it("takes both classes off when switching from grey to light", () => {
-    const page = fakePage({ saved: "grey" });
+  it("takes dark off when switching to light", () => {
+    const page = fakePage({ saved: "dark" });
     applyTheme(THEME_CONFIG);
     applyTheme(THEME_CONFIG, "light");
     expect([...page.classes]).toEqual(["font-sans"]);
@@ -116,8 +118,8 @@ describe("THEME_SCRIPT", () => {
   it("runs on its own, with nothing from this module", () => {
     const page = fakePage({ saved: "grey" });
     new Function(THEME_SCRIPT)();
-    expect([...page.classes]).toEqual(["font-sans", "dark", "grey"]);
-    expect(page.meta.content).toBe(THEME_CONFIG.colors.grey);
+    expect([...page.classes]).toEqual(["font-sans", "dark"]);
+    expect(page.meta.content).toBe(THEME_CONFIG.colors.dark);
   });
 });
 
@@ -125,15 +127,24 @@ describe("parseSavedTheme", () => {
   it("keeps a known theme and gives null for nothing or anything else", () => {
     expect(parseSavedTheme("dark")).toBe("dark");
     expect(parseSavedTheme("purple")).toBeNull();
+    expect(parseSavedTheme("toString")).toBeNull();
     expect(parseSavedTheme(null)).toBeNull();
     expect(parseSavedTheme(undefined)).toBeNull();
   });
 });
 
+describe("a saved grey", () => {
+  it("reads as dark, from the account or the device", () => {
+    expect(parseSavedTheme("grey")).toBe("dark");
+    fakePage({ saved: "grey" });
+    expect(readSavedTheme()).toBe("dark");
+  });
+});
+
 describe("readSavedTheme", () => {
   it("reads this device's pick", () => {
-    fakePage({ saved: "grey" });
-    expect(readSavedTheme()).toBe("grey");
+    fakePage({ saved: "system" });
+    expect(readSavedTheme()).toBe("system");
   });
 
   it("gives null when this device hasn't picked one", () => {
@@ -159,10 +170,10 @@ describe("readSavedTheme", () => {
 describe("accountThemeScript", () => {
   it("saves the account's theme on this device and applies it, over the device's own", () => {
     const page = fakePage({ saved: "light" });
-    new Function(accountThemeScript("grey"))();
-    expect(page.stored.get(THEME_KEY)).toBe("grey");
-    expect([...page.classes]).toEqual(["font-sans", "dark", "grey"]);
-    expect(page.meta.content).toBe(THEME_CONFIG.colors.grey);
+    new Function(accountThemeScript("dark"))();
+    expect(page.stored.get(THEME_KEY)).toBe("dark");
+    expect([...page.classes]).toEqual(["font-sans", "dark"]);
+    expect(page.meta.content).toBe(THEME_CONFIG.colors.dark);
   });
 
   it("still applies it when storage is blocked", () => {
@@ -175,7 +186,7 @@ describe("accountThemeScript", () => {
 describe("reconcileTheme", () => {
   it("applies the account's theme when this device shows something else", () => {
     expect(reconcileTheme("dark", "light")).toEqual({ apply: "dark" });
-    expect(reconcileTheme("grey", null)).toEqual({ apply: "grey" });
+    expect(reconcileTheme("dark", null)).toEqual({ apply: "dark" });
   });
 
   it("does nothing when they already match", () => {
@@ -183,7 +194,7 @@ describe("reconcileTheme", () => {
   });
 
   it("saves this device's pick to an account that has none", () => {
-    expect(reconcileTheme(null, "grey")).toEqual({ upload: "grey" });
+    expect(reconcileTheme(null, "dark")).toEqual({ upload: "dark" });
   });
 
   it("does nothing when neither has picked one", () => {

@@ -150,13 +150,13 @@ function PhotoDetails({
 
   return (
     <>
-      <SheetHeader className="pr-12">
+      <SheetHeader>
         <SheetTitle>Photo</SheetTitle>
         <SheetDescription>{by ? `Added ${added} by ${by}.` : `Added ${added}.`}</SheetDescription>
       </SheetHeader>
 
       <form
-        className="space-y-4 px-4"
+        className="space-y-6 px-5"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -202,7 +202,7 @@ function PhotoDetails({
             <SelectTrigger
               id={PLACE_ID}
               aria-describedby={`${PLACE_ID}-hint`}
-              className="w-full text-base data-[size=default]:h-11 desktop:text-sm"
+              className="w-full text-base"
             >
               <SelectValue>{placementLabel(place, eventMap, photo)}</SelectValue>
             </SelectTrigger>
@@ -251,27 +251,27 @@ function PhotoDetails({
 
         <div className="flex flex-col-reverse gap-2 pt-2 desktop:flex-row desktop:justify-end">
           <SheetClose asChild>
-            <Button type="button" variant="outline" className="h-11 px-5" disabled={busy}>
+            <Button type="button" variant="outline" disabled={busy}>
               Cancel
             </Button>
           </SheetClose>
-          <Button type="submit" className="h-11 px-5" disabled={readOnly || busy || !changed}>
+          <Button type="submit" disabled={readOnly || busy || !changed}>
             {busy && <LoaderCircleIcon className="animate-spin" aria-hidden />}
             {busy ? "Saving…" : "Save"}
           </Button>
         </div>
       </form>
 
-      <div className="space-y-3 px-4 pb-4">
+      <div className="space-y-4 px-5 pt-2 pb-4">
         <Separator />
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">
             Someone asked, or it shouldn&apos;t be up? Take it off the site and delete its files.
           </p>
           <Button
             type="button"
             variant="outline"
-            className="h-11 px-4 text-destructive hover:text-destructive"
+            className="text-destructive hover:text-destructive"
             disabled={readOnly || busy}
             onClick={() => setStep("remove")}
           >

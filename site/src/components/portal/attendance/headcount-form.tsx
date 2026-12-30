@@ -94,19 +94,19 @@ export function HeadcountForm({
   }
 
   return (
-    <section aria-labelledby="add-heading" className="space-y-4 rounded-xl border bg-card p-4">
-      <h2 id="add-heading" className="font-semibold">
+    <section aria-labelledby="add-heading" className="space-y-6">
+      <h2 id="add-heading" className="section-title">
         Add a night
       </h2>
       <form
         noValidate
-        className="space-y-4"
+        className="space-y-7"
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-7 sm:grid-cols-2">
           <HeadcountFields
             prefix={PREFIX}
             values={values}
@@ -117,8 +117,8 @@ export function HeadcountForm({
             onChange={change}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" className="h-11 w-full px-6 sm:w-auto" disabled={readOnly || pending}>
+        <div className="space-y-3">
+          <Button type="submit" size="lg" className="w-full" disabled={readOnly || pending}>
             {pending && <LoaderCircleIcon className="animate-spin" aria-hidden />}
             {pending ? "Saving…" : "Save count"}
           </Button>
@@ -129,7 +129,7 @@ export function HeadcountForm({
           )}
           {message?.kind === "saved" && (
             <p role="status" className="flex items-start gap-2 text-sm text-muted-foreground">
-              <CircleCheckIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-good" aria-hidden />
               {message.text}
             </p>
           )}

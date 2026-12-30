@@ -20,13 +20,13 @@ export function NightList({ months, readOnly }: { months: NightMonth[]; readOnly
         {said}
       </p>
       {/* On a PC the months flow down columns that the browser balances by height. */}
-      <div className="@2xl/main:columns-2 @2xl/main:gap-8 @5xl/main:columns-3">
+      <div className="@2xl/main:columns-2 @2xl/main:gap-16 @5xl/main:columns-3">
         {months.map((month) => (
-          <section key={month.id} aria-labelledby={month.id} className="mb-8 break-inside-avoid space-y-3">
-            <h2 id={month.id} className="text-lg font-semibold">
+          <section key={month.id} aria-labelledby={month.id} className="break-inside-avoid space-y-2 pb-12">
+            <h2 id={month.id} className="section-title">
               {month.name}
             </h2>
-            <ul className="divide-y rounded-xl border bg-card">
+            <ul>
               {month.nights.map((night) => (
                 <NightRow key={night.date} night={night} month={month.name} readOnly={readOnly} onSaved={setSaid} />
               ))}
@@ -70,9 +70,9 @@ function NightRow({
   }
 
   return (
-    <li className="space-y-2 px-4 py-2">
+    <li className="space-y-1 py-0.5">
       <div className="flex items-center gap-4">
-        <label htmlFor={id} className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-between gap-3">
+        <label htmlFor={id} className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center justify-between gap-3">
           <span className={on ? "font-medium" : "font-medium text-muted-foreground line-through"}>
             <span className="sr-only">{month}, </span>
             {night.label}

@@ -1,3 +1,5 @@
+import { Busy, RowsSkeleton } from "@/components/portal/loading/page-skeletons";
+import { SectionHeading } from "@/components/portal/nav/section-heading";
 import { PostKinds } from "@/components/portal/posts/post-kinds";
 import { Skeleton } from "@/components/portal/ui/skeleton";
 
@@ -5,26 +7,19 @@ import { Skeleton } from "@/components/portal/ui/skeleton";
 export default function PostsLoading() {
   return (
     <div className="space-y-8">
-      <div className="flex items-start justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Posts</h1>
-          <p className="text-muted-foreground">Heads-ups on Home and Events.</p>
-        </div>
-        <Skeleton className="h-11 w-20 shrink-0" />
+      <SectionHeading quiet />
+      <div className="space-y-2">
+        <PostKinds current="/posts" />
+        <p className="text-sm text-muted-foreground">Heads-ups on Home and Events.</p>
       </div>
-      <PostKinds current="/posts" />
-      <div className="space-y-3 @4xl/main:w-[calc(50%-1rem)]">
-        <Skeleton className="h-6 w-24" />
-        <ul className="divide-y rounded-xl border bg-card" aria-busy="true" aria-label="Loading">
-          {[0, 1, 2].map((row) => (
-            <li key={row} className="space-y-2 p-4">
-              <Skeleton className="h-4 w-48" />
-              <Skeleton className="h-4 w-64 max-w-full" />
-              <Skeleton className="h-3 w-36" />
-            </li>
-          ))}
-        </ul>
-      </div>
+      <Busy label="Loading" className="grid gap-12 space-y-0 @4xl/main:grid-cols-2 @4xl/main:gap-16">
+        {[0, 1].map((group) => (
+          <div key={group} className="space-y-4">
+            <Skeleton className="h-8 w-40" />
+            <RowsSkeleton count={3} />
+          </div>
+        ))}
+      </Busy>
     </div>
   );
 }

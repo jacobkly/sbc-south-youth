@@ -2,51 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "cn";
+import { PlusIcon } from "lucide-react";
+import { AccountMenu } from "@/components/portal/nav/account-menu";
+import { AddButton } from "@/components/portal/nav/add-button";
 import { AppSwitcher } from "@/components/portal/nav/app-switcher";
-import { AccountMenu, NAV_LINK_STATES } from "@/components/portal/nav/sidebar";
-import { allowedFor, isActive, MAIN_ITEMS, type NavUser } from "@/lib/portal/nav-items";
+import { useNav } from "@/components/portal/nav/nav-actions";
+import { isActive, type NavUser } from "@/lib/portal/nav-items";
 
-const RAIL_LINK_CLASSES =
-  "group flex w-15 flex-col items-center gap-1 rounded-lg pt-2 pb-1.5 text-[0.6875rem] leading-none font-medium";
-const RAIL_ICON_CLASSES = "size-5 opacity-70 group-aria-[current=page]:opacity-100";
+const RAIL_ITEM =
+  "flex w-18 flex-col items-center gap-1 rounded-xl py-2 text-xs leading-none font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
 
-/**
- * Navigation on a PC window too narrow for the sidebar: a slim column of
- * icons with short labels. The account menu sits at the bottom, like the
- * sidebar's.
- */
-export function Rail(user: NavUser) {
+/** Navigation on a PC window too narrow for the sidebar: a slim column of icons with short labels. */
+export function Rail({ user }: { user: NavUser }) {
   const pathname = usePathname();
+  const nav = useNav();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-18 flex-col items-center border-r border-sidebar-border bg-sidebar text-sidebar-foreground rail:flex">
-      <div className="my-2">
-        <AppSwitcher destinations={user.destinations} compact />
-      </div>
-
-      <nav aria-label="Main" className="flex w-full flex-1 flex-col items-center overflow-y-auto">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-22 flex-col items-center gap-3 border-r bg-background py-3 rail:flex">
+      <AppSwitcher destinations={user.destinations} compact />
+      <AddButton
+        aria-label="Add"
+        className="flex size-13 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none transition-[scale] focus-visible:ring-3 focus-visible:ring-ring active:scale-95 motion-reduce:active:scale-100"
+      >
+        <PlusIcon className="size-6" aria-hidden />
+      </AddButton>
+      <nav aria-label="Main" className="w-full flex-1 overflow-y-auto">
         <ul className="flex flex-col items-center gap-1">
-          {MAIN_ITEMS.filter(allowedFor(user.roles)).map((item) => (
+          {nav.main.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
                 aria-current={isActive(pathname, item) ? "page" : undefined}
-                className={cn(RAIL_LINK_CLASSES, NAV_LINK_STATES)}
+                className={`${RAIL_ITEM} text-center`}
               >
-                <span className="flex size-7 items-center justify-center">
-                  <item.icon className={RAIL_ICON_CLASSES} aria-hidden />
-                </span>
+                <item.icon className="size-5.5" aria-hidden />
                 {item.label}
               </Link>
             </li>
           ))}
         </ul>
       </nav>
-
-      <div className="flex w-full justify-center border-t border-sidebar-border py-2">
-        <AccountMenu {...user} compact />
-      </div>
+      <AccountMenu user={user} compact />
     </aside>
   );
 }

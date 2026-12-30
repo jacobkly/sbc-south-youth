@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FlaskConicalIcon, InboxIcon } from "lucide-react";
+import { FlaskConicalIcon } from "lucide-react";
+import { EmptyState } from "@/components/portal/empty-state";
 import { MessageKindChips, MessageTabs } from "@/components/portal/messages/message-filters";
 import { MessageRows, MessageSection } from "@/components/portal/messages/message-list";
+import { SectionHeading } from "@/components/portal/nav/section-heading";
 import { Alert, AlertDescription, AlertTitle } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
 import { loadPeopleNames } from "@/lib/portal/activity/queries";
@@ -66,11 +68,8 @@ export default async function MessagesPage({ searchParams }: PageProps<"/portal/
   const { title, text } = emptyText(filters);
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Messages</h1>
-        <p className="text-muted-foreground">What people send from the site&apos;s forms.</p>
-      </header>
+    <div className="space-y-8">
+      <SectionHeading quiet />
 
       {staging && (
         <Alert>
@@ -93,20 +92,13 @@ export default async function MessagesPage({ searchParams }: PageProps<"/portal/
       </div>
 
       {empty ? (
-        <section aria-labelledby="empty-heading" className="space-y-3 rounded-xl border border-dashed p-6 text-center">
-          <InboxIcon className="mx-auto size-6 text-muted-foreground" aria-hidden />
-          <div className="space-y-1">
-            <h2 id="empty-heading" className="font-semibold">
-              {title}
-            </h2>
-            <p className="text-sm text-balance text-muted-foreground">{text}</p>
-          </div>
+        <EmptyState id="empty-heading" title={title} text={text}>
           {filters.kind !== "all" && (
-            <Button asChild variant="outline" className="h-11 px-5">
+            <Button asChild variant="outline">
               <Link href={messagesHref(filters, { kind: "all" })}>Show all kinds</Link>
             </Button>
           )}
-        </section>
+        </EmptyState>
       ) : (
         <p className="text-sm text-muted-foreground">
           {open
@@ -133,7 +125,7 @@ export default async function MessagesPage({ searchParams }: PageProps<"/portal/
       )}
 
       {list.hasMore && (
-        <Button asChild variant="outline" className="h-11 w-full sm:w-auto sm:px-6">
+        <Button asChild variant="outline" className="w-full sm:w-auto">
           <Link href={messagesHref(filters, { pages: filters.pages + 1 })} scroll={false}>
             Show more
           </Link>
@@ -141,7 +133,7 @@ export default async function MessagesPage({ searchParams }: PageProps<"/portal/
       )}
 
       {!staging && (
-        <p className="border-t pt-6 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Testing the forms on staging?{" "}
           <Link
             href={messagesHref({ ...DEFAULT_MESSAGE_FILTERS, env: "staging" })}

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ChevronLeftIcon, SettingsIcon } from "lucide-react";
+import { SettingsIcon } from "lucide-react";
+import { BackLink } from "@/components/portal/nav/back-link";
+import { StatusWord } from "@/components/portal/rows";
 import { PeopleList, type ListedPerson } from "@/components/portal/sign-ups/people-list";
-import { Badge } from "@/components/portal/ui/badge";
 import { Button } from "@/components/portal/ui/button";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
 import { when } from "@/lib/portal/posts/list";
@@ -53,23 +54,20 @@ export default async function EventSignUpsPage({ params, searchParams }: PagePro
   const state = stateOf(summary, now);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <div className="space-y-3">
-        <div>
-          <Button variant="ghost" className="-ml-3 h-11 px-3 text-muted-foreground" asChild>
-            <Link href="/sign-ups">
-              <ChevronLeftIcon aria-hidden />
-              Sign-ups
-            </Link>
-          </Button>
-        </div>
+        <BackLink fallbackHref="/sign-ups" fallbackLabel="Sign-ups" />
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight break-words">{event.title}</h1>
-            <p className="text-muted-foreground">{spotsText(summary)}</p>
-            <Badge variant={state.open ? "default" : "secondary"}>{state.text}</Badge>
+            <h1 className="page-title break-words">{event.title}</h1>
+            <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+              <p>{spotsText(summary)}</p>
+              <StatusWord tone={state.open ? "good" : "muted"} className="whitespace-normal">
+                {state.text}
+              </StatusWord>
+            </div>
           </div>
-          <Button asChild variant="outline" className="h-11 px-4">
+          <Button asChild variant="outline">
             <Link href={`/sign-ups/${event.id}/settings`}>
               <SettingsIcon aria-hidden />
               Sign-up settings

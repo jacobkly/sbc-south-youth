@@ -94,12 +94,12 @@ export function PostActions({
 
   return (
     <section aria-labelledby="post-actions-heading" className="space-y-4">
-      <h2 id="post-actions-heading" ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">
+      <h2 id="post-actions-heading" ref={heading} tabIndex={-1} className="section-title outline-none">
         {state === "live" ? "Take it down" : state === "scheduled" ? "Not ready yet?" : "Don't need it?"}
       </h2>
 
-      <div className="space-y-3 rounded-xl border bg-card p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
-        <p className="min-w-0 text-sm text-muted-foreground">
+      <div className="space-y-4 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:space-y-0">
+        <p className="min-w-0 text-muted-foreground">
           {state === "live"
             ? "Ending it takes it off Home and Events right away. It stays in Came down, so you can post it again."
             : state === "scheduled"
@@ -110,7 +110,7 @@ export function PostActions({
           <Button
             type="button"
             variant="outline"
-            className="h-11 w-full shrink-0 sm:w-auto"
+            className="w-full shrink-0 sm:w-auto"
             disabled={busy}
             onClick={unschedule}
           >
@@ -122,7 +122,7 @@ export function PostActions({
             ref={opener}
             type="button"
             variant="outline"
-            className="h-11 w-full shrink-0 text-destructive hover:text-destructive sm:w-auto"
+            className="w-full shrink-0 text-destructive hover:text-destructive sm:w-auto"
             disabled={busy}
             onClick={() => {
               setMessage(null);
@@ -161,26 +161,26 @@ export function PostActions({
             opener.current?.focus();
           }}
         >
-          <SheetHeader className="pr-12">
+          <SheetHeader>
             <SheetTitle>{sheet.title}</SheetTitle>
             <SheetDescription>{sheet.description}</SheetDescription>
           </SheetHeader>
           {sheetError && (
-            <Alert variant="destructive" className="mx-4 w-auto">
+            <Alert variant="destructive" className="mx-5 w-auto">
               <TriangleAlertIcon />
               <AlertDescription>{sheetError}</AlertDescription>
             </Alert>
           )}
-          <div className="flex flex-col-reverse gap-2 px-4 pt-2 desktop:flex-row desktop:justify-end">
+          <div className="flex flex-col-reverse gap-2 px-5 pt-2 desktop:flex-row desktop:justify-end">
             <SheetClose asChild>
-              <Button type="button" variant="outline" className="h-11 desktop:min-w-28" disabled={pending}>
+              <Button type="button" variant="outline" className="desktop:min-w-28" disabled={pending}>
                 Cancel
               </Button>
             </SheetClose>
             <Button
               type="button"
               variant="destructive"
-              className="h-11 desktop:min-w-28"
+              className="desktop:min-w-28"
               disabled={busy}
               onClick={confirm}
             >

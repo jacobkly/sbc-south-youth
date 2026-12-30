@@ -3,8 +3,8 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeftIcon, CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
+import { StatusWord } from "@/components/portal/rows";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
-import { Badge } from "@/components/portal/ui/badge";
 import { Button } from "@/components/portal/ui/button";
 import { photoUrl } from "@/lib/photo-files";
 import { placementBadge, type PlacedEvent } from "@/lib/portal/photos/placement";
@@ -16,7 +16,7 @@ import { PhotoSheet, type PhotoSheetProps } from "./photo-sheet";
 type Notice = { kind: "saved" | "removed" | "files_left"; text: string };
 
 /**
- * The library: each photo's small size with its alt text, and a badge for
+ * The library: each photo's small size with its alt text, and a word for
  * where it shows. Tapping one opens it to edit or take down.
  */
 export function PhotoGrid(props: PhotoSheetProps) {
@@ -40,7 +40,7 @@ export function PhotoGrid(props: PhotoSheetProps) {
   return (
     <section aria-labelledby="library-heading" className="space-y-4">
       <div className="space-y-1">
-        <h2 id="library-heading" className="text-lg font-semibold">
+        <h2 id="library-heading" className="section-title">
           Library
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -62,7 +62,7 @@ export function PhotoGrid(props: PhotoSheetProps) {
                 {notice.text}
               </p>
               {notice.kind === "removed" && takedownId && (
-                <Button asChild variant="outline" className="h-11 px-4">
+                <Button asChild variant="outline">
                   <Link href={`/messages/${takedownId}`}>
                     <ArrowLeftIcon aria-hidden />
                     Back to the request
@@ -75,7 +75,7 @@ export function PhotoGrid(props: PhotoSheetProps) {
       </div>
 
       <ul
-        className="grid grid-cols-2 gap-3 sm:grid-cols-3 @3xl/main:grid-cols-4 @6xl/main:grid-cols-5 @7xl/main:grid-cols-6"
+        className="grid grid-cols-2 gap-x-4 gap-y-7 @2xl/main:grid-cols-3 @3xl/main:grid-cols-4 @6xl/main:grid-cols-5 @7xl/main:grid-cols-6"
         aria-label="Photos"
       >
         {photos.map((photo) => {
@@ -85,7 +85,7 @@ export function PhotoGrid(props: PhotoSheetProps) {
               <button
                 type="button"
                 aria-label={badge ? `${photo.alt}. ${badge}` : photo.alt}
-                className="group relative block w-full space-y-1.5 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="group block w-full space-y-2 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 onClick={(event) => {
                   opener.current = event.currentTarget;
                   setSelected(photo);
@@ -103,10 +103,8 @@ export function PhotoGrid(props: PhotoSheetProps) {
                   decoding="async"
                   className="aspect-4/3 w-full rounded-lg bg-muted object-cover transition-opacity group-hover:opacity-90"
                 />
-                <p className="line-clamp-2 text-xs text-muted-foreground">{photo.alt}</p>
-                {badge && (
-                  <Badge className="absolute top-2 left-2 max-w-[calc(100%-1rem)] truncate shadow-sm">{badge}</Badge>
-                )}
+                <span className="line-clamp-2 text-sm">{photo.alt}</span>
+                {badge && <StatusWord tone="good">{badge}</StatusWord>}
               </button>
             </li>
           );

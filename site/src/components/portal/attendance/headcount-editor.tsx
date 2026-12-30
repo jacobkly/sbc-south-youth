@@ -112,19 +112,18 @@ export function HeadcountEditor({
   if (step === "remove") {
     return (
       <>
-        <SheetHeader className="pr-12">
+        <SheetHeader>
           <SheetTitle>Remove the count for {night}?</SheetTitle>
           <SheetDescription>
             Its {count.total} comes off the list and out of the numbers at the top. Use this for a night entered by
             mistake.
           </SheetDescription>
         </SheetHeader>
-        {failure && <div className="px-4">{failure}</div>}
-        <div className="flex flex-col-reverse gap-2 px-4 pt-2 desktop:flex-row desktop:justify-end">
+        {failure && <div className="px-5">{failure}</div>}
+        <div className="flex flex-col-reverse gap-2 px-5 pt-2 desktop:flex-row desktop:justify-end">
           <Button
             type="button"
             variant="outline"
-            className="h-11 px-5"
             disabled={busy}
             onClick={() => {
               setError(null);
@@ -136,7 +135,6 @@ export function HeadcountEditor({
           <Button
             type="button"
             variant="destructive"
-            className="h-11 px-5"
             disabled={readOnly || busy}
             onClick={() => void remove()}
           >
@@ -150,13 +148,13 @@ export function HeadcountEditor({
 
   return (
     <>
-      <SheetHeader className="pr-12">
+      <SheetHeader>
         <SheetTitle>{night}</SheetTitle>
         <SheetDescription>Fix the night, how many came, or what was different about it.</SheetDescription>
       </SheetHeader>
 
       <form
-        className="space-y-4 px-4"
+        className="space-y-7 px-5"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -176,25 +174,25 @@ export function HeadcountEditor({
 
         <div className="flex flex-col-reverse gap-2 pt-2 desktop:flex-row desktop:justify-end">
           <SheetClose asChild>
-            <Button type="button" variant="outline" className="h-11 px-5" disabled={busy}>
+            <Button type="button" variant="outline" disabled={busy}>
               Cancel
             </Button>
           </SheetClose>
-          <Button type="submit" className="h-11 px-5" disabled={readOnly || busy || !changed}>
+          <Button type="submit" disabled={readOnly || busy || !changed}>
             {busy && <LoaderCircleIcon className="animate-spin" aria-hidden />}
             {busy ? "Saving…" : "Save"}
           </Button>
         </div>
       </form>
 
-      <div className="space-y-3 px-4">
+      <div className="space-y-4 px-5 pt-2">
         <Separator />
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">Entered by mistake? Take it off.</p>
           <Button
             type="button"
             variant="outline"
-            className="h-11 px-4 text-destructive hover:text-destructive"
+            className="text-destructive hover:text-destructive"
             disabled={readOnly || busy}
             onClick={() => {
               setError(null);

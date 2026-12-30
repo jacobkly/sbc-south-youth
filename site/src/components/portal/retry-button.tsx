@@ -17,7 +17,6 @@ export function RetryButton() {
     <Button
       type="button"
       variant="outline"
-      className="h-11 px-5"
       disabled={pending}
       onClick={() => startTransition(() => router.refresh())}
     >

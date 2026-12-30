@@ -29,19 +29,19 @@ export function TakenDown({
   return (
     <section aria-labelledby="taken-down-heading" className="space-y-3">
       <div className="space-y-1">
-        <h2 id="taken-down-heading" className="text-lg font-semibold">
+        <h2 id="taken-down-heading" className="section-title">
           Taken down
         </h2>
         <p className="text-sm text-muted-foreground">Kept for 2 years without the photo, so there&apos;s a record.</p>
       </div>
 
-      <ul className="divide-y rounded-xl border">
+      <ul className="@4xl/main:columns-2 @4xl/main:gap-16">
         {photos.map((photo) => {
           const by = photo.removedBy ? names[photo.removedBy] : undefined;
           const when = formatDayLabel(laDateOf(photo.removedAt), today);
           return (
-            <li key={photo.id} className="space-y-2 p-4">
-              <p className="line-clamp-2 text-sm font-medium">{photo.alt}</p>
+            <li key={photo.id} className="break-inside-avoid space-y-1 py-3">
+              <p className="line-clamp-2 font-medium">{photo.alt}</p>
               <p className="text-sm text-muted-foreground">
                 {[when, by, photo.reason].filter(Boolean).join(" · ")}
               </p>
@@ -54,7 +54,7 @@ export function TakenDown({
                 </Link>
               )}
               {filesLeft.has(photo.id) && (
-                <div className="space-y-2 rounded-lg bg-destructive/10 p-3">
+                <div className="space-y-3 pt-1">
                   <p className="flex items-start gap-2 text-sm text-destructive">
                     <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
                     Its files are still stored, so it can still be opened by its link.

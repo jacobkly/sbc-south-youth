@@ -13,7 +13,7 @@ export function EmptySpots({ photos }: { photos: LibraryPhoto[] }) {
   return (
     <section aria-labelledby="empty-spots-heading" className="space-y-3">
       <div className="space-y-1">
-        <h2 id="empty-spots-heading" className="text-lg font-semibold">
+        <h2 id="empty-spots-heading" className="section-title">
           {count === 1 ? "1 spot needs a photo" : `${count} spots need a photo`}
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -21,10 +21,10 @@ export function EmptySpots({ photos }: { photos: LibraryPhoto[] }) {
         </p>
       </div>
 
-      <ul className="divide-y rounded-xl border">
+      <ul className="@2xl/main:columns-2 @2xl/main:gap-16 @6xl/main:columns-3">
         {pages.map(([page, labels]) => (
-          <li key={page} className="space-y-0.5 px-4 py-3">
-            <p className="text-sm font-medium">{page}</p>
+          <li key={page} className="break-inside-avoid space-y-1 py-2.5">
+            <p className="font-medium">{page}</p>
             <p className="text-sm text-muted-foreground">{labels.join(" · ")}</p>
           </li>
         ))}

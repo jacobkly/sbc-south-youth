@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeftIcon } from "lucide-react";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { BackLink } from "@/components/portal/nav/back-link";
 import { ReadOnlyNotice } from "@/components/portal/sign-ups/read-only-notice";
 import { SettingsForm } from "@/components/portal/sign-ups/settings-form";
-import { Button } from "@/components/portal/ui/button";
 import { laDateOf, todayInLA } from "@/lib/dates";
 import { readPortalEnv } from "@/lib/env";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
@@ -27,18 +25,14 @@ export default async function SignUpSettingsPage({ params }: PageProps<"/portal/
   const readOnly = readPortalEnv().appEnv === "staging";
 
   return (
-    <NarrowPage className="space-y-8">
+    <NarrowPage className="space-y-10">
       <div className="space-y-3">
-        <div>
-          <Button variant="ghost" className="-ml-3 h-11 px-3 text-muted-foreground" asChild>
-            <Link href={settings ? signUpsHref(event.id) : "/sign-ups"}>
-              <ChevronLeftIcon aria-hidden />
-              {settings ? "People" : "Sign-ups"}
-            </Link>
-          </Button>
-        </div>
+        <BackLink
+          fallbackHref={settings ? signUpsHref(event.id) : "/sign-ups"}
+          fallbackLabel={settings ? "People" : "Sign-ups"}
+        />
         <header className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Sign-up settings</h1>
+          <h1 className="page-title">Sign-up settings</h1>
           <p className="break-words text-muted-foreground">
             {event.title}, {whenLabel(event, todayInLA())}
           </p>

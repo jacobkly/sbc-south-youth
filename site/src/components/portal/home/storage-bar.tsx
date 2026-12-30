@@ -13,22 +13,22 @@ import {
 } from "@/lib/portal/home/storage";
 
 const SEGMENT_COLORS: Record<StorageKind, string> = {
-  receipts: "bg-primary",
-  "site-photos": "bg-sky-500 dark:bg-sky-400",
-  avatars: "bg-violet-500 dark:bg-violet-400",
-  other: "bg-muted-foreground/60",
+  receipts: "bg-foreground",
+  "site-photos": "bg-foreground/60",
+  avatars: "bg-foreground/40",
+  other: "bg-foreground/25",
 };
 
 const METER_COLORS: Record<UsageLevel, string> = {
-  ok: "bg-primary",
-  warning: "bg-amber-500",
-  critical: "bg-red-600 dark:bg-red-500",
+  ok: "bg-foreground",
+  warning: "bg-info",
+  critical: "bg-destructive",
 };
 
 const LEVEL_TEXT: Record<UsageLevel, string> = {
   ok: "text-muted-foreground",
-  warning: "text-amber-800 dark:text-amber-200",
-  critical: "text-red-700 dark:text-red-300",
+  warning: "text-info",
+  critical: "text-destructive",
 };
 
 type Notes = { warning: string; critical: string; full: string };
@@ -73,7 +73,7 @@ function UsageLine({
   return (
     <div className="flex items-baseline justify-between gap-3">
       <p className="min-w-0">
-        <span className={cn("tabular-nums", large ? "text-xl font-semibold" : "font-medium")}>
+        <span className={cn("tabular-nums", large ? "text-2xl font-semibold" : "font-medium")}>
           {formatBytes(usage.bytes)}
         </span>{" "}
         <span className="text-sm text-muted-foreground">
@@ -99,13 +99,13 @@ function meterProps(label: string, usage: Usage, limitLabel: string) {
 /**
  * Files out of the free plan's 1 GB, split into receipts, site photos,
  * profile pictures, anything else, and what's free, then the database out of
- * its 500 MB. Each turns amber at 80% and red at 95%.
+ * its 500 MB. Each changes color at 80% and again at 95%.
  */
 export function StorageBar({ overview }: { overview: StorageOverview }) {
   const { segments, free, database } = overview;
 
   return (
-    <div className="space-y-4 rounded-xl border bg-card p-4">
+    <div className="space-y-5">
       <div className="space-y-2.5">
         <UsageLine label="for files" usage={overview} limitLabel="1 GB" large />
         <div
@@ -124,7 +124,7 @@ export function StorageBar({ overview }: { overview: StorageOverview }) {
         </div>
       </div>
 
-      <dl className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
+      <dl className="grid gap-x-6 gap-y-2 text-sm">
         {segments.map((segment) => (
           <div key={segment.kind} className="flex items-center gap-2">
             <span className={cn("size-2.5 shrink-0 rounded-full", SEGMENT_COLORS[segment.kind])} aria-hidden />
@@ -141,7 +141,7 @@ export function StorageBar({ overview }: { overview: StorageOverview }) {
 
       <Note usage={overview} notes={FILE_NOTES} />
 
-      <div className="space-y-2.5 border-t pt-4">
+      <div className="space-y-2.5 pt-2">
         <UsageLine label="for the database" usage={database} limitLabel="500 MB" />
         <div {...meterProps("Database", database, "500 MB")} className="h-1.5 overflow-hidden rounded-full bg-muted">
           <div
@@ -158,7 +158,7 @@ export function StorageBar({ overview }: { overview: StorageOverview }) {
 
 export function StorageBarSkeleton() {
   return (
-    <div className="space-y-4 rounded-xl border bg-card p-4" aria-busy="true" aria-label="Loading storage">
+    <div className="space-y-5" aria-busy="true" aria-label="Loading storage">
       <Skeleton className="h-7 w-40" />
       <Skeleton className="h-2.5 w-full rounded-full" />
       <div className="space-y-2">

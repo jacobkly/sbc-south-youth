@@ -1,29 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRightIcon, ChevronLeftIcon, CopyPlusIcon } from "lucide-react";
+import { ArrowUpRightIcon, CalendarXIcon, CopyPlusIcon } from "lucide-react";
 import { EventActions } from "@/components/portal/events/event-actions";
 import { EventForm } from "@/components/portal/events/event-form";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { BackLink } from "@/components/portal/nav/back-link";
 import { PastHeading } from "@/components/portal/posts/past-heading";
-import { Badge } from "@/components/portal/ui/badge";
+import { DETAIL, StatusWord, type Tone } from "@/components/portal/rows";
+import { Alert, AlertDescription, AlertTitle } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
 import { todayInLA } from "@/lib/dates";
 import { readPortalEnv } from "@/lib/env";
 import { publicSiteUrl } from "@/lib/host";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
-import { eventState, STATE_LABELS, whenLabel, type EventRow } from "@/lib/portal/events/list";
+import { eventState, STATE_LABELS, whenLabel, type EventRow, type EventState } from "@/lib/portal/events/list";
 import { loadEvent } from "@/lib/portal/events/queries";
 import { formValues } from "@/lib/portal/events/save";
 import { hasRole } from "@/lib/portal/roles";
 
-const BADGES = {
-  draft: "outline",
-  upcoming: "default",
-  happening: "default",
+const STATE_TONES: Record<EventState, Tone> = {
+  draft: "muted",
+  upcoming: "good",
+  happening: "good",
   cancelled: "destructive",
-  past: "outline",
-} as const;
+  past: "muted",
+};
 
 export async function generateMetadata({ params }: PageProps<"/portal/events/[id]">): Promise<Metadata> {
   const me = await getCurrentUser();
@@ -53,21 +55,16 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
   return (
     <NarrowPage className="space-y-8">
       <div className="space-y-2">
-        <div>
-          <Button variant="ghost" className="-ml-3 h-11 px-3 text-muted-foreground" asChild>
-            <Link href="/events">
-              <ChevronLeftIcon aria-hidden />
-              Events
-            </Link>
-          </Button>
-        </div>
+        <BackLink fallbackHref="/events" fallbackLabel="Events" />
         {editable ? (
-          <h1 className="text-2xl font-semibold tracking-tight">Edit event</h1>
+          <h1 className="page-title">Edit event</h1>
         ) : (
           <PastHeading>{event.title}</PastHeading>
         )}
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
-          <Badge variant={BADGES[state]}>{STATE_LABELS[state]}</Badge>
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
+          <StatusWord tone={STATE_TONES[state]} hollow={state === "draft"}>
+            {STATE_LABELS[state]}
+          </StatusWord>
           <span>
             {when}.{state === "draft" && " Only leaders see it until it's published."}
           </span>
@@ -106,7 +103,7 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
 
       {!editable && (
         <div className="space-y-2">
-          <Button asChild variant={state === "past" ? "default" : "outline"} className="h-11 px-6">
+          <Button asChild variant={state === "past" ? "default" : "outline"}>
             <Link href={`/events/new?from=${event.id}`}>
               <CopyPlusIcon aria-hidden />
               Make a new one like it
@@ -127,12 +124,15 @@ function EventDetails({ event }: { event: EventRow }) {
   return (
     <div className="space-y-4">
       {event.status === "cancelled" && (
-        <div className="space-y-1 rounded-xl border border-destructive/40 bg-destructive/5 p-4">
-          <p className="text-sm font-medium text-destructive">Cancelled</p>
-          <p className="text-sm">{event.cancel_reason ?? "No reason given. The site just says it's cancelled."}</p>
-        </div>
+        <Alert variant="destructive">
+          <CalendarXIcon />
+          <AlertTitle>Cancelled</AlertTitle>
+          <AlertDescription>
+            {event.cancel_reason ?? "No reason given. The site just says it's cancelled."}
+          </AlertDescription>
+        </Alert>
       )}
-      <dl className="divide-y overflow-hidden rounded-xl border bg-card">
+      <dl className="divide-y">
         {place && <Detail label="Where">{place}</Detail>}
         {event.cost_note && <Detail label="Cost">{event.cost_note}</Detail>}
         {event.summary && <Detail label="Short description">{event.summary}</Detail>}
@@ -149,8 +149,8 @@ function EventDetails({ event }: { event: EventRow }) {
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-0.5 px-4 py-3">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
+    <div className={DETAIL}>
+      <dt className="text-muted-foreground">{label}</dt>
       <dd className="break-words">{children}</dd>
     </div>
   );

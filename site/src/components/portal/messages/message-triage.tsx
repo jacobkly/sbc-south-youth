@@ -12,9 +12,10 @@ import {
   UndoIcon,
   UserRoundXIcon,
 } from "lucide-react";
+import { OPTION_TILE } from "@/components/portal/choices";
 import { UserAvatar } from "@/components/portal/nav/user-avatar";
+import { StatusWord, type Tone } from "@/components/portal/rows";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
-import { Badge } from "@/components/portal/ui/badge";
 import { Button } from "@/components/portal/ui/button";
 import {
   DropdownMenu,
@@ -49,7 +50,12 @@ const OUTCOME_CHOICES: { value: ServeOutcome | typeof NOT_YET; label: string }[]
   { value: "not_now", label: OUTCOME_LABELS.not_now },
 ];
 
-const OPTION_ROW = "min-h-11 cursor-pointer items-center gap-3 px-4 py-3 font-normal leading-snug";
+const STATUS_TONES: Record<MessageRow["status"], Tone> = {
+  new: "review",
+  in_progress: "info",
+  handled: "good",
+  spam: "muted",
+};
 
 async function run(action: () => Promise<TriageResult>): Promise<TriageResult> {
   try {
@@ -129,8 +135,8 @@ export function MessageTriage({
   }
 
   return (
-    <section aria-labelledby={`${id}-heading`} className="space-y-6">
-      <h2 id={`${id}-heading`} className="text-lg font-semibold">
+    <section aria-labelledby={`${id}-heading`} className="space-y-7">
+      <h2 id={`${id}-heading`} className="section-title">
         Follow up
       </h2>
 
@@ -144,15 +150,15 @@ export function MessageTriage({
         </Alert>
       )}
 
-      <div className="space-y-4 rounded-xl border bg-card p-4" aria-busy={pending || undefined}>
+      <div className="space-y-4" aria-busy={pending || undefined}>
         <div className="space-y-1">
           <h3
             ref={statusHeading}
             tabIndex={-1}
-            className="flex flex-wrap items-center gap-2 font-medium outline-none"
+            className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium outline-none"
           >
             Status
-            <Badge variant={shown.status === "new" ? "default" : "outline"}>{STATUS_LABELS[shown.status]}</Badge>
+            <StatusWord tone={STATUS_TONES[shown.status]}>{STATUS_LABELS[shown.status]}</StatusWord>
           </h3>
           {shown.handled_at && (
             <p className="text-sm text-muted-foreground">
@@ -168,7 +174,6 @@ export function MessageTriage({
             <>
               <Button
                 type="button"
-                className="h-11 sm:px-5"
                 disabled={busy}
                 onClick={() =>
                   save("status", { status: "in_progress", ...(shown.assigned_to ? {} : { assigned_to: meId }) })
@@ -180,7 +185,6 @@ export function MessageTriage({
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 sm:px-5"
                 disabled={busy}
                 onClick={() => save("status", { status: "handled" })}
               >
@@ -193,7 +197,6 @@ export function MessageTriage({
             <>
               <Button
                 type="button"
-                className="h-11 sm:px-5"
                 disabled={busy}
                 onClick={() => save("status", { status: "handled" })}
               >
@@ -203,7 +206,6 @@ export function MessageTriage({
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 sm:px-5"
                 disabled={busy}
                 onClick={() => save("status", { status: "new" })}
               >
@@ -216,7 +218,6 @@ export function MessageTriage({
             <Button
               type="button"
               variant="outline"
-              className="h-11 sm:px-5"
               disabled={busy}
               onClick={() => save("status", { status: shown.status === "spam" ? "new" : "in_progress" })}
             >
@@ -228,7 +229,7 @@ export function MessageTriage({
             <Button
               type="button"
               variant="ghost"
-              className="h-11 text-muted-foreground sm:ml-auto"
+              className="text-muted-foreground sm:ml-auto"
               disabled={busy}
               onClick={() => save("status", { status: "spam" })}
             >
@@ -249,7 +250,7 @@ export function MessageTriage({
             <Button
               type="button"
               variant="outline"
-              className="h-12 w-full justify-start gap-3 bg-card px-3 sm:w-80"
+              className="h-12 w-full justify-start gap-3 rounded-lg px-3 sm:w-80"
               disabled={busy}
               aria-labelledby={`${id}-assign ${id}-holder`}
             >
@@ -305,12 +306,12 @@ export function MessageTriage({
             }
             aria-labelledby={`${id}-outcome`}
             disabled={busy}
-            className="gap-0 divide-y overflow-hidden rounded-xl border bg-card"
+            className="grid gap-2 sm:grid-cols-3"
           >
             {OUTCOME_CHOICES.map((choice) => (
-              <Label key={choice.value} htmlFor={`${id}-${choice.value}`} className={OPTION_ROW}>
+              <Label key={choice.value} htmlFor={`${id}-${choice.value}`} className={OPTION_TILE}>
                 <RadioGroupItem id={`${id}-${choice.value}`} value={choice.value} />
-                <span className="text-base desktop:text-sm">{choice.label}</span>
+                {choice.label}
               </Label>
             ))}
           </RadioGroup>
@@ -325,7 +326,7 @@ export function MessageTriage({
           save("note", { internal_note: note });
         }}
       >
-        <Label htmlFor={`${id}-note`} className="text-base font-medium desktop:text-sm">
+        <Label htmlFor={`${id}-note`}>
           Note for leaders
         </Label>
         <Textarea
@@ -337,7 +338,7 @@ export function MessageTriage({
           aria-describedby={`${id}-note-hint`}
           placeholder="Like “Called Sunday. Coming to visit next week.”"
         />
-        <p id={`${id}-note-hint`} className="text-xs text-muted-foreground">
+        <p id={`${id}-note-hint`} className="text-sm text-muted-foreground">
           Only leaders with Messages see this. The sender never does.
           {noteLength > NOTE_WARNING && ` ${noteLength.toLocaleString("en-US")} of 2,000 characters.`}
         </p>
@@ -345,7 +346,6 @@ export function MessageTriage({
           <Button
             type="submit"
             variant="outline"
-            className="h-11 px-5"
             disabled={busy || note.trim() === savedNote.trim()}
           >
             {savedNote && !note.trim() ? "Clear note" : "Save note"}

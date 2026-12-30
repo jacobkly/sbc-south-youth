@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { FlaskConicalIcon } from "lucide-react";
 import { redirect } from "next/navigation";
 import { cn } from "cn";
 import { AccountTheme } from "@/components/portal/account-theme";
+import { NavProvider } from "@/components/portal/nav/nav-actions";
 import { PortalNav } from "@/components/portal/nav/portal-nav";
 import { RefreshOnHistory } from "@/components/portal/nav/refresh-on-history";
 import { readPortalEnv } from "@/lib/env";
@@ -43,20 +43,23 @@ export async function AppShell({ children }: { children: ReactNode }) {
 }
 
 /**
- * The navigation and page frame. Under the floating tab bar, the bottom
- * padding keeps content clear of it. Beside the sidebar it widens to 1440px,
- * and pages lay out in columns with `@4xl/main:` and wider container queries.
- * Otherwise it's a 768px column, which never reaches those sizes.
+ * The navigation and page frame. The page is centered, and gets wider with the
+ * screen while always leaving room at the sides, so a big monitor shows more
+ * without running edge to edge. Pages lay out in columns with `@4xl/main:` and
+ * wider container queries. On phones the bottom padding keeps content clear of
+ * the tab bar.
  */
 export function ShellLayout({ user, staging, children }: { user: NavUser; staging: boolean; children: ReactNode }) {
   return (
-    <div className="min-h-dvh rail:pl-18 wide:pl-64">
-      <PortalNav {...user} />
-      <RefreshOnHistory />
-      <main className="@container/main mx-auto w-full max-w-3xl px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 rail:pb-10 wide:max-w-[90rem] wide:px-8 wide:py-10">
-        {staging && <StagingBanner />}
-        {children}
-      </main>
+    <div className="min-h-dvh rail:pl-22 wide:pl-68">
+      <NavProvider user={user}>
+        <PortalNav user={user} />
+        <RefreshOnHistory />
+        <main className="@container/main mx-auto w-full max-w-[clamp(80rem,68vw,140rem)] px-5 pt-3 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-8 rail:py-8 wide:px-10 wide:py-10">
+          {staging && <StagingBanner />}
+          {children}
+        </main>
+      </NavProvider>
     </div>
   );
 }
@@ -64,20 +67,16 @@ export function ShellLayout({ user, staging, children }: { user: NavUser; stagin
 /** Staging shows real data, so say plainly that nothing here saves. */
 function StagingBanner() {
   return (
-    <aside
-      aria-label="Staging"
-      className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-950 dark:text-amber-100"
-    >
-      <FlaskConicalIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+    <aside aria-label="Staging" className="mb-8 rounded-lg bg-muted px-4 py-3 text-sm">
       <p>
-        <span className="font-semibold">Staging.</span> This copy of the portal is for checking changes. It shows
+        <span className="font-semibold text-review">Staging.</span> This copy of the portal is for checking changes. It shows
         real data, but it can&apos;t save anything.
       </p>
     </aside>
   );
 }
 
-/** Keeps forms and settings in a readable column, centered in the wide PC frame. */
+/** Keeps forms and settings in a readable column, centered in the wide frame. */
 export function NarrowPage({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn("mx-auto w-full max-w-3xl", className)}>{children}</div>;
 }

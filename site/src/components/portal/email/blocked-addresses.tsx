@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { CircleCheckIcon, MailCheckIcon, TriangleAlertIcon } from "lucide-react";
+import { CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
+import { cn } from "cn";
+import { ROW_DETAIL, ROW_TITLE } from "@/components/portal/rows";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
 import { ResponsiveSheetContent } from "@/components/portal/ui/responsive-sheet";
@@ -70,33 +72,30 @@ export function BlockedAddresses({
           tabIndex={-1}
           className="flex items-start gap-2 text-sm text-muted-foreground outline-none"
         >
-          <CircleCheckIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-good" aria-hidden />
           <span className="min-w-0 break-words">{done}</span>
         </p>
       )}
 
       {suppressions.length === 0 ? (
-        <div className="flex items-start gap-3 rounded-xl border bg-card p-4 text-sm">
-          <MailCheckIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-          <p className="text-muted-foreground">No blocked addresses.</p>
-        </div>
+        <p className="text-muted-foreground">No blocked addresses.</p>
       ) : (
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="space-y-2">
           {suppressions.map((suppression) => (
             <li
               key={suppression.id}
-              className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              className="flex min-h-16 items-center justify-between gap-4 py-3"
             >
               <div className="min-w-0 space-y-0.5">
-                <p className="font-medium break-all">{suppression.address}</p>
-                <p className="text-sm text-muted-foreground">
+                <p className={cn("break-all", ROW_TITLE)}>{suppression.address}</p>
+                <p className={ROW_DETAIL}>
                   {REASONS[suppression.reason]} · <time dateTime={suppression.createdAt}>{dates[suppression.id]}</time>
                 </p>
               </div>
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 w-full shrink-0 sm:w-auto"
+                className="shrink-0"
                 disabled={readOnly || pending}
                 onClick={(event) => {
                   opener.current = event.currentTarget;
@@ -130,7 +129,7 @@ export function BlockedAddresses({
         >
           {target && (
             <>
-              <SheetHeader className="pr-12">
+              <SheetHeader>
                 <SheetTitle className="break-all">Unblock {target.address}?</SheetTitle>
                 <SheetDescription asChild>
                   <div className="space-y-2">
@@ -144,20 +143,20 @@ export function BlockedAddresses({
                 </SheetDescription>
               </SheetHeader>
               {error && (
-                <Alert variant="destructive" className="mx-4 w-auto">
+                <Alert variant="destructive" className="mx-5 w-auto">
                   <TriangleAlertIcon />
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
-              <div className="flex flex-col-reverse gap-2 px-4 pt-2 desktop:flex-row desktop:justify-end">
+              <div className="flex flex-col-reverse gap-2 px-5 pt-2 desktop:flex-row desktop:justify-end">
                 <SheetClose asChild>
-                  <Button type="button" variant="outline" className="h-11 desktop:min-w-28" disabled={pending}>
+                  <Button type="button" variant="outline" className="desktop:min-w-28" disabled={pending}>
                     Cancel
                   </Button>
                 </SheetClose>
                 <Button
                   type="button"
-                  className="h-11 desktop:min-w-28"
+                  className="desktop:min-w-28"
                   disabled={readOnly || pending}
                   onClick={() => unblock(target)}
                 >

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeftIcon, CircleCheckIcon, FlagIcon, ImagesIcon } from "lucide-react";
+import { CircleCheckIcon, FlagIcon, ImagesIcon } from "lucide-react";
 import { ContactButtons } from "@/components/portal/contact-buttons";
 import { MessageBadges } from "@/components/portal/messages/message-badges";
 import { MessageTriage } from "@/components/portal/messages/message-triage";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { BackLink } from "@/components/portal/nav/back-link";
+import { DETAIL } from "@/components/portal/rows";
 import { Alert, AlertDescription, AlertTitle } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
 import { formatDayLabel, laDateOf, todayInLA } from "@/lib/dates";
@@ -56,18 +58,11 @@ export default async function MessagePage({ params }: PageProps<"/portal/message
   const back = messagesHref({ ...DEFAULT_MESSAGE_FILTERS, tab: tabOf(message.status), env });
 
   return (
-    <NarrowPage className="space-y-8">
-      <div className="space-y-3">
-        <div>
-          <Button variant="ghost" className="-ml-3 h-11 px-3 text-muted-foreground" asChild>
-            <Link href={back}>
-              <ChevronLeftIcon aria-hidden />
-              Messages
-            </Link>
-          </Button>
-        </div>
+    <NarrowPage className="space-y-12">
+      <div className="space-y-4">
+        <BackLink fallbackHref={back} fallbackLabel="Messages" />
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight break-words">{message.name}</h1>
+          <h1 className="page-title break-words">{message.name}</h1>
           <p className="text-muted-foreground">{MESSAGE_SUMMARY[message.kind](firstName)}</p>
           <MessageBadges message={message} />
         </div>
@@ -93,7 +88,7 @@ export default async function MessagePage({ params }: PageProps<"/portal/message
             {/* Photos only lists requests from the real site. */}
             {hasRole(me.roles, "site_editor") && message.env === "production" && (
               <div className="col-start-2 pt-3 pb-1">
-                <Button asChild variant="outline" className="h-11 px-4 text-foreground">
+                <Button asChild variant="outline" className="text-foreground">
                   <Link href={`/photos?takedown=${message.id}`}>
                     <ImagesIcon aria-hidden />
                     Find the photo
@@ -105,13 +100,13 @@ export default async function MessagePage({ params }: PageProps<"/portal/message
         ))}
 
       {takenDown.length > 0 && (
-        <section aria-labelledby="taken-down-heading" className="space-y-3">
-          <h2 id="taken-down-heading" className="text-lg font-semibold">
+        <section aria-labelledby="taken-down-heading" className="space-y-4">
+          <h2 id="taken-down-heading" className="section-title">
             {takenDown.length === 1 ? "Photo taken down" : "Photos taken down"}
           </h2>
-          <ul className="divide-y rounded-xl border bg-card">
+          <ul className="space-y-4">
             {takenDown.map((photo) => (
-              <li key={photo.id} className="space-y-1 p-4">
+              <li key={photo.id} className="space-y-1">
                 <p className="break-words">{photo.alt}</p>
                 <p className="text-sm text-muted-foreground">
                   {[
@@ -128,20 +123,20 @@ export default async function MessagePage({ params }: PageProps<"/portal/message
         </section>
       )}
 
-      <section aria-labelledby="message-heading" className="space-y-3">
-        <h2 id="message-heading" className="text-lg font-semibold">
+      <section aria-labelledby="message-heading" className="space-y-4">
+        <h2 id="message-heading" className="section-title">
           {written ? "What they wrote" : "What they told us"}
         </h2>
-        <div className="space-y-4 rounded-xl border bg-card p-4">
+        <div className="space-y-6">
           {written ? (
-            <p className="whitespace-pre-line break-words">{written}</p>
+            <p className="text-lg leading-relaxed break-words whitespace-pre-line">{written}</p>
           ) : (
             answers.length === 0 && <p className="text-muted-foreground">They didn&apos;t write a message.</p>
           )}
           {answers.length > 0 && (
-            <dl className={written ? "space-y-2 border-t pt-4" : "space-y-2"}>
+            <dl className="divide-y">
               {answers.map(([label, value]) => (
-                <div key={label} className="flex flex-wrap gap-x-2">
+                <div key={label} className={DETAIL}>
                   <dt className="text-muted-foreground">{label}</dt>
                   <dd className="min-w-0 break-words">{value}</dd>
                 </div>
@@ -157,19 +152,19 @@ export default async function MessagePage({ params }: PageProps<"/portal/message
         </p>
       </section>
 
-      <section aria-labelledby="reach-heading" className="space-y-3">
-        <h2 id="reach-heading" className="text-lg font-semibold">
+      <section aria-labelledby="reach-heading" className="space-y-4">
+        <h2 id="reach-heading" className="section-title">
           Reach {firstName}
         </h2>
-        <dl className="divide-y overflow-hidden rounded-xl border bg-card">
+        <dl className="divide-y">
           {message.email && (
-            <div className="flex flex-wrap gap-x-3 p-4">
+            <div className={DETAIL}>
               <dt className="text-muted-foreground">Email</dt>
               <dd className="min-w-0 break-all">{message.email}</dd>
             </div>
           )}
           {message.phone && (
-            <div className="flex flex-wrap gap-x-3 p-4">
+            <div className={DETAIL}>
               <dt className="text-muted-foreground">Phone</dt>
               <dd className="min-w-0 break-all">{message.phone}</dd>
             </div>

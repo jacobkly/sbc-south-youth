@@ -46,7 +46,7 @@ export function PostPhoto({
           {({ choose, busy, problem }) => (
             <>
               {photo && (
-                <div className="flex items-center gap-3 rounded-xl border bg-card p-2">
+                <div className="flex items-center gap-4">
                   {/* eslint-disable-next-line @next/next/no-img-element -- already sized when it was uploaded */}
                   <img
                     src={photoUrl(supabaseUrl, photo.id, "sm", photo.mimeType)}
@@ -74,7 +74,6 @@ export function PostPhoto({
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 px-4"
                   disabled={disabled || busy !== null}
                   onClick={choose}
                 >
@@ -85,7 +84,6 @@ export function PostPhoto({
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-11 px-4"
                     disabled={disabled || busy !== null}
                     onClick={() => setBrowsing(true)}
                   >
@@ -108,11 +106,11 @@ export function PostPhoto({
 
       <Sheet open={browsing} onOpenChange={setBrowsing}>
         <ResponsiveSheetContent>
-          <SheetHeader className="pr-12">
+          <SheetHeader>
             <SheetTitle>Choose a photo</SheetTitle>
             <SheetDescription>Photos in the library that aren&apos;t on the site.</SheetDescription>
           </SheetHeader>
-          <ul className="grid grid-cols-2 gap-3 px-4 sm:grid-cols-3" aria-label="Library photos">
+          <ul className="grid grid-cols-2 gap-3 px-5 sm:grid-cols-3" aria-label="Library photos">
             {library.map((choice) => (
               <li key={choice.id} className="min-w-0">
                 <button

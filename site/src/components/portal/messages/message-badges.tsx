@@ -1,37 +1,37 @@
-import { FlagIcon, FlaskConicalIcon } from "lucide-react";
-import { Badge } from "@/components/portal/ui/badge";
-import { KIND_LABELS, OUTCOME_LABELS, STATUS_LABELS, type MessageRow } from "@/lib/portal/messages/list";
+import { cn } from "cn";
+import { StatusWord } from "@/components/portal/rows";
+import { KIND_LABELS, OUTCOME_LABELS, type MessageRow } from "@/lib/portal/messages/list";
 
 /**
- * A message's kind, with what else sets it apart: a takedown goes first,
+ * A message's kind, with what else sets it apart: a takedown stands out,
  * a staging test isn't real, and a serve request may have an outcome.
- * `status` adds where it is, for the message's own page.
  */
 export function MessageBadges({
   message,
-  status = false,
+  meta,
+  className,
 }: {
-  message: Pick<MessageRow, "kind" | "env" | "status" | "outcome">;
-  status?: boolean;
+  message: Pick<MessageRow, "kind" | "env" | "outcome">;
+  /** When it came in and who has it, after the kind. */
+  meta?: string;
+  className?: string;
 }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <span className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-sm", className)}>
       {message.kind === "takedown" ? (
-        <Badge variant="destructive">
-          <FlagIcon aria-hidden />
-          Photo takedown
-        </Badge>
+        <>
+          <StatusWord tone="destructive">Photo takedown</StatusWord>
+          {meta && <span className="text-muted-foreground">{meta}</span>}
+        </>
       ) : (
-        <Badge variant="secondary">{KIND_LABELS[message.kind]}</Badge>
+        <span className="text-muted-foreground">
+          {[KIND_LABELS[message.kind], meta].filter(Boolean).join(" · ")}
+        </span>
       )}
-      {status && <Badge variant={message.status === "new" ? "default" : "outline"}>{STATUS_LABELS[message.status]}</Badge>}
-      {message.outcome && <Badge variant="outline">{OUTCOME_LABELS[message.outcome]}</Badge>}
-      {message.env === "staging" && (
-        <Badge variant="outline">
-          <FlaskConicalIcon aria-hidden />
-          Staging test
-        </Badge>
+      {message.outcome && (
+        <StatusWord tone={message.outcome === "placed" ? "good" : "muted"}>{OUTCOME_LABELS[message.outcome]}</StatusWord>
       )}
-    </div>
+      {message.env === "staging" && <StatusWord tone="info">Staging test</StatusWord>}
+    </span>
   );
 }

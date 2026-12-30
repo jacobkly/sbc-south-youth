@@ -106,25 +106,25 @@ export function PersonActions({
     <div className="space-y-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {status === "waitlisted" && (
-          <Button className="h-11 px-5" disabled={disabled} onClick={() => change("registered")}>
+          <Button disabled={disabled} onClick={() => change("registered")}>
             {spinner}
             {busy && !step ? "Saving…" : "Mark paid"}
           </Button>
         )}
         {status === "registered" && (
-          <Button variant="outline" className="h-11 px-5" disabled={disabled} onClick={() => open("unpay")}>
+          <Button variant="outline" disabled={disabled} onClick={() => open("unpay")}>
             Not paid after all
           </Button>
         )}
         {status === "cancelled" ? (
           <>
-            <Button variant="outline" className="h-11 px-5" disabled={disabled} onClick={() => change("waitlisted")}>
+            <Button variant="outline" disabled={disabled} onClick={() => change("waitlisted")}>
               {spinner}
               {busy && !step ? "Saving…" : "Put back on the waitlist"}
             </Button>
             <Button
               variant="outline"
-              className="h-11 px-5 text-destructive hover:text-destructive"
+              className="text-destructive hover:text-destructive"
               disabled={disabled}
               onClick={() => open("delete")}
             >
@@ -134,7 +134,7 @@ export function PersonActions({
         ) : (
           <Button
             variant="outline"
-            className="h-11 px-5 text-destructive hover:text-destructive"
+            className="text-destructive hover:text-destructive"
             disabled={disabled}
             onClick={() => open("cancel")}
           >
@@ -147,7 +147,7 @@ export function PersonActions({
       <p role="status" className="flex items-center gap-2 text-sm empty:hidden">
         {done && (
           <>
-            <CircleCheckIcon className="size-4 shrink-0 text-primary" aria-hidden />
+            <CircleCheckIcon className="size-4 shrink-0 text-good" aria-hidden />
             {done}
           </>
         )}
@@ -164,20 +164,19 @@ export function PersonActions({
         <ResponsiveSheetContent>
           {shown && (
             <>
-              <SheetHeader className="pr-12">
+              <SheetHeader>
                 <SheetTitle>{shown.title}</SheetTitle>
                 <SheetDescription>{shown.text}</SheetDescription>
               </SheetHeader>
-              {alert && <div className="px-4">{alert}</div>}
-              <div className="flex flex-col-reverse gap-2 px-4 pt-2 desktop:flex-row desktop:justify-end">
+              {alert && <div className="px-5">{alert}</div>}
+              <div className="flex flex-col-reverse gap-2 px-5 pt-2 desktop:flex-row desktop:justify-end">
                 <SheetClose asChild>
-                  <Button variant="outline" className="h-11 px-5" disabled={busy}>
+                  <Button variant="outline" disabled={busy}>
                     Back
                   </Button>
                 </SheetClose>
                 <Button
                   variant={step === "unpay" ? "default" : "destructive"}
-                  className="h-11 px-5"
                   disabled={disabled}
                   onClick={shown.act}
                 >

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./portal.css";
-import { Geist } from "next/font/google";
+import { Bricolage_Grotesque, Geist } from "next/font/google";
 import { ThemeScript } from "@/components/portal/theme-script";
 import { site } from "@/content/site";
 import { PORTAL_NAME, PORTAL_SHORT_NAME } from "@/lib/portal/install";
@@ -8,6 +8,8 @@ import { THEME_CONFIG } from "@/lib/portal/theme";
 import { cn } from "@/lib/portal/utils";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+// Headings, the same as finances'.
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz"], variable: "--font-bricolage" });
 
 // The site's logo.
 const shareImage = { url: "/opengraph-image.png", width: 1200, height: 630, alt: "SBC South Youth logo" };
@@ -42,7 +44,7 @@ export const viewport: Viewport = {
 export default function PortalLayout({ children }: LayoutProps<"/">) {
   return (
     // The theme script adds its classes before React hydrates.
-    <html lang="en" className={cn("font-sans", geist.variable)} suppressHydrationWarning>
+    <html lang="en" className={cn("font-sans", geist.variable, bricolage.variable)} suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>

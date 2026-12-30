@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { ChevronLeftIcon, ExternalLinkIcon, TriangleAlertIcon } from "lucide-react";
+import { ExternalLinkIcon, TriangleAlertIcon } from "lucide-react";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { BackLink } from "@/components/portal/nav/back-link";
 import { UserAvatar } from "@/components/portal/nav/user-avatar";
 import { PersonAccess } from "@/components/portal/people/person-access";
 import { PersonRoles } from "@/components/portal/people/person-roles";
+import { STATUS_TONES } from "@/components/portal/people/status-tones";
+import { DETAIL, StatusWord } from "@/components/portal/rows";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
-import { Badge } from "@/components/portal/ui/badge";
-import { Button } from "@/components/portal/ui/button";
-import { Separator } from "@/components/portal/ui/separator";
 import { readPortalEnv } from "@/lib/env";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
-import { personStatus, STATUS_LABELS, STATUS_VARIANTS } from "@/lib/portal/people/list";
+import { personStatus, STATUS_LABELS } from "@/lib/portal/people/list";
 import { inviteLabel, lastSeenLabel, personControls, relativeDay } from "@/lib/portal/people/person";
 import { loadPerson } from "@/lib/portal/people/queries";
 
@@ -50,25 +49,20 @@ export default async function PersonPage({ params }: PageProps<"/portal/people/[
   const requester = person.roles.includes("finance_requester");
 
   return (
-    <NarrowPage className="space-y-8">
-      <div className="space-y-4">
-        <Button variant="ghost" className="-ml-3 h-11 px-3 text-muted-foreground" asChild>
-          <Link href="/people">
-            <ChevronLeftIcon aria-hidden />
-            People
-          </Link>
-        </Button>
+    <NarrowPage className="space-y-12">
+      <div className="space-y-6">
+        <BackLink fallbackHref="/people" fallbackLabel="People" />
 
-        <header className="flex items-center gap-4">
+        <header className="flex items-center gap-5">
           <UserAvatar name={person.name} path={person.avatarPath} className="size-16 text-xl" />
           <div className="min-w-0 flex-1 space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight break-words">
+            <h1 className="page-title break-words">
               {person.name}
               {controls.you && <span className="ml-2 text-base font-normal text-muted-foreground">(you)</span>}
             </h1>
             <p className="truncate text-muted-foreground">{person.email}</p>
-            <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              {status !== "active" && <Badge variant={STATUS_VARIANTS[status]}>{STATUS_LABELS[status]}</Badge>}
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              {status !== "active" && <StatusWord tone={STATUS_TONES[status]}>{STATUS_LABELS[status]}</StatusWord>}
               {lastSeenLabel(person.lastSeenAt, now)}
             </p>
           </div>
@@ -85,7 +79,7 @@ export default async function PersonPage({ params }: PageProps<"/portal/people/[
         </Alert>
       )}
 
-      <dl className="divide-y rounded-xl border bg-card text-sm">
+      <dl className="divide-y">
         {person.invite && <Detail term="Invite">{inviteLabel(person.invite, now)}</Detail>}
         <Detail term="Added">{capitalize(relativeDay(person.createdAt, now))}</Detail>
         {(person.payee || requester) && (
@@ -118,8 +112,6 @@ export default async function PersonPage({ params }: PageProps<"/portal/people/[
         readOnly={readOnly}
       />
 
-      <Separator />
-
       <PersonAccess userId={person.id} name={person.name} controls={controls} readOnly={readOnly} />
     </NarrowPage>
   );
@@ -127,8 +119,8 @@ export default async function PersonPage({ params }: PageProps<"/portal/people/[
 
 function Detail({ term, children }: { term: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-12 flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-      <dt className="shrink-0 text-muted-foreground sm:w-24">{term}</dt>
+    <div className={DETAIL}>
+      <dt className="text-muted-foreground">{term}</dt>
       <dd className="min-w-0 font-medium">{children}</dd>
     </div>
   );

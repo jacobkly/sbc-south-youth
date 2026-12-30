@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeftIcon } from "lucide-react";
 import { ContactButtons } from "@/components/portal/contact-buttons";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { BackLink } from "@/components/portal/nav/back-link";
 import { PersonActions } from "@/components/portal/sign-ups/person-actions";
 import { ReadOnlyNotice } from "@/components/portal/sign-ups/read-only-notice";
-import { Badge } from "@/components/portal/ui/badge";
-import { Button } from "@/components/portal/ui/button";
+import { STATUS_TONES } from "@/components/portal/sign-ups/status-tones";
+import { DETAIL, StatusWord } from "@/components/portal/rows";
 import { readPortalEnv } from "@/lib/env";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
 import { when } from "@/lib/portal/posts/list";
@@ -47,22 +46,16 @@ export default async function PersonPage({ params }: PageProps<"/portal/sign-ups
   ].filter((fact): fact is [string, string] => Boolean(fact[1]));
 
   return (
-    <NarrowPage className="space-y-8">
+    <NarrowPage className="space-y-12">
       <div className="space-y-3">
-        <div>
-          <Button variant="ghost" className="-ml-3 h-11 px-3 text-muted-foreground" asChild>
-            <Link href={signUpsHref(person.event_id, person.status)}>
-              <ChevronLeftIcon aria-hidden />
-              {STATUS_LABELS[person.status]}
-            </Link>
-          </Button>
-        </div>
+        <BackLink
+          fallbackHref={signUpsHref(person.event_id, person.status)}
+          fallbackLabel={STATUS_LABELS[person.status]}
+        />
         <header className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight break-words">{fullName(person)}</h1>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Badge variant={person.status === "registered" ? "default" : "secondary"}>
-              {STATUS_LABELS[person.status]}
-            </Badge>
+          <h1 className="page-title break-words">{fullName(person)}</h1>
+          <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <StatusWord tone={STATUS_TONES[person.status]}>{STATUS_LABELS[person.status]}</StatusWord>
             <p className="text-sm text-muted-foreground">
               {spotsText({ settings: found.settings, counts: countStatuses(people) })}
             </p>
@@ -80,13 +73,13 @@ export default async function PersonPage({ params }: PageProps<"/portal/sign-ups
       />
 
       <section aria-labelledby="details-heading" className="space-y-3">
-        <h2 id="details-heading" className="text-lg font-semibold">
+        <h2 id="details-heading" className="section-title">
           Details
         </h2>
-        <dl className="divide-y overflow-hidden rounded-xl border bg-card">
+        <dl className="divide-y">
           {facts.map(([label, value]) => (
-            <div key={label} className="flex flex-wrap gap-x-3 p-4">
-              <dt className="w-28 shrink-0 text-muted-foreground">{label}</dt>
+            <div key={label} className={DETAIL}>
+              <dt className="text-muted-foreground">{label}</dt>
               <dd className="min-w-0 break-words">{value}</dd>
             </div>
           ))}
@@ -122,7 +115,7 @@ export default async function PersonPage({ params }: PageProps<"/portal/sign-ups
 function Note({ id, heading, text }: { id: string; heading: string; text: string }) {
   return (
     <section aria-labelledby={`${id}-heading`} className="space-y-3">
-      <h2 id={`${id}-heading`} className="text-lg font-semibold">
+      <h2 id={`${id}-heading`} className="section-title">
         {heading}
       </h2>
       <p className="break-words whitespace-pre-line">{text}</p>
@@ -145,7 +138,7 @@ function Contact({
 }) {
   return (
     <section aria-labelledby={`${id}-heading`} className="space-y-3">
-      <h2 id={`${id}-heading`} className="text-lg font-semibold">
+      <h2 id={`${id}-heading`} className="section-title">
         {heading}
       </h2>
       <div className="space-y-0.5">

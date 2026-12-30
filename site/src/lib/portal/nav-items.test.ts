@@ -3,19 +3,22 @@ import {
   ACCOUNT,
   allowedFor,
   ATTENDANCE,
-  DASHBOARD,
+  besideOnPhones,
   EMAIL,
+  HOME,
   isActive,
+  isActiveOnPhones,
   MAIN_ITEMS,
   MESSAGES,
+  navFor,
   PEOPLE,
   PHOTOS,
   POSTS,
   SETTINGS,
   SIGN_UPS,
-  splitForTabBar,
   type NavItem,
 } from "./nav-items";
+import type { AppRole } from "./roles";
 
 const EVERY_ITEM = [...MAIN_ITEMS, SETTINGS, ACCOUNT];
 const labels = (items: NavItem[]) => items.map((item) => item.label);
@@ -27,7 +30,7 @@ describe("allowedFor", () => {
 
   it("shows a site editor the site's content, but not messages or owner tools", () => {
     expect(labels(EVERY_ITEM.filter(allowedFor(["site_editor"])))).toEqual([
-      "Dashboard",
+      "Home",
       "Posts",
       "Photos",
       "Activity",
@@ -36,9 +39,9 @@ describe("allowedFor", () => {
     ]);
   });
 
-  it("shows the messages role only messages, past Dashboard, Settings, and Account", () => {
+  it("shows the messages role only messages, past Home, Settings, and Account", () => {
     expect(labels(EVERY_ITEM.filter(allowedFor(["site_messages"])))).toEqual([
-      "Dashboard",
+      "Home",
       "Messages",
       "Activity",
       "Settings",
@@ -48,7 +51,7 @@ describe("allowedFor", () => {
 
   it("adds up the items of stacked roles", () => {
     expect(labels(EVERY_ITEM.filter(allowedFor(["site_editor", "site_messages"])))).toEqual([
-      "Dashboard",
+      "Home",
       "Posts",
       "Photos",
       "Messages",
@@ -58,9 +61,9 @@ describe("allowedFor", () => {
     ]);
   });
 
-  it("shows a finance viewer Dashboard, Attendance, Activity, Settings, and Account", () => {
+  it("shows a finance viewer Home, Attendance, Activity, Settings, and Account", () => {
     expect(labels(EVERY_ITEM.filter(allowedFor(["finance_viewer"])))).toEqual([
-      "Dashboard",
+      "Home",
       "Attendance",
       "Activity",
       "Settings",
@@ -68,9 +71,9 @@ describe("allowedFor", () => {
     ]);
   });
 
-  it("shows the Attendance role only Attendance, past Dashboard, Settings, and Account", () => {
+  it("shows the Attendance role only Attendance, past Home, Settings, and Account", () => {
     expect(labels(EVERY_ITEM.filter(allowedFor(["attendance"])))).toEqual([
-      "Dashboard",
+      "Home",
       "Attendance",
       "Settings",
       "Account",
@@ -79,9 +82,9 @@ describe("allowedFor", () => {
 });
 
 describe("isActive", () => {
-  it("matches Dashboard only on the home page", () => {
-    expect(isActive("/", DASHBOARD)).toBe(true);
-    expect(isActive("/account", DASHBOARD)).toBe(false);
+  it("matches Home only on the home page", () => {
+    expect(isActive("/", HOME)).toBe(true);
+    expect(isActive("/account", HOME)).toBe(false);
   });
 
   it("matches a section and the pages inside it", () => {
@@ -100,24 +103,90 @@ describe("isActive", () => {
   });
 });
 
-describe("splitForTabBar", () => {
-  it("puts up to four sections in the tab bar and the rest under More, before Settings and Account", () => {
-    const { tabs, more } = splitForTabBar(MAIN_ITEMS.filter(allowedFor(["owner"])));
-    expect(labels(tabs)).toEqual(["Dashboard", "Posts", "Photos", "Attendance"]);
-    expect(labels(more)).toEqual(["Messages", "Sign-ups", "Email", "People", "Activity", "Settings", "Account"]);
+/** The phone's tab bar as it reads, with + for the plus. */
+function tabBar(...roles: AppRole[]): string[] {
+  const { tabs, add } = navFor(roles);
+  return [...labels(tabs.left), ...(add.length > 0 ? ["+"] : []), ...labels(tabs.right)];
+}
+
+describe("navFor", () => {
+  it("gives an owner four tabs around the plus, and Activity up top", () => {
+    const nav = navFor(["owner"]);
+    expect(tabBar("owner")).toEqual(["Home", "Posts", "+", "Messages", "Sign-ups"]);
+    expect(labels(nav.add)).toEqual(["Heads-up", "Event", "Photo", "Headcount", "Person"]);
+    expect(labels(nav.shortcuts)).toEqual(["Activity"]);
+    expect(labels(nav.phoneMenu)).toEqual(["People"]);
+    expect(labels(nav.menu)).toEqual(["Account", "Settings"]);
   });
 
-  it("keeps every section in the tab bar when they fit", () => {
-    const { tabs, more } = splitForTabBar([DASHBOARD, MESSAGES]);
-    expect(labels(tabs)).toEqual(["Dashboard", "Messages"]);
-    expect(labels(more)).toEqual(["Settings", "Account"]);
+  it("gives a site editor a tab on each side of the plus", () => {
+    expect(tabBar("site_editor")).toEqual(["Home", "+", "Posts"]);
+    expect(labels(navFor(["site_editor"]).add)).toEqual(["Heads-up", "Event", "Photo"]);
+  });
+
+  it("gives people who add nothing just their tabs", () => {
+    expect(tabBar("site_messages")).toEqual(["Home", "Messages"]);
+    expect(tabBar("finance_viewer")).toEqual(["Home", "Attendance"]);
+  });
+
+  it("opens the Attendance role on its one screen, with nothing to move between", () => {
+    const nav = navFor(["attendance"]);
+    expect(nav.home).toBe(ATTENDANCE);
+    expect(nav.main).toEqual([ATTENDANCE]);
+    expect(tabBar("attendance")).toEqual([]);
+    expect(navFor(["attendance", "finance_requester"]).home).toBe(ATTENDANCE);
+  });
+
+  it("fills in as roles stack, always even around the plus", () => {
+    expect(tabBar("site_editor", "site_messages")).toEqual(["Home", "Posts", "+", "Messages", "Photos"]);
+    expect(tabBar("site_editor", "attendance")).toEqual(["Home", "Posts", "+", "Attendance", "Photos"]);
+    expect(tabBar("site_messages", "attendance")).toEqual(["Home", "Messages", "Attendance"]);
+    expect(labels(navFor(["site_editor", "attendance"]).add)).toContain("Headcount");
+  });
+
+  it("leaves every section within reach on a phone, whatever the roles", () => {
+    const single: AppRole[] = ["owner", "finance_viewer", "site_editor", "site_messages", "attendance"];
+    const sets = [...single.map((role) => [role]), ...single.flatMap((a) => single.map((b) => [a, b])), single];
+    for (const roles of sets) {
+      const nav = navFor(roles);
+      const shown = [...nav.tabs.left, ...nav.tabs.right, ...nav.shortcuts, ...nav.phoneMenu, nav.home];
+      const beside = shown.map((item) => besideOnPhones(nav, item));
+      for (const item of nav.main) expect([...shown, ...beside], `${roles}: ${item.label}`).toContain(item);
+    }
+  });
+});
+
+describe("besideOnPhones", () => {
+  it("puts sections without a tab beside the one they go with", () => {
+    const owner = navFor(["owner"]);
+    expect(besideOnPhones(owner, HOME)).toBe(ATTENDANCE);
+    expect(besideOnPhones(owner, ATTENDANCE)).toBe(HOME);
+    expect(besideOnPhones(owner, POSTS)).toBe(PHOTOS);
+    expect(besideOnPhones(owner, PEOPLE)).toBe(EMAIL);
+    expect(besideOnPhones(owner, MESSAGES)).toBeNull();
+  });
+
+  it("leaves out one that has its own tab, or that the person can't open", () => {
+    expect(besideOnPhones(navFor(["finance_viewer"]), HOME)).toBeNull();
+    expect(besideOnPhones(navFor(["site_editor", "site_messages"]), POSTS)).toBeNull();
+    expect(besideOnPhones(navFor(["site_messages"]), HOME)).toBeNull();
+  });
+});
+
+describe("isActiveOnPhones", () => {
+  it("lights a tab for the section beside it", () => {
+    const owner = navFor(["owner"]);
+    expect(isActiveOnPhones("/photos", owner, POSTS)).toBe(true);
+    expect(isActiveOnPhones("/attendance", owner, HOME)).toBe(true);
+    expect(isActiveOnPhones("/email", owner, PEOPLE)).toBe(true);
+    expect(isActiveOnPhones("/messages", owner, HOME)).toBe(false);
   });
 });
 
 describe("MAIN_ITEMS", () => {
   it("lists every section an owner sees, in order", () => {
     expect(labels(MAIN_ITEMS.filter(allowedFor(["owner"])))).toEqual([
-      "Dashboard",
+      "Home",
       "Posts",
       "Photos",
       "Attendance",
@@ -130,8 +199,8 @@ describe("MAIN_ITEMS", () => {
   });
 
   it("has Activity for anyone whose roles show some", () => {
-    expect(labels(MAIN_ITEMS.filter(allowedFor(["site_editor"])))).toEqual(["Dashboard", "Posts", "Photos", "Activity"]);
-    expect(labels(MAIN_ITEMS.filter(allowedFor(["finance_viewer"])))).toEqual(["Dashboard", "Attendance", "Activity"]);
+    expect(labels(MAIN_ITEMS.filter(allowedFor(["site_editor"])))).toEqual(["Home", "Posts", "Photos", "Activity"]);
+    expect(labels(MAIN_ITEMS.filter(allowedFor(["finance_viewer"])))).toEqual(["Home", "Attendance", "Activity"]);
   });
 
   it("has Posts for site editors and owners", () => {
@@ -146,7 +215,7 @@ describe("MAIN_ITEMS", () => {
   });
 
   it("has Messages for the Messages role and owners, and not for site editors without it", () => {
-    expect(labels(MAIN_ITEMS.filter(allowedFor(["site_messages"])))).toEqual(["Dashboard", "Messages", "Activity"]);
+    expect(labels(MAIN_ITEMS.filter(allowedFor(["site_messages"])))).toEqual(["Home", "Messages", "Activity"]);
     expect(MAIN_ITEMS.filter(allowedFor(["owner"]))).toContain(MESSAGES);
     expect(MAIN_ITEMS.filter(allowedFor(["site_editor", "finance_viewer"]))).not.toContain(MESSAGES);
   });

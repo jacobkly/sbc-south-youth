@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
+import { cn } from "cn";
+import { ROW, ROW_DETAIL, ROW_PRESS, ROW_TITLE } from "@/components/portal/rows";
 import { whenLabel, type PostRow } from "@/lib/portal/posts/list";
 import { PostBadges } from "./post-badges";
-
-const ROW =
-  "flex min-w-0 items-start gap-3 p-4 outline-none hover:bg-muted/50 " +
-  "focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset";
 
 /**
  * One group of heads-ups, each opening its own page. Nothing at all when the
@@ -30,25 +28,25 @@ export function PostSection({
 }) {
   if (posts.length === 0) return null;
   return (
-    <section aria-labelledby={`${id}-heading`} className="break-inside-avoid space-y-3 pb-8 last:pb-0">
+    <section aria-labelledby={`${id}-heading`} className="break-inside-avoid space-y-4 pb-12 last:pb-0">
       <div className="space-y-1">
-        <h2 id={`${id}-heading`} className="flex items-baseline gap-2 text-lg font-semibold">
+        <h2 id={`${id}-heading`} className="section-title flex items-baseline gap-2">
           {title}
-          <span className="text-sm font-normal text-muted-foreground">{posts.length}</span>
+          <span className="text-base font-normal text-muted-foreground tabular-nums">{posts.length}</span>
         </h2>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
-      <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+      <ul>
         {posts.map((post, index) => (
           <li key={post.id}>
-            <Link href={`/posts/${post.id}`} className={ROW}>
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <p className="line-clamp-2 font-medium text-pretty">{post.title}</p>
-                {post.body && <p className="line-clamp-1 text-sm text-muted-foreground">{post.body}</p>}
-                <p className="text-sm text-muted-foreground">{whenLabel(post, now)}</p>
+            <Link href={`/posts/${post.id}`} className={cn(ROW, ROW_PRESS)}>
+              <span className="min-w-0 flex-1 space-y-1">
+                <span className={cn("line-clamp-2 text-pretty", ROW_TITLE)}>{post.title}</span>
+                {post.body && <span className={cn("line-clamp-1", ROW_DETAIL)}>{post.body}</span>}
+                <span className={cn("block", ROW_DETAIL)}>{whenLabel(post, now)}</span>
                 <PostBadges post={post} onHome={onHome && index === 0} />
-              </div>
-              <ChevronRightIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              </span>
+              <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
           </li>
         ))}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ClipboardListIcon } from "lucide-react";
+import { SectionHeading } from "@/components/portal/nav/section-heading";
 import { OtherEventRows, SignUpEventRows } from "@/components/portal/sign-ups/event-rows";
 import { Button } from "@/components/portal/ui/button";
 import { todayInLA } from "@/lib/dates";
@@ -25,32 +25,32 @@ export default async function SignUpsPage() {
   const others = upcoming.filter((event) => !events.some(({ id }) => id === event.id));
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Sign-ups</h1>
-        <p className="text-muted-foreground">Who&apos;s coming to big events, and who still has to pay.</p>
-      </header>
+    <div className="space-y-12">
+      <SectionHeading quiet />
 
-      <div className="grid grid-cols-1 gap-8 @4xl/main:grid-cols-2 @4xl/main:items-start">
-        <section aria-labelledby="coming-heading" className="space-y-3">
-          <h2 id="coming-heading" className="text-lg font-semibold">
-            Coming up
-          </h2>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-12 @4xl/main:grid-cols-2 @4xl/main:gap-x-16 @4xl/main:grid-rows-[auto_1fr]">
+        <section aria-labelledby="coming-heading" className="space-y-4">
+          <div className="space-y-1">
+            <h2 id="coming-heading" className="section-title">
+              Coming up
+            </h2>
+            <p className="text-sm text-muted-foreground">Who&apos;s coming to big events, and who still has to pay.</p>
+          </div>
           {coming.length > 0 ? (
             <SignUpEventRows events={coming} now={now} today={today} />
           ) : (
-            <div className="space-y-3 rounded-xl border border-dashed p-6 text-center">
-              <ClipboardListIcon className="mx-auto size-6 text-muted-foreground" aria-hidden />
-              <p className="text-sm text-balance text-muted-foreground">
-                No coming event takes sign-ups yet. Pick one to start.
-              </p>
-            </div>
+            <p className="max-w-prose py-4 text-muted-foreground">
+              No coming event takes sign-ups yet. Pick one to start.
+            </p>
           )}
         </section>
 
-        <section aria-labelledby="others-heading" className="space-y-3">
+        <section
+          aria-labelledby="others-heading"
+          className="space-y-4 @4xl/main:col-start-2 @4xl/main:row-span-2 @4xl/main:row-start-1"
+        >
           <div className="space-y-1">
-            <h2 id="others-heading" className="text-lg font-semibold">
+            <h2 id="others-heading" className="section-title">
               Add sign-ups to an event
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -60,11 +60,11 @@ export default async function SignUpsPage() {
           {others.length > 0 ? (
             <OtherEventRows events={others} today={today} />
           ) : (
-            <div className="space-y-3 rounded-xl border border-dashed p-6 text-center">
-              <p className="text-sm text-balance text-muted-foreground">
+            <div className="space-y-4 py-4">
+              <p className="max-w-prose text-muted-foreground">
                 Every coming event has sign-ups. Add a new event first.
               </p>
-              <Button asChild variant="outline" className="h-11 px-5">
+              <Button asChild variant="outline">
                 <Link href="/events/new">New event</Link>
               </Button>
             </div>
@@ -72,9 +72,9 @@ export default async function SignUpsPage() {
         </section>
 
         {past.length > 0 && (
-          <section aria-labelledby="past-heading" className="space-y-3">
+          <section aria-labelledby="past-heading" className="space-y-4">
             <div className="space-y-1">
-              <h2 id="past-heading" className="text-lg font-semibold">
+              <h2 id="past-heading" className="section-title">
                 Past
               </h2>
               <p className="text-sm text-muted-foreground">People&apos;s answers are deleted 60 days after the event.</p>

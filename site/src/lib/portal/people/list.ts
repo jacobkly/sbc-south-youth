@@ -35,14 +35,7 @@ export const STATUS_LABELS: Record<PersonStatus, string> = {
   no_access: "No access",
 };
 
-/** How each status badge looks. Active people don't get one. */
-export const STATUS_VARIANTS: Record<Exclude<PersonStatus, "active">, "outline" | "destructive"> = {
-  invited: "outline",
-  removed: "destructive",
-  no_access: "outline",
-};
-
-/** The one badge someone gets in People: removed wins, then a pending invite, then having no roles. */
+/** The one status someone gets in People: removed wins, then a pending invite, then having no roles. */
 export function personStatus(
   isActive: boolean,
   roles: readonly AppRole[],

@@ -93,7 +93,6 @@ export function PreviewPane({ request, active }: { request: PreviewRequest; acti
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 px-5"
                   onClick={() => {
                     setTimedOut(false);
                     setAttempt((count) => count + 1);
@@ -120,7 +119,7 @@ export function PreviewPane({ request, active }: { request: PreviewRequest; acti
         hidden={Boolean(shownProblem)}
         aria-busy={loading}
         className={cn(
-          "-mx-4 overflow-hidden transition-opacity sm:mx-0 sm:rounded-xl sm:border motion-reduce:transition-none",
+          "-mx-5 overflow-hidden transition-opacity sm:mx-0 sm:rounded-xl sm:border motion-reduce:transition-none",
           loading && everShown && "opacity-60",
           !everShown && "sm:border-0",
         )}

@@ -5,11 +5,10 @@ import { MfaDevices } from "@/components/portal/account/mfa-devices";
 import { PasswordForm } from "@/components/portal/account/password-form";
 import { SignOutButton } from "@/components/portal/auth/sign-out-button";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
-import { Badge } from "@/components/portal/ui/badge";
-import { Separator } from "@/components/portal/ui/separator";
+import { DETAIL } from "@/components/portal/rows";
 import { readPortalEnv } from "@/lib/env";
 import { getCurrentUser, getMfaDevices, needsCode } from "@/lib/portal/auth/current-user";
-import { ROLE_LABELS, sortRoles } from "@/lib/portal/roles";
+import { ROLE_DESCRIPTIONS, ROLE_LABELS, sortRoles } from "@/lib/portal/roles";
 
 export const metadata: Metadata = {
   title: "Account",
@@ -26,34 +25,42 @@ export default async function AccountPage() {
   // the browser, so they're turned off there.
   const readOnly = readPortalEnv().appEnv === "staging";
 
+  // An owner's one role covers the rest, so list it alone.
+  const roles = owner ? (["owner"] as const) : sortRoles(user.roles);
+
   return (
-    <NarrowPage className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Account</h1>
+    <NarrowPage className="space-y-12">
+      <h1 className="page-title">Account</h1>
 
       {/* A disabled fieldset turns off every control inside it. */}
-      <fieldset disabled={readOnly} className="min-w-0 space-y-6">
+      <fieldset disabled={readOnly} className="min-w-0">
         <AvatarForm userId={user.id} name={user.full_name} avatarPath={user.avatar_path} />
+      </fieldset>
 
-        <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-2 text-sm">
+      <dl className="divide-y">
+        <div className={DETAIL}>
           <dt className="text-muted-foreground">Email</dt>
           <dd className="truncate">{user.email}</dd>
-          <dt className="text-muted-foreground">Access</dt>
-          <dd className="flex flex-wrap gap-1.5">
-            {sortRoles(user.roles).map((role) => (
-              <Badge key={role} variant="secondary">
-                {ROLE_LABELS[role]}
-              </Badge>
+        </div>
+        <div className={DETAIL}>
+          <dt className="text-muted-foreground">Your access</dt>
+          <dd className="space-y-3">
+            {roles.map((role) => (
+              <div key={role}>
+                <p>{ROLE_LABELS[role]}</p>
+                <p className="text-sm text-muted-foreground">{ROLE_DESCRIPTIONS[role]}</p>
+              </div>
             ))}
           </dd>
-        </dl>
+        </div>
+      </dl>
 
+      <fieldset disabled={readOnly} className="min-w-0">
         <AccountForm userId={user.id} fullName={user.full_name} />
       </fieldset>
 
-      <Separator />
-
       <section className="space-y-4" aria-labelledby="password-heading">
-        <h2 id="password-heading" className="text-lg font-semibold">
+        <h2 id="password-heading" className="section-title">
           Password
         </h2>
         <fieldset disabled={readOnly} className="min-w-0">
@@ -63,17 +70,12 @@ export default async function AccountPage() {
 
       {/* Owners can turn it on, and anyone else who has a device can still manage it. */}
       {(owner || devices.length > 0) && (
-        <>
-          <Separator />
-          <fieldset disabled={readOnly} className="min-w-0">
-            <MfaDevices devices={devices} owner={owner} verified={!owesCode} />
-          </fieldset>
-        </>
+        <fieldset disabled={readOnly} className="min-w-0">
+          <MfaDevices devices={devices} owner={owner} verified={!owesCode} />
+        </fieldset>
       )}
 
-      <Separator />
-
-      <SignOutButton variant="outline" className="h-11 w-full sm:w-auto sm:px-6" />
+      <SignOutButton variant="outline" className="w-full sm:w-auto sm:px-6" />
     </NarrowPage>
   );
 }

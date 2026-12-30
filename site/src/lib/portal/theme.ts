@@ -2,12 +2,10 @@
  * The portal's color theme, the same as finances'. It's saved on the account
  * (the shared users.theme) so it follows the user to every device and app,
  * and on each device so it applies before the first paint, even on the
- * sign-in page. Grey sits on top of dark (`class="dark grey"`), so every
- * `dark:` style still applies and grey only swaps the color tokens in
- * portal.css.
+ * sign-in page.
  */
 
-export const THEMES = ["light", "grey", "dark", "system"] as const;
+export const THEMES = ["light", "dark", "system"] as const;
 export type Theme = (typeof THEMES)[number];
 
 /** What's on screen: System turns into light or dark. */
@@ -15,12 +13,14 @@ export type Appearance = Exclude<Theme, "system">;
 
 export const THEME_LABELS: Record<Theme, string> = {
   light: "Light",
-  grey: "Grey",
   dark: "Dark",
   system: "System",
 };
 
 export const DEFAULT_THEME: Theme = "light";
+
+/** Themes there used to be, and what they show as now. Accounts and devices can still have one saved. */
+const RETIRED: Record<string, Theme> = { grey: "dark" };
 
 /** The localStorage key. */
 export const THEME_KEY = "theme";
@@ -31,6 +31,7 @@ export const THEME_EVENT = "themechange";
 export type ThemeConfig = {
   key: string;
   themes: readonly string[];
+  retired: Record<string, Theme>;
   fallback: Theme;
   /** For the theme-color meta tag, which colors the iOS status bar. Matches `--background`. */
   colors: Record<Appearance, string>;
@@ -39,12 +40,14 @@ export type ThemeConfig = {
 export const THEME_CONFIG: ThemeConfig = {
   key: THEME_KEY,
   themes: THEMES,
+  retired: RETIRED,
   fallback: DEFAULT_THEME,
-  colors: { light: "#ffffff", grey: "#262626", dark: "#0a0a0a" },
+  colors: { light: "#ffffff", dark: "#0d0f11" },
 };
 
-/** A known theme, or null for nothing or anything else. */
+/** A known theme, or null for nothing or anything else. A retired one gives its replacement. */
 export function parseSavedTheme(value: string | null | undefined): Theme | null {
+  if (value && Object.hasOwn(RETIRED, value)) return RETIRED[value];
   return THEMES.find((theme) => theme === value) ?? null;
 }
 
@@ -74,7 +77,7 @@ export function readTheme(): Theme {
  * It also runs inline in `<head>` before the first paint, as source text, so
  * it can't use anything from outside itself.
  */
-export function applyTheme({ key, themes, fallback, colors }: ThemeConfig, picked?: Theme): void {
+export function applyTheme({ key, themes, retired, fallback, colors }: ThemeConfig, picked?: Theme): void {
   let theme: string | null = picked ?? null;
   if (!theme) {
     try {
@@ -83,14 +86,14 @@ export function applyTheme({ key, themes, fallback, colors }: ThemeConfig, picke
       // Storage can be blocked. The fallback still applies.
     }
   }
+  if (theme && !themes.includes(theme)) theme = retired[theme] ?? null;
   if (!theme || !themes.includes(theme)) theme = fallback;
   const look = (
     theme === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : theme
   ) as Appearance;
 
   const root = document.documentElement;
-  root.classList.toggle("dark", look !== "light");
-  root.classList.toggle("grey", look === "grey");
+  root.classList.toggle("dark", look === "dark");
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colors[look]);
 }
 

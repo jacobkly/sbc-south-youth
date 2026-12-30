@@ -144,14 +144,14 @@ export function PhotoUploader({
             if (busy === "uploading") event.preventDefault();
           }}
         >
-          <SheetHeader className="pr-12">
+          <SheetHeader>
             <SheetTitle>Add a photo</SheetTitle>
             <SheetDescription>{description}</SheetDescription>
           </SheetHeader>
 
           {draft && (
             <form
-              className="space-y-4 px-4"
+              className="space-y-6 px-5"
               noValidate
               onSubmit={(event) => {
                 event.preventDefault();
@@ -201,11 +201,11 @@ export function PhotoUploader({
 
               <div className="flex flex-col-reverse gap-2 pt-2 desktop:flex-row desktop:justify-end">
                 <SheetClose asChild>
-                  <Button type="button" variant="outline" className="h-11 px-5" disabled={busy === "uploading"}>
+                  <Button type="button" variant="outline" disabled={busy === "uploading"}>
                     Cancel
                   </Button>
                 </SheetClose>
-                <Button type="submit" className="h-11 px-5" disabled={busy === "uploading"}>
+                <Button type="submit" disabled={busy === "uploading"}>
                   {busy === "uploading" && <LoaderCircleIcon className="animate-spin" aria-hidden />}
                   {busy === "uploading" ? "Uploading…" : submitLabel}
                 </Button>
@@ -228,7 +228,7 @@ export function UploadIcon({ busy }: { busy: UploadBusy }) {
 }
 
 /**
- * The Photos header, with "Add photo" beside its title (`children`). A new
+ * The top of Photos: what it is (`children`), with "Add photo" beside it. A new
  * photo goes in the library until it's placed.
  */
 export function PhotoUpload({ readOnly, children }: { readOnly: boolean; children: ReactNode }) {
@@ -242,11 +242,11 @@ export function PhotoUpload({ readOnly, children }: { readOnly: boolean; childre
     >
       {({ choose, busy, problem }) => (
         <div className="space-y-3">
-          <header className="flex items-start justify-between gap-4">
+          <div className="flex items-center justify-between gap-4">
             {children}
             <Button
               type="button"
-              className="h-11 shrink-0 px-5"
+              className="shrink-0"
               disabled={readOnly || busy !== null}
               onClick={() => {
                 setAdded(null);
@@ -256,7 +256,7 @@ export function PhotoUpload({ readOnly, children }: { readOnly: boolean; childre
               <UploadIcon busy={busy} />
               {busy === "processing" ? "Preparing…" : "Add photo"}
             </Button>
-          </header>
+          </div>
 
           {problem && (
             <Alert variant="destructive">

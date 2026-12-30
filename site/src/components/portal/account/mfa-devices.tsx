@@ -70,7 +70,7 @@ export function MfaDevices({
   return (
     <section className="space-y-4" aria-labelledby="mfa-heading">
       <div className="space-y-1">
-        <h2 id="mfa-heading" className="text-lg font-semibold">
+        <h2 id="mfa-heading" className="section-title">
           Two-step sign-in
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -81,19 +81,19 @@ export function MfaDevices({
       </div>
 
       {devices.length > 0 ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y">
           {devices.map((device) => (
-            <li key={device.id} className="flex min-h-16 items-center gap-3 py-2 pr-2 pl-4">
+            <li key={device.id} className="flex min-h-16 items-center gap-4 py-3">
               <SmartphoneIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{device.name}</p>
-                <p className="text-xs text-muted-foreground">Added {formatDeviceDate(device.createdAt)}</p>
+                <p className="text-sm text-muted-foreground">Added {formatDeviceDate(device.createdAt)}</p>
               </div>
               {verified && (
                 <Button
                   type="button"
                   variant="ghost"
-                  className="h-11 text-destructive hover:text-destructive"
+                  className="text-destructive hover:text-destructive"
                   aria-label={`Remove ${device.name}`}
                   onClick={(event) => {
                     opener.current = event.currentTarget;
@@ -110,14 +110,10 @@ export function MfaDevices({
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-          No authenticator apps yet.
-        </p>
-      )}
+      ) : null}
 
       {owner && devices.length === 1 && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Add a backup, like a second phone or a password manager, so losing your phone doesn&apos;t lock you out.
         </p>
       )}
@@ -129,7 +125,7 @@ export function MfaDevices({
               ref={addButton}
               type="button"
               variant="outline"
-              className="h-11 w-full sm:w-auto sm:px-6"
+              className="w-full sm:w-auto sm:px-6"
               onClick={() => setMessage(null)}
             >
               <PlusIcon aria-hidden />
@@ -145,7 +141,7 @@ export function MfaDevices({
                   : "Then you'll sign in with your password and a code from it."}
               </SheetDescription>
             </SheetHeader>
-            <div className="px-4">
+            <div className="px-5">
               <MfaSetup
                 existingNames={devices.map((device) => device.name)}
                 submitLabel="Add device"
@@ -163,7 +159,7 @@ export function MfaDevices({
         // Someone who skipped the code at sign-in enters one now. Only non-owners can skip it.
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">To add or remove a device, enter a code from one first.</p>
-          <Button asChild variant="outline" className="h-11 w-full sm:w-auto sm:px-6">
+          <Button asChild variant="outline" className="w-full sm:w-auto sm:px-6">
             <Link href={mfaHref("/account")}>
               <KeyRoundIcon aria-hidden />
               Enter a code
@@ -204,20 +200,20 @@ export function MfaDevices({
             </SheetDescription>
           </SheetHeader>
           {removeError && (
-            <p role="alert" className="px-4 text-sm text-destructive">
+            <p role="alert" className="px-5 text-sm text-destructive">
               {removeError}
             </p>
           )}
-          <div className="flex flex-col-reverse gap-2 px-4 pt-2 desktop:flex-row desktop:justify-end">
+          <div className="flex flex-col-reverse gap-2 px-5 pt-2 desktop:flex-row desktop:justify-end">
             <SheetClose asChild>
-              <Button type="button" variant="outline" className="h-11 desktop:min-w-28" disabled={pending}>
+              <Button type="button" variant="outline" className="desktop:min-w-28" disabled={pending}>
                 Cancel
               </Button>
             </SheetClose>
             <Button
               type="button"
               variant="destructive"
-              className="h-11 desktop:min-w-28"
+              className="desktop:min-w-28"
               disabled={pending}
               onClick={() => removing && void remove(removing)}
             >

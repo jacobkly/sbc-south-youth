@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UserPlusIcon } from "lucide-react";
+import { EmptyState } from "@/components/portal/empty-state";
+import { SectionHeading } from "@/components/portal/nav/section-heading";
 import { PeopleList } from "@/components/portal/people/people-list";
 import { Button } from "@/components/portal/ui/button";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
@@ -20,10 +22,10 @@ export default async function PeoplePage() {
   const onlyYou = people.every((person) => person.you);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <header className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">People</h1>
-        <Button asChild className="h-11 px-5">
+        <SectionHeading />
+        <Button asChild>
           <Link href="/people/invite">
             <UserPlusIcon aria-hidden />
             Invite
@@ -34,20 +36,15 @@ export default async function PeoplePage() {
       <PeopleList people={people} />
 
       {onlyYou && (
-        <section aria-labelledby="empty-heading" className="space-y-3 rounded-xl border border-dashed p-6 text-center">
-          <UserPlusIcon className="mx-auto size-6 text-muted-foreground" aria-hidden />
-          <div className="space-y-1">
-            <h2 id="empty-heading" className="font-semibold">
-              It&apos;s just you so far
-            </h2>
-            <p className="text-sm text-balance text-muted-foreground">
-              Invite other leaders and pick what each one can do. They&apos;ll get an email to set up their account.
-            </p>
-          </div>
-          <Button asChild variant="outline" className="h-11 px-5">
+        <EmptyState
+          id="empty-heading"
+          title="It's just you so far"
+          text="Invite other leaders and pick what each one can do. They'll get an email to set up their account."
+        >
+          <Button asChild variant="outline">
             <Link href="/people/invite">Invite someone</Link>
           </Button>
-        </section>
+        </EmptyState>
       )}
     </div>
   );

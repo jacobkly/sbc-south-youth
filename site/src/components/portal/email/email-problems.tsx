@@ -1,7 +1,7 @@
-import { CircleCheckIcon } from "lucide-react";
+import { cn } from "cn";
 import { LoadError } from "@/components/portal/load-error";
-import { Badge } from "@/components/portal/ui/badge";
-import { Skeleton } from "@/components/portal/ui/skeleton";
+import { Busy, RowsSkeleton } from "@/components/portal/loading/page-skeletons";
+import { ROW_DETAIL, ROW_TITLE, StatusWord } from "@/components/portal/rows";
 import { formatDayLabel, formatTime, laDateOf } from "@/lib/dates";
 import { loadEmailProblems, type EmailProblem } from "@/lib/portal/email/queries";
 import { PROBLEMS, templateLabel } from "@/lib/portal/email/summary";
@@ -15,28 +15,25 @@ const STATUS_LABELS = Object.fromEntries(PROBLEMS.map(({ status, label }) => [st
 /** The newest emails that failed, bounced or were marked as spam, with Resend's reason when it gave one. */
 export function EmailProblems({ problems }: { problems: EmailProblem[] }) {
   if (problems.length === 0) {
-    return (
-      <div className="flex items-start gap-3 rounded-xl border bg-card p-4 text-sm">
-        <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-        <p className="text-muted-foreground">No failures, bounces, or spam reports in the last 31 days.</p>
-      </div>
-    );
+    return <p className="text-muted-foreground">No failures, bounces, or spam reports in the last 31 days.</p>;
   }
 
   return (
-    <ul className="divide-y rounded-xl border bg-card">
+    <ul className="space-y-3">
       {problems.map((problem) => (
-        <li key={problem.id} className="space-y-1 px-4 py-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={problem.status === "failed" ? "outline" : "destructive"}>
+        <li key={problem.id} className="space-y-1 py-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <p className={ROW_TITLE}>
+              {templateLabel(problem.template)}
+              {problem.env === "staging" && <span className="font-normal text-muted-foreground"> · Staging</span>}
+            </p>
+            <StatusWord tone={problem.status === "failed" ? "info" : "destructive"}>
               {STATUS_LABELS[problem.status]}
-            </Badge>
-            {problem.env === "staging" && <Badge variant="secondary">Staging</Badge>}
-            <p className="font-medium">{templateLabel(problem.template)}</p>
+            </StatusWord>
           </div>
-          <p className="text-sm break-all text-muted-foreground">{problem.toAddress ?? "Address cleared"}</p>
+          <p className={cn("break-all", ROW_DETAIL)}>{problem.toAddress ?? "Address cleared"}</p>
           {problem.error && <p className="line-clamp-3 text-sm break-words">{problem.error}</p>}
-          <p className="text-sm text-muted-foreground">
+          <p className={ROW_DETAIL}>
             <time dateTime={problem.createdAt}>
               {formatDayLabel(laDateOf(problem.createdAt))} at {formatTime(problem.createdAt)}
             </time>
@@ -49,14 +46,9 @@ export function EmailProblems({ problems }: { problems: EmailProblem[] }) {
 
 export function EmailListSkeleton({ label }: { label: string }) {
   return (
-    <div className="divide-y rounded-xl border bg-card" aria-busy="true" aria-label={label}>
-      {[0, 1].map((row) => (
-        <div key={row} className="space-y-2 px-4 py-3">
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-4 w-56" />
-        </div>
-      ))}
-    </div>
+    <Busy label={label}>
+      <RowsSkeleton count={2} />
+    </Busy>
   );
 }
 

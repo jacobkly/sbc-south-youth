@@ -11,6 +11,7 @@ import {
   CircleCheckIcon,
   TriangleAlertIcon,
 } from "lucide-react";
+import { SWITCH_ROW } from "@/components/portal/choices";
 import { describedBy, FormField } from "@/components/portal/form-field";
 import { PreviewPane } from "@/components/portal/preview/preview-pane";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
@@ -55,9 +56,6 @@ const FIELD_IDS: Record<keyof EventErrors, string> = {
   summary: "event-summary",
   body: "event-body",
 };
-
-/** A tappable row with a switch, with room for a description. */
-const OPTION_ROW = "min-h-11 cursor-pointer items-start justify-between gap-3 rounded-xl border bg-card px-4 py-3";
 
 const characters = (value: string, limit: number) =>
   `${value.length.toLocaleString("en-US")} of ${limit.toLocaleString("en-US")} characters.`;
@@ -220,7 +218,7 @@ export function EventForm({
   const endError = errors.endDate ?? errors.endTime;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {readOnly && (
         <Alert>
           <TriangleAlertIcon />
@@ -230,15 +228,15 @@ export function EventForm({
         </Alert>
       )}
 
-      <form noValidate onSubmit={(event) => event.preventDefault()} className="space-y-6">
-        <Tabs value={tab} onValueChange={openTab} className="gap-6">
-          <TabsList className="w-full group-data-horizontal/tabs:h-11">
+      <form noValidate onSubmit={(event) => event.preventDefault()} className="space-y-12">
+        <Tabs value={tab} onValueChange={openTab} className="gap-7">
+          <TabsList variant="text">
             <TabsTrigger value="edit">Edit</TabsTrigger>
             <TabsTrigger value="preview">Preview</TabsTrigger>
           </TabsList>
 
           <TabsContent value="edit" forceMount className="text-base data-[state=inactive]:hidden">
-            <fieldset disabled={busy} className="min-w-0 space-y-6">
+            <fieldset disabled={busy} className="min-w-0 space-y-12">
               <FormField
                 id={FIELD_IDS.title}
                 label="Title"
@@ -250,7 +248,6 @@ export function EventForm({
                   autoComplete="off"
                   autoCapitalize="words"
                   maxLength={EVENT_LIMITS.title}
-                  className="h-11"
                   value={values.title}
                   aria-invalid={errors.title ? true : undefined}
                   aria-describedby={describedBy(FIELD_IDS.title, errors.title, true)}
@@ -258,14 +255,14 @@ export function EventForm({
                 />
               </FormField>
 
-              <section aria-labelledby="event-when-heading" className="space-y-4">
-                <h2 id="event-when-heading" className="text-base font-semibold">
+              <section aria-labelledby="event-when-heading" className="space-y-7">
+                <h2 id="event-when-heading" className="section-title">
                   When
                 </h2>
 
-                <Label htmlFor="event-all-day" className={`${OPTION_ROW} font-normal leading-snug`}>
+                <Label htmlFor="event-all-day" className={SWITCH_ROW}>
                   <span className="min-w-0 space-y-0.5">
-                    <span id="event-all-day-title" className="block text-base font-medium desktop:text-sm">
+                    <span id="event-all-day-title" className="block text-base font-medium">
                       All day
                     </span>
                     <span id="event-all-day-description" className="block text-sm text-muted-foreground">
@@ -274,7 +271,6 @@ export function EventForm({
                   </span>
                   <Switch
                     id="event-all-day"
-                    className="mt-0.5"
                     checked={values.allDay}
                     aria-labelledby="event-all-day-title"
                     aria-describedby="event-all-day-description"
@@ -291,7 +287,6 @@ export function EventForm({
                       id={FIELD_IDS.startDate}
                       type="date"
                       aria-label={values.allDay ? "First day" : "Start date"}
-                      className="h-11"
                       value={values.startDate}
                       aria-invalid={errors.startDate ? true : undefined}
                       aria-describedby={describedBy("event-start", startError)}
@@ -302,7 +297,6 @@ export function EventForm({
                         id={FIELD_IDS.startTime}
                         type="time"
                         aria-label="Start time"
-                        className="h-11"
                         value={values.startTime}
                         aria-invalid={errors.startTime ? true : undefined}
                         aria-describedby={describedBy("event-start", startError)}
@@ -318,7 +312,6 @@ export function EventForm({
                       id={FIELD_IDS.endDate}
                       type="date"
                       aria-label={values.allDay ? "Last day" : "End date"}
-                      className="h-11"
                       value={values.endDate}
                       aria-invalid={errors.endDate ? true : undefined}
                       aria-describedby={describedBy("event-end", endError)}
@@ -329,7 +322,6 @@ export function EventForm({
                         id={FIELD_IDS.endTime}
                         type="time"
                         aria-label="End time"
-                        className="h-11"
                         value={values.endTime}
                         aria-invalid={errors.endTime ? true : undefined}
                         aria-describedby={describedBy("event-end", endError)}
@@ -340,15 +332,15 @@ export function EventForm({
                 </FormField>
 
                 {when && (
-                  <p className="flex items-start gap-2 rounded-xl bg-muted/60 px-4 py-3 text-sm">
-                    <CalendarClockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <p className="flex items-start gap-3 text-muted-foreground">
+                    <CalendarClockIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
                     {when}
                   </p>
                 )}
               </section>
 
-              <section aria-labelledby="event-where-heading" className="space-y-4">
-                <h2 id="event-where-heading" className="text-base font-semibold">
+              <section aria-labelledby="event-where-heading" className="space-y-7">
+                <h2 id="event-where-heading" className="section-title">
                   Where and how much
                 </h2>
 
@@ -364,7 +356,6 @@ export function EventForm({
                     autoComplete="off"
                     autoCapitalize="words"
                     maxLength={EVENT_LIMITS.locationName}
-                    className="h-11"
                     value={values.locationName}
                     aria-invalid={errors.locationName ? true : undefined}
                     aria-describedby={describedBy(FIELD_IDS.locationName, errors.locationName, true)}
@@ -384,7 +375,6 @@ export function EventForm({
                     autoComplete="off"
                     autoCapitalize="words"
                     maxLength={EVENT_LIMITS.address}
-                    className="h-11"
                     value={values.address}
                     aria-invalid={errors.address ? true : undefined}
                     aria-describedby={describedBy(FIELD_IDS.address, errors.address, true)}
@@ -403,7 +393,6 @@ export function EventForm({
                     id={FIELD_IDS.costNote}
                     autoComplete="off"
                     maxLength={EVENT_LIMITS.costNote}
-                    className="h-11"
                     value={values.costNote}
                     aria-invalid={errors.costNote ? true : undefined}
                     aria-describedby={describedBy(FIELD_IDS.costNote, errors.costNote, true)}
@@ -412,8 +401,8 @@ export function EventForm({
                 </FormField>
               </section>
 
-              <section aria-labelledby="event-about-heading" className="space-y-4">
-                <h2 id="event-about-heading" className="text-base font-semibold">
+              <section aria-labelledby="event-about-heading" className="space-y-7">
+                <h2 id="event-about-heading" className="section-title">
                   About it
                 </h2>
 
@@ -429,7 +418,6 @@ export function EventForm({
                     autoComplete="off"
                     autoCapitalize="sentences"
                     maxLength={EVENT_LIMITS.summary}
-                    className="h-11"
                     value={values.summary}
                     aria-invalid={errors.summary ? true : undefined}
                     aria-describedby={describedBy(FIELD_IDS.summary, errors.summary, true)}
@@ -460,9 +448,9 @@ export function EventForm({
                   />
                 </FormField>
 
-                <Label htmlFor="event-featured" className={`${OPTION_ROW} font-normal leading-snug`}>
+                <Label htmlFor="event-featured" className={SWITCH_ROW}>
                   <span className="min-w-0 space-y-0.5">
-                    <span id="event-featured-title" className="block text-base font-medium desktop:text-sm">
+                    <span id="event-featured-title" className="block text-base font-medium">
                       Feature it
                     </span>
                     <span id="event-featured-description" className="block text-sm text-muted-foreground">
@@ -471,7 +459,6 @@ export function EventForm({
                   </span>
                   <Switch
                     id="event-featured"
-                    className="mt-0.5"
                     checked={values.featured}
                     aria-labelledby="event-featured-title"
                     aria-describedby="event-featured-description"
@@ -490,8 +477,9 @@ export function EventForm({
         </Tabs>
 
         {/* Saving works from either tab. */}
-        <fieldset disabled={busy} className="min-w-0 space-y-6">
-          <p className="text-sm break-words text-muted-foreground">
+        <fieldset disabled={busy} className="min-w-0 space-y-7">
+          <p className="break-words text-muted-foreground">
+            {!published && "Anyone can see it on the public site once it's published. "}
             {published ? "Its page stays at " : "Its page will be "}
             <span className="font-medium text-foreground">{link}</span>
             {published
@@ -509,7 +497,7 @@ export function EventForm({
           )}
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button type="button" className="h-11 px-6" onClick={() => submit("publish")}>
+            <Button type="button" size="lg" onClick={() => submit("publish")}>
               {published
                 ? pending && doing === "publish"
                   ? "Saving…"
@@ -519,7 +507,7 @@ export function EventForm({
                   : "Publish"}
             </Button>
             {!published && (
-              <Button type="button" variant="outline" className="h-11 px-6" onClick={() => submit("draft")}>
+              <Button type="button" size="lg" variant="outline" onClick={() => submit("draft")}>
                 {pending && doing === "draft" ? "Saving…" : "Save draft"}
               </Button>
             )}
@@ -567,31 +555,31 @@ function EventDone({
   onAnother: () => void;
 }) {
   return (
-    <div className="space-y-6">
-      <div className="space-y-3 rounded-xl border bg-card p-4 sm:p-6">
-        <CircleCheckIcon className="size-6 text-muted-foreground" aria-hidden />
-        <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-pretty outline-none">
+    <div className="space-y-8">
+      <div className="space-y-3">
+        <CircleCheckIcon className="size-8 text-good" aria-hidden />
+        <h2 ref={headingRef} tabIndex={-1} className="section-title text-pretty outline-none">
           {title}
         </h2>
-        <p className="text-sm text-muted-foreground">{result.message}</p>
+        <p className="text-muted-foreground">{result.message}</p>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Button asChild className="h-11 px-6">
+        <Button asChild>
           <Link href="/events">Back to Events</Link>
         </Button>
         {result.state !== "draft" && (
-          <Button asChild variant="outline" className="h-11 px-6">
+          <Button asChild variant="outline">
             <a href={`${siteUrl}/events/${result.slug}`} target="_blank" rel="noopener">
               See it on the site
               <ArrowUpRightIcon aria-hidden />
             </a>
           </Button>
         )}
-        <Button asChild variant="outline" className="h-11 px-6">
+        <Button asChild variant="outline">
           <Link href={`/events/${result.id}`}>Keep editing</Link>
         </Button>
-        <Button type="button" variant="ghost" className="h-11 px-6" onClick={onAnother}>
+        <Button type="button" variant="ghost" onClick={onAnother}>
           Add another
         </Button>
       </div>

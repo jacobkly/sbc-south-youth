@@ -10,9 +10,6 @@ import { parseTheme, readTheme, saveTheme, THEME_EVENT, THEME_LABELS, THEMES, ty
 
 const ID = "settings-theme";
 
-/** The classes that give a preview its theme's colors, whatever the page's theme is. */
-const SCOPES: Record<Appearance, string> = { light: "light", grey: "dark grey", dark: "dark" };
-
 function subscribe(onChange: () => void) {
   window.addEventListener("storage", onChange);
   window.addEventListener(THEME_EVENT, onChange);
@@ -22,10 +19,10 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** A tiny page in one theme's colors: a heading, a card, and a button. */
+/** A tiny page in one theme's colors: a heading, a card, and a button. The class sets them, whatever the page's theme is. */
 function Preview({ look, className }: { look: Appearance; className?: string }) {
   return (
-    <span className={cn(SCOPES[look], "absolute inset-0 flex flex-col gap-1.5 bg-background p-2.5", className)}>
+    <span className={cn(look, "absolute inset-0 flex flex-col gap-1.5 bg-background p-2.5", className)}>
       <span className="h-1.5 w-2/5 rounded-full bg-foreground/80" />
       <span className="flex flex-1 flex-col justify-center gap-1.5 rounded-md border bg-card px-2">
         <span className="h-1 w-3/4 rounded-full bg-foreground/70" />
@@ -53,7 +50,7 @@ function ThemePreview({ theme }: { theme: Theme }) {
 }
 
 /**
- * Light, Grey, Dark, or System. It applies right away and is saved on this
+ * Light, Dark, or System. It applies right away and is saved on this
  * device, then on the account so other devices and finances get it too.
  * Without a userId, as on staging, it stays on this device.
  */
@@ -74,8 +71,8 @@ export function ThemePicker({ userId, className }: { userId: string | null; clas
   }
 
   return (
-    <section aria-labelledby={`${ID}-heading`} className={cn("space-y-3", className)}>
-      <h2 id={`${ID}-heading`} className="text-lg font-semibold">
+    <section aria-labelledby={`${ID}-heading`} className={cn("space-y-4", className)}>
+      <h2 id={`${ID}-heading`} className="section-title">
         Appearance
       </h2>
       <RadioGroup
@@ -83,7 +80,7 @@ export function ThemePicker({ userId, className }: { userId: string | null; clas
         onValueChange={pick}
         aria-labelledby={`${ID}-heading`}
         aria-describedby={`${ID}-hint`}
-        className="grid-cols-2 gap-3 sm:grid-cols-4"
+        className="grid-cols-3 gap-3"
       >
         {THEMES.map((option) => (
           <Label

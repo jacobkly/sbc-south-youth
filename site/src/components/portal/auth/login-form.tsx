@@ -51,7 +51,7 @@ export function LoginForm({ next, linkFailed }: { next: string; linkFailed: bool
   }
 
   return (
-    <div className="mt-8 space-y-4">
+    <div className="mt-10 space-y-6">
       {error && (
         <Alert variant="destructive">
           <CircleAlertIcon />
@@ -60,7 +60,7 @@ export function LoginForm({ next, linkFailed }: { next: string; linkFailed: bool
       )}
 
       <form
-        className="space-y-4"
+        className="space-y-6"
         onSubmit={(event) => {
           event.preventDefault();
           void signIn();
@@ -78,7 +78,6 @@ export function LoginForm({ next, linkFailed }: { next: string; linkFailed: bool
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="h-11"
           />
         </div>
         <div className="space-y-2">
@@ -98,10 +97,9 @@ export function LoginForm({ next, linkFailed }: { next: string; linkFailed: bool
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="h-11"
           />
         </div>
-        <Button type="submit" className="h-11 w-full" disabled={pending}>
+        <Button type="submit" className="w-full" disabled={pending}>
           {pending ? "Signing in…" : "Sign in"}
         </Button>
       </form>

@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { CircleAlertIcon, CircleCheckIcon, LockIcon, TriangleAlertIcon } from "lucide-react";
 import { cn } from "cn";
+import { CHECK_ROW } from "@/components/portal/choices";
 import { Alert, AlertDescription, AlertTitle } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
 import { Checkbox } from "@/components/portal/ui/checkbox";
@@ -15,9 +16,6 @@ import { APP_ROLES, ROLE_DESCRIPTIONS, ROLE_LABELS, sortRoles, type AppRole } fr
 
 type Change = Extract<RolesPlan, { kind: "change" }>;
 type Message = { kind: "saved"; text: string; warning: string | null } | { kind: "error"; text: string };
-
-/** A tappable row in the list of role checkboxes, with room for a description. */
-const OPTION_ROW = "min-h-11 cursor-pointer items-start gap-3 px-4 py-3 font-normal leading-snug";
 
 function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] || name;
@@ -116,9 +114,9 @@ export function PersonRoles({
   }
 
   return (
-    <section aria-labelledby="roles-heading" className="space-y-4">
+    <section aria-labelledby="roles-heading" className="space-y-5">
       <div className="space-y-1">
-        <h2 id="roles-heading" className="text-lg font-semibold">
+        <h2 id="roles-heading" className="section-title">
           Roles
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -130,15 +128,14 @@ export function PersonRoles({
 
       <form
         noValidate
-        className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
       >
-        <fieldset disabled={locked || pending} className="min-w-0 space-y-4">
+        <fieldset disabled={locked || pending} className="min-w-0 space-y-6">
           <legend className="sr-only">Roles</legend>
-          <div className="divide-y overflow-hidden rounded-xl border bg-card">
+          <div className="space-y-1">
             {APP_ROLES.map((role) => {
               const id = `role-${role}`;
               const ownerLocked = role === "owner" && controls.ownerLock !== null;
@@ -153,7 +150,7 @@ export function PersonRoles({
                 <Label
                   key={role}
                   htmlFor={id}
-                  className={cn(OPTION_ROW, (ownerLocked || locked) && "cursor-not-allowed")}
+                  className={cn(CHECK_ROW, (ownerLocked || locked) && "cursor-not-allowed")}
                 >
                   <Checkbox
                     id={id}
@@ -165,7 +162,7 @@ export function PersonRoles({
                     onCheckedChange={(checked) => toggle(role, checked === true)}
                   />
                   <span className="min-w-0 space-y-0.5">
-                    <span id={`${id}-title`} className="block text-base font-medium desktop:text-sm">
+                    <span id={`${id}-title`} className="block text-base font-medium">
                       {ROLE_LABELS[role]}
                     </span>
                     <span id={`${id}-description`} className="block text-sm text-muted-foreground">
@@ -191,7 +188,7 @@ export function PersonRoles({
           )}
 
           {controls.editRoles && (
-            <Button ref={saveButton} type="submit" className="h-11 w-full px-6 sm:w-auto" disabled={!dirty}>
+            <Button ref={saveButton} type="submit" size="lg" className="w-full sm:w-auto" disabled={!dirty}>
               {pending ? "Saving…" : "Save roles"}
             </Button>
           )}
@@ -208,7 +205,7 @@ export function PersonRoles({
         {message?.kind === "saved" && (
           <div className="space-y-3">
             <p role="status" className="flex items-start gap-2 text-sm text-muted-foreground">
-              <CircleCheckIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-good" aria-hidden />
               {message.text}
             </p>
             {message.warning && (
@@ -295,7 +292,7 @@ function OwnerConfirm({
 
   return (
     <>
-      <SheetHeader className="pr-12">
+      <SheetHeader>
         <SheetTitle>{copy.title}</SheetTitle>
         <SheetDescription asChild>
           <div className="space-y-2">
@@ -305,16 +302,16 @@ function OwnerConfirm({
           </div>
         </SheetDescription>
       </SheetHeader>
-      <div className="flex flex-col-reverse gap-2 px-4 pt-2 desktop:flex-row desktop:justify-end">
+      <div className="flex flex-col-reverse gap-2 px-5 pt-2 desktop:flex-row desktop:justify-end">
         <SheetClose asChild>
-          <Button type="button" variant="outline" className="h-11 desktop:min-w-28" disabled={pending}>
+          <Button type="button" variant="outline" className="desktop:min-w-28" disabled={pending}>
             Cancel
           </Button>
         </SheetClose>
         <Button
           type="button"
           variant={change.owner === "grant" ? "default" : "destructive"}
-          className="h-11 desktop:min-w-28"
+          className="desktop:min-w-28"
           disabled={pending}
           onClick={() => onConfirm(change)}
         >
