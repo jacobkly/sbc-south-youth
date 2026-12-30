@@ -4,7 +4,7 @@ Guidance for Claude Code in this repo.
 
 ## Project
 
-Monorepo for SBC South Youth web projects on `sbcsouthyouth.com`. Each app is its own folder and deploys on its own. Finances runs as a Docker image (`finances/Dockerfile`, `deploy/docker-compose.yml`) that `.github/workflows/finances-image.yml` builds on pushes to `main`. The site isn't deployed yet, and its code assumes no particular host.
+Monorepo for SBC South Youth web projects on `sbcsouthyouth.com`. Each app is its own folder and deploys on its own. Each runs as a Docker image (`finances/Dockerfile`, `site/Dockerfile`, `deploy/docker-compose.yml`) that a workflow in `.github/workflows` builds on pushes to `main`.
 
 - `finances/`: invite-only reimbursement tracker (`finances.` subdomain). Next.js 16 (App Router, TypeScript strict, Tailwind v4) and Supabase (Postgres, Auth, Storage). In maintenance.
 - `site/`: public youth website on the apex domain, for students, parents, and visitors, with no logins. Next.js 16 (App Router, TypeScript strict, Tailwind v4).
@@ -117,7 +117,7 @@ Roles are a fixed Postgres enum, `public.app_role`, and each person's roles are 
 ### Frontend
 
 - Next.js 16 has breaking changes from older versions. Check `finances/node_modules/next/dist/docs/` before using an API you're unsure of (see `finances/AGENTS.md`).
-- Finances' `NEXT_PUBLIC_*` values are written into its image at build time, from repository variables. A new one needs an `ARG` in `finances/Dockerfile` and a `build-args` line in `finances-image.yml`. A server-only setting goes in `deploy/docker-compose.yml`, never in the image.
+- Finances' `NEXT_PUBLIC_*` values are written into its image at build time, from repository variables. A new one needs an `ARG` in `finances/Dockerfile` and a `build-args` line in `finances-image.yml`. A server-only setting goes in `deploy/docker-compose.yml`, never in the image. The site's build works the same way (`site/Dockerfile`, `site-image.yml`), and its secrets go in `site.env` on the server (`deploy/site.env.example`).
 - The finances app stays out of search engines: `robots.txt` disallows everything and metadata sets `noindex, nofollow`.
 - **Mobile-first.** The main user is on an iPhone, so design and check every screen at phone width in iOS Safari first. Then check 768, 1440, and 3440 px, since pages widen with the monitor.
 - In finances and the portal, use shadcn/ui components for dialogs, pickers, tabs, and menus instead of hand-rolling them (`src/components/ui` in finances, `src/components/portal/ui` in the site app).
@@ -132,6 +132,7 @@ Roles are a fixed Postgres enum, `public.app_role`, and each person's roles are 
 
 - **Design-led, not a productivity tool.** Dark only: near-black, big photos, wide display type, and one sky-blue ribbon that runs down each page. `site/DESIGN.md` has the rules, and the tokens live in `site/src/app/globals.css`. Keep pages short: say it once, in plain words, with no cards or filler. Check every screen at 375 px and 1280 px.
 - No shadcn or Radix on the public site. Use styled native form controls (native `<select>` gives the iOS picker) and native `<dialog>`. Portal code stays under `app/(portal)`, `components/portal`, and `lib/portal`, and an ESLint rule keeps it out of public pages. The one exception is the portal's draft preview in `app/(portal-preview)`: site components with the public styles, on a portal page that only the portal itself may frame. Every other page refuses to be framed.
+- In a route handler, redirect with `redirect()` and a path, never `new URL(path, request.url)`: behind the tunnel, `request.url` isn't the public address.
 - Server Components by default. Client Components only for interactive islands. Animate with CSS transitions and keyframes (no animation library), only `transform`, `translate`, `scale`, and `opacity`, and every animation respects reduced motion. Home JS stays under 150 KB gzipped, and the framework alone is about 135 KB.
 - Page copy lives in `site/src/content/`. Anything leadership must approve (times, address, bios, safety policy, giving wording) is a placeholder marked `TODO(leadership)`. Never invent facts about the church, its people, or its policies. The What we believe page only restates the church's own statement.
 - Minors' privacy: never commit photos of students, and never show a student's last name, school, contact details, or social handle. Never render a group chat invite link.

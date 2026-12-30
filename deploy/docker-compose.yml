@@ -1,12 +1,15 @@
 # SBC South Youth apps on a Docker host that already runs a shared edge
 # stack: a Cloudflare tunnel and Watchtower on an external `edge` network.
-# The tunnel reaches each app by its service name, e.g. a public hostname
-# for finances.sbcsouthyouth.com pointing at http://sbc-finances:3000.
+# The tunnel reaches each app by its service name:
+#   finances.sbcsouthyouth.com  http://sbc-finances:3000
+#   sbcsouthyouth.com           http://sbc-youth-site:3000
+#   portal.sbcsouthyouth.com    http://sbc-youth-site:3000
 #
 #   docker compose pull && docker compose up -d
 #
-# Images come from .github/workflows/finances-image.yml. To roll back, set
-# the image to a :sha-xxxxxxx tag and run `docker compose up -d`.
+# Images come from .github/workflows/finances-image.yml and site-image.yml.
+# To roll back, set the image to a :sha-xxxxxxx tag and run
+# `docker compose up -d`.
 services:
   sbc-finances:
     image: ghcr.io/jacobkly/sbc-finances:latest
@@ -27,6 +30,27 @@ services:
     networks:
       - edge
     # No ports: reachable only through the tunnel, over the edge network.
+
+  # The public site and the leader portal. One app serves both, and the
+  # hostname decides which one a visitor gets.
+  sbc-youth-site:
+    image: ghcr.io/jacobkly/sbc-youth-site:latest
+    restart: unless-stopped
+    mem_limit: 768m
+    cpus: 1.5
+    # Its secrets, from site.env.example. Finances doesn't need any, so it
+    # can't see them.
+    env_file: site.env
+    stop_grace_period: 20s
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - edge
 
 networks:
   edge:

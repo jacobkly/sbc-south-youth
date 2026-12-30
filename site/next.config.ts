@@ -4,6 +4,9 @@ import { isIndexable } from "./src/lib/indexing";
 import { servedOverHttps } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
+  // The Docker image runs .next/standalone/server.js, which carries only
+  // the files the app needs (see Dockerfile).
+  output: "standalone",
   // Lets a phone on the home network load the dev server by the PC's LAN IP.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   // The dev badge covers page content at phone width.
@@ -11,6 +14,7 @@ const nextConfig: NextConfig = {
   // The repo root has its own lockfile. This app only resolves files from
   // its own folder.
   turbopack: { root: __dirname },
+  outputFileTracingRoot: __dirname,
   // Only the site's own files go through next/image. Photos come straight
   // from Supabase Storage in the two sizes the portal made, so no other
   // host is allowed here.

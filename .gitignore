@@ -1,6 +1,7 @@
 # Env files (each app also has its own .gitignore)
 .env*
 !.env.example
+deploy/*.env
 
 # Dependencies and build output
 node_modules/

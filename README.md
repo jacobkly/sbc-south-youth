@@ -7,7 +7,7 @@ Web projects for SBC South Youth. This repo holds every app under the `sbcsouthy
 | Folder | What it is | Status |
 |---|---|---|
 | [`finances/`](finances/) | Invite-only app for tracking reimbursements, receipts, and expense reports for the youth ministry (`finances.` subdomain) | In use |
-| [`site/`](site/) | Public youth website (about, events, photos, contact) on the main domain, plus the leader portal (`portal.` subdomain) | Coming-soon page in production; portal in development |
+| [`site/`](site/) | Public youth website (about, events, photos, contact) on the main domain, plus the leader portal (`portal.` subdomain) | Not public yet; portal in development |
 | [`supabase/`](supabase/) | The database, auth, and file storage both apps share | |
 
 ## Finances app
@@ -130,13 +130,17 @@ Finances runs as a Docker image on a host with a Cloudflare tunnel and Watchtowe
 
 ### Site
 
-The site isn't deployed yet. These hold wherever it runs:
+The public site and the portal are one Docker image on the same host as finances.
 
-- One build of `site/` serves both `sbcsouthyouth.com` and `portal.sbcsouthyouth.com`, so both names point to it and the host has to pass the original `Host` header through.
-- [`site/.env.example`](site/.env.example) explains every variable. `NEXT_PUBLIC_*` values and `SITE_INDEXED` are read while the site builds, so changing one needs a new build.
-- The forms count messages per sender by the `cf-connecting-ip` header, which Cloudflare sets. Without Cloudflare in front, the host's proxy must set `x-real-ip` itself and drop any `cf-connecting-ip` a sender adds.
-- The forms need a Cloudflare Turnstile widget with each public hostname on it. Its site key and secret go with `FORM_IP_SALT` and `YOUTH_INBOX_EMAIL`.
-- One sign-in for both apps needs `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN=sbcsouthyouth.com` in the site's production settings and in finances' repository variables, then a new build of both. The cookie then reaches every `sbcsouthyouth.com` host, so the public site keeps its outside scripts to Turnstile alone.
+- [`site-image.yml`](.github/workflows/site-image.yml) runs on every push to `main` that changes `site/`. It lints, typechecks, and tests, then builds [`site/Dockerfile`](site/Dockerfile) and pushes `ghcr.io/<owner>/sbc-youth-site` as `:latest` and `:sha-xxxxxxx`. Updates and rollbacks work the same as for finances.
+- The tunnel sends both `sbcsouthyouth.com` and `portal.sbcsouthyouth.com` to `http://sbc-youth-site:3000`. The app picks the site or the portal by the `Host` header, so don't override it. `www.sbcsouthyouth.com` redirects to `sbcsouthyouth.com` with a Cloudflare redirect rule.
+- **Built into the image**, from repository variables: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, shared with finances, and optionally `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, the two cookie ones, `SITE_INDEXED`, and `GIVE_CASHTAG`. Changing one needs a new build.
+- **Secrets** go in `site.env` next to the compose file on the host. Start from [`deploy/site.env.example`](deploy/site.env.example). [`site/.env.example`](site/.env.example) explains every variable.
+- The build has no secret key, so a new image starts with no events. Pages pick them up a minute or two after it starts, and the calendar feed within 15 minutes.
+- Cloudflare caches files like scripts and fonts on its own. Leave pages uncached there, since a portal change couldn't clear them.
+- The forms count messages per sender by the `cf-connecting-ip` header, which Cloudflare sets. Without Cloudflare in front, the proxy must set `x-real-ip` itself and drop any `cf-connecting-ip` a sender adds.
+- The forms need a Cloudflare Turnstile widget with each public hostname on it. Its site key is a repository variable, and its secret goes in `site.env` with `FORM_IP_SALT` and `YOUTH_INBOX_EMAIL`.
+- One sign-in for both apps needs the repository variable `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN=sbcsouthyouth.com`, then a new build of both. Finances also needs it as an `environment` setting in the compose file. The cookie then reaches every `sbcsouthyouth.com` host, so the public site keeps its outside scripts to Turnstile alone.
 - Apply new migrations before deploying code that needs them.
 
 A staging copy must set `APP_ENV=staging`. It shares production's data, so its portal is read-only and sends email only to the owner alert address. Its forms still save, marked as staging tests. Leave the cookie domain unset there, so staging keeps its own sign-in, and keep the copy private. Its portal's hostname starts with `portal-`: the site treats any host like that as a portal, and links `portal-staging.sbcsouthyouth.com` to `staging.sbcsouthyouth.com`.

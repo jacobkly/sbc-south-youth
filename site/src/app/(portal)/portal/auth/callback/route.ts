@@ -1,5 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { NextResponse, type NextRequest } from "next/server";
+import { redirect } from "next/navigation";
+import type { NextRequest } from "next/server";
 import { nextAfterSignIn } from "@/lib/auth/after-sign-in";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,5 +34,6 @@ export async function GET(request: NextRequest) {
     failed = Boolean(error);
   }
 
-  return NextResponse.redirect(new URL(failed ? "/login?error=link" : next, request.url));
+  // The path alone, since behind a tunnel the server doesn't know its own public address.
+  redirect(failed ? "/login?error=link" : next);
 }
