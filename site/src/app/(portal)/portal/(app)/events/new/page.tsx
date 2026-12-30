@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { EventForm } from "@/components/portal/events/event-form";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
 import { BackLink } from "@/components/portal/nav/back-link";
+import { todayInLA } from "@/lib/dates";
 import { readPortalEnv } from "@/lib/env";
 import { publicSiteUrl } from "@/lib/host";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
-import { loadEvent } from "@/lib/portal/events/queries";
+import { loadNightsOff } from "@/lib/portal/calendar/queries";
+import { loadEvent, loadOtherFeatured } from "@/lib/portal/events/queries";
 import { copyValues, formValues } from "@/lib/portal/events/save";
 import { hasRole } from "@/lib/portal/roles";
 import { supabaseEnv } from "@/lib/supabase/env";
@@ -24,6 +26,8 @@ export default async function NewEventPage({ searchParams }: PageProps<"/portal/
   const { from } = await searchParams;
   const source = typeof from === "string" ? await loadEvent(from) : null;
 
+  const now = new Date();
+  const [nightsOff, otherFeatured] = await Promise.all([loadNightsOff(todayInLA(now)), loadOtherFeatured(null, now)]);
   const env = readPortalEnv();
 
   return (
@@ -45,7 +49,9 @@ export default async function NewEventPage({ searchParams }: PageProps<"/portal/
         supabaseUrl={supabaseEnv().url}
         state={null}
         slug={null}
-        nowIso={new Date().toISOString()}
+        nightsOff={nightsOff}
+        otherFeatured={otherFeatured}
+        nowIso={now.toISOString()}
         siteUrl={publicSiteUrl(env.portalUrl)}
         copied={source !== null}
         // Staging shares production's data, so it doesn't change events.

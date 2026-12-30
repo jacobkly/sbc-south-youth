@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import type { FeaturedEvent } from "./home-spot";
 import type { EventRow } from "./list";
 
 /**
@@ -45,6 +46,22 @@ export async function loadEvent(id: unknown): Promise<EventRow | null> {
     .select(COLUMNS)
     .eq("id", id.toLowerCase())
     .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/** The other events that are out, featured, and not over, for who has the big spot on Home. */
+export async function loadOtherFeatured(exceptId: string | null, now: Date): Promise<FeaturedEvent[]> {
+  const supabase = await createClient();
+  let query = supabase
+    .schema("site")
+    .from("events")
+    .select("id, title, starts_at")
+    .eq("status", "published")
+    .eq("featured", true)
+    .gt("ends_at", now.toISOString());
+  if (exceptId) query = query.neq("id", exceptId);
+  const { data, error } = await query;
   if (error) throw error;
   return data;
 }

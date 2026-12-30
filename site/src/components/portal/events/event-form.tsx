@@ -23,9 +23,11 @@ import { Label } from "@/components/portal/ui/label";
 import { Switch } from "@/components/portal/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/portal/ui/tabs";
 import { Textarea } from "@/components/portal/ui/textarea";
-import { todayInLA } from "@/lib/dates";
+import { formatLongDate, type IsoDate, laDateOf, todayInLA } from "@/lib/dates";
+import { eventNights, nightNames } from "@/lib/portal/calendar/nights";
 import { saveEvent, type SaveResult } from "@/lib/portal/events/actions";
 import { followStart } from "@/lib/portal/events/composer";
+import { type FeaturedEvent, homeSpotNote } from "@/lib/portal/events/home-spot";
 import { whenLabel, type EventState } from "@/lib/portal/events/list";
 import { formValues, type SaveIntent } from "@/lib/portal/events/save";
 import { checkEvent, checkWhen, EVENT_LIMITS, type EventErrors, type EventValues } from "@/lib/portal/events/schema";
@@ -75,6 +77,8 @@ export function EventForm({
   supabaseUrl,
   state,
   slug,
+  nightsOff,
+  otherFeatured,
   nowIso,
   siteUrl,
   copied,
@@ -91,6 +95,10 @@ export function EventForm({
   state: Extract<EventState, "draft" | "upcoming" | "happening"> | null;
   /** A published event's slug, which stays put. Null while it's a draft. */
   slug: string | null;
+  /** The coming Fridays with no youth. */
+  nightsOff: IsoDate[];
+  /** The other events that could have the big spot on Home. */
+  otherFeatured: FeaturedEvent[];
   /** The server's clock, so the first render matches it. */
   nowIso: string;
   /** The public site, for its link and the event's page. */
@@ -102,6 +110,8 @@ export function EventForm({
   const router = useRouter();
   const [values, setValues] = useState(initial);
   const [photo, setPhoto] = useState(initialPhoto);
+  // Whether regular youth is still on the Friday it lands on. Null until it's picked here.
+  const [youthPick, setYouthPick] = useState<boolean | null>(null);
   // The photo the saved event has. Any other one here is only uploaded so far.
   const savedPhoto = useRef(initialPhoto?.id ?? null);
   const [errors, setErrors] = useState<EventErrors>({});
@@ -129,8 +139,11 @@ export function EventForm({
   const now = new Date(nowIso);
   const times = checkWhen(values, now);
   const when = "errors" in times ? null : whenLabel({ ...times, all_day: values.allDay }, todayInLA(now));
+  const nights = "errors" in times ? [] : eventNights({ ...times, all_day: values.allDay }, now);
+  const youthOn = youthPick ?? !nights.some((night) => nightsOff.includes(night));
   const host = siteUrl.replace(/^https?:\/\//, "");
   const link = `${host}/events/${slug ?? slugify(values.title)}`;
+  const dayNote = "errors" in times ? "" : `, ${formatLongDate(laDateOf(times.starts_at), todayInLA(now))}`;
   const published = state === "upcoming" || state === "happening";
 
   function set<K extends keyof EventValues>(field: K, value: EventValues[K]) {
@@ -195,7 +208,7 @@ export function EventForm({
     startTransition(async () => {
       let result: SaveResult;
       try {
-        result = await saveEvent(id, values, intent, photo?.id ?? null);
+        result = await saveEvent(id, values, intent, photo?.id ?? null, nights.length > 0 ? youthPick : null);
       } catch {
         setAlert("Couldn't save the event. Check your connection and try again.");
         return;
@@ -215,6 +228,7 @@ export function EventForm({
   function reset() {
     setValues(formValues(null));
     setPhoto(null);
+    setYouthPick(null);
     setErrors({});
     setAlert(null);
     setTab("edit");
@@ -361,6 +375,30 @@ export function EventForm({
                     {when}
                   </p>
                 )}
+
+                {nights.length > 0 && (
+                  <Label htmlFor="event-youth" className={SWITCH_ROW}>
+                    <span className="min-w-0 space-y-0.5">
+                      <span id="event-youth-title" className="block text-base font-medium">
+                        Regular youth is still on
+                      </span>
+                      <span id="event-youth-description" className="block text-sm text-muted-foreground">
+                        {nightNames(nights, now)}. Turn it off if this event takes its place
+                        {published ? "." : ", and it comes off the calendar when you publish."}
+                      </span>
+                    </span>
+                    <Switch
+                      id="event-youth"
+                      checked={youthOn}
+                      aria-labelledby="event-youth-title"
+                      aria-describedby="event-youth-description"
+                      onCheckedChange={(checked) => {
+                        setYouthPick(checked);
+                        setSaved(null);
+                      }}
+                    />
+                  </Label>
+                )}
               </section>
 
               <section aria-labelledby="event-where-heading" className="space-y-7">
@@ -480,7 +518,11 @@ export function EventForm({
                       Feature it
                     </span>
                     <span id="event-featured-description" className="block text-sm text-muted-foreground">
-                      The next featured event fills the big spot on Home.
+                      {homeSpotNote({
+                        featured: values.featured,
+                        startsAt: "errors" in times ? null : times.starts_at,
+                        others: otherFeatured,
+                      })}
                     </span>
                   </span>
                   <Switch
@@ -508,7 +550,7 @@ export function EventForm({
         {/* Saving works from either tab. */}
         <fieldset disabled={busy} className="min-w-0 space-y-7">
           <p className="break-words text-muted-foreground">
-            {!published && "Anyone can see it on the public site once it's published. "}
+            {!published && `Publishing puts it on Events and on the calendar${dayNote}. `}
             {published ? "Its page stays at " : "Its page will be "}
             <span className="font-medium text-foreground">{link}</span>
             {published
@@ -563,18 +605,25 @@ export function EventForm({
               </span>
             </p>
           )}
-          {saved?.photoProblem && <PhotoProblem text={saved.photoProblem} />}
+          {saved && <SaveProblem result={saved} />}
         </fieldset>
       </form>
     </div>
   );
 }
 
-function PhotoProblem({ text }: { text: string }) {
+/** The event saved, but something that goes with it didn't. One notice, whichever it was. */
+function SaveProblem({ result }: { result: Done }) {
+  const problems = [result.photoProblem, result.youthProblem].filter((text) => text !== null);
+  if (problems.length === 0) return null;
   return (
     <Alert variant="destructive">
       <CircleAlertIcon />
-      <AlertDescription>{text}</AlertDescription>
+      <AlertDescription>
+        {problems.map((text) => (
+          <p key={text}>{text}</p>
+        ))}
+      </AlertDescription>
     </Alert>
   );
 }
@@ -603,7 +652,7 @@ function EventDone({
         <p className="text-muted-foreground">{result.message}</p>
       </div>
 
-      {result.photoProblem && <PhotoProblem text={result.photoProblem} />}
+      <SaveProblem result={result} />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Button asChild>

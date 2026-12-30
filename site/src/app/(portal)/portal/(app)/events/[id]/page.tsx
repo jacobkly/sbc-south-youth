@@ -16,8 +16,9 @@ import { readPortalEnv } from "@/lib/env";
 import { publicSiteUrl } from "@/lib/host";
 import { photoUrl } from "@/lib/photo-files";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
+import { loadNightsOff } from "@/lib/portal/calendar/queries";
 import { eventState, STATE_LABELS, whenLabel, type EventRow, type EventState } from "@/lib/portal/events/list";
-import { loadEvent } from "@/lib/portal/events/queries";
+import { loadEvent, loadOtherFeatured } from "@/lib/portal/events/queries";
 import { formValues } from "@/lib/portal/events/save";
 import { loadEventPhoto, type PhotoRef } from "@/lib/portal/photos/queries";
 import { hasRole } from "@/lib/portal/roles";
@@ -44,9 +45,13 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
   if (!me || !hasRole(me.roles, "site_editor")) notFound();
   const event = await loadEvent((await params).id);
   if (!event) notFound();
-  const photo = await loadEventPhoto(event.id);
-
   const now = new Date();
+  const [photo, nightsOff, otherFeatured] = await Promise.all([
+    loadEventPhoto(event.id),
+    loadNightsOff(todayInLA(now)),
+    loadOtherFeatured(event.id, now),
+  ]);
+
   const state = eventState(event, now);
   const env = readPortalEnv();
   const supabaseUrl = supabaseEnv().url;
@@ -98,6 +103,8 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
           supabaseUrl={supabaseUrl}
           state={state}
           slug={state === "draft" ? null : event.slug}
+          nightsOff={nightsOff}
+          otherFeatured={otherFeatured}
           nowIso={now.toISOString()}
           siteUrl={siteUrl}
           copied={false}

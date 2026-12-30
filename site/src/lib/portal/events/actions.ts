@@ -1,9 +1,11 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import { laDateOf } from "@/lib/dates";
+import { type IsoDate, laDateOf } from "@/lib/dates";
 import { requireRole } from "@/lib/portal/auth/require-role";
-import { actionError } from "@/lib/portal/errors";
+import { eventNights, nightNames, stillOffNote } from "@/lib/portal/calendar/nights";
+import { findNightsOff } from "@/lib/portal/calendar/queries";
+import { actionError, reportPortalError } from "@/lib/portal/errors";
 import { currentCover, setCover, takeDownCover } from "@/lib/portal/photos/event-cover";
 import { isId } from "@/lib/portal/photos/schema";
 import { createClient } from "@/lib/supabase/server";
@@ -31,6 +33,8 @@ export type SaveResult =
       message: string;
       /** The event saved, but its photo didn't, and why. */
       photoProblem: string | null;
+      /** The event saved, but regular youth that Friday didn't change, and why. */
+      youthProblem: string | null;
     };
 
 export type EventActionResult = { status: "failed"; message: string } | { status: "done"; message: string };
@@ -49,18 +53,23 @@ function failed(message: string): { status: "failed"; message: string } {
 /**
  * Saves the editor: a new event when `id` is null, or changes to one.
  * Publish puts it on the site and in calendars; draft keeps it in the portal.
- * `photoId` is the photo it should have, or null for none.
+ * `photoId` is the photo it should have, or null for none. `youthOn` is
+ * whether regular youth still meets on the Friday it lands on, or null to
+ * leave that as it is. It only changes once the event is out, so a draft
+ * never takes youth off the calendar without saying why.
  */
 export async function saveEvent(
   id: string | null,
   values: EventValues,
   intent: "publish" | "draft",
   photoId: string | null,
+  youthOn: boolean | null,
 ): Promise<SaveResult> {
   const editor = await requireRole("site_editor", REFUSAL);
   if ("refused" in editor) return failed(editor.refused);
   if (intent !== "publish" && intent !== "draft") return failed("Pick Publish or Save draft.");
   if (photoId !== null && !isId(photoId)) return failed("The photo didn't come through right. Upload it again.");
+  if (youthOn !== null && typeof youthOn !== "boolean") return failed("Pick whether regular youth is still on.");
 
   const existing = id === null ? null : await loadEvent(id);
   if (id !== null && !existing) return failed(GONE);
@@ -87,10 +96,50 @@ export async function saveEvent(
   const publishing = existing?.status !== "published";
   const { id: savedId, slug } = saved.data;
   const photoProblem = await setCover(await createClient(), savedId, photoId);
+
+  const nights = eventNights(plan.row, now);
+  const out = plan.row.status === "published";
+  const youthProblem = out && youthOn !== null ? await setNights(nights, youthOn, now) : null;
   updateTag("events");
   updateTag("photos");
-  const message = savedMessage(plan.row, now, publishing);
-  return { status: "done", id: savedId, slug, state: plan.state, message, photoProblem };
+
+  let message = savedMessage(plan.row, now, publishing);
+  if (!out && youthOn === false && nights.length > 0) {
+    message += ` Youth is still on ${nightNames(nights, now)}. Turn it off here when you publish.`;
+  }
+  // Moving it off a Friday doesn't bring youth back, since that night may be off for its own reason.
+  if (existing?.status === "published") {
+    message += await leftOff(eventNights(existing, now).filter((night) => !nights.includes(night)), now);
+  }
+  return { status: "done", id: savedId, slug, state: plan.state, message, photoProblem, youthProblem };
+}
+
+/** Turns regular youth on or off for the nights an event lands on. Says why when it couldn't. */
+async function setNights(nights: IsoDate[], on: boolean, now: Date): Promise<string | null> {
+  if (nights.length === 0) return null;
+  const table = (await createClient()).schema("site").from("nights_off");
+  const { error } = on
+    ? await table.delete().in("night", nights)
+    : await table.upsert(
+        nights.map((night) => ({ night })),
+        { onConflict: "night", ignoreDuplicates: true },
+      );
+  if (!error) return null;
+  return actionError(
+    "Turn youth off or on for an event",
+    error,
+    `The event saved, but youth on ${nightNames(nights, now)} didn't change. Try again, or change it in Calendar.`,
+  );
+}
+
+/** A reminder about nights an event left that are still off. The change itself is already saved, so it never fails. */
+async function leftOff(nights: IsoDate[], now: Date): Promise<string> {
+  try {
+    return stillOffNote(await findNightsOff(nights), now);
+  } catch (error) {
+    await reportPortalError("Look up nights off for an event", error);
+    return "";
+  }
 }
 
 /**
@@ -113,7 +162,7 @@ export async function cancelEvent(id: string, reason: string): Promise<EventActi
       "Cancel an event",
       error,
       "Couldn't cancel the event.",
-      "Cancelled. The site and calendars show it called off.",
+      `Cancelled. The site and calendars show it called off.${error ? "" : await leftOff(eventNights(event, now), now)}`,
     );
   });
 }

@@ -14,3 +14,17 @@ export async function loadNightsOff(today: IsoDate): Promise<IsoDate[]> {
   if (error) throw error;
   return data.map(({ night }) => night);
 }
+
+/** Which of these nights are off. */
+export async function findNightsOff(nights: readonly IsoDate[]): Promise<IsoDate[]> {
+  if (nights.length === 0) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .schema("site")
+    .from("nights_off")
+    .select("night")
+    .in("night", [...nights])
+    .order("night");
+  if (error) throw error;
+  return data.map(({ night }) => night);
+}

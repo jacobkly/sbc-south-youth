@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canChange, comingMonths, WEEKS_AHEAD } from "./nights";
+import { canChange, comingMonths, eventNights, stillOffNote, WEEKS_AHEAD } from "./nights";
 
 // Tuesday evening in Los Angeles, already Wednesday in UTC.
 const now = new Date("2026-12-30T03:00:00Z");
@@ -54,5 +54,32 @@ describe("canChange", () => {
     expect(canChange("2030-01-04", now)).toBe(false);
     expect(canChange("Friday", now)).toBe(false);
     expect(canChange(null, now)).toBe(false);
+  });
+});
+
+describe("eventNights", () => {
+  it("finds the Friday inside a camp, and none in a weekday event", () => {
+    expect(eventNights(event({}), now)).toEqual(["2027-02-19"]);
+    const tuesday = event({ starts_at: "2027-01-06T02:00:00Z", ends_at: "2027-01-06T04:00:00Z" });
+    expect(eventNights(tuesday, now)).toEqual([]);
+  });
+
+  it("finds every Friday of a long one", () => {
+    const trip = event({ starts_at: "2027-06-11T17:00:00Z", ends_at: "2027-06-19T01:00:00Z" });
+    expect(eventNights(trip, now)).toEqual(["2027-06-11", "2027-06-18"]);
+  });
+
+  it("leaves out an all-day event's ending midnight, and a Friday that's gone by", () => {
+    const allDay = event({ all_day: true, starts_at: "2027-01-06T08:00:00Z", ends_at: "2027-01-08T08:00:00Z" });
+    expect(eventNights(allDay, now)).toEqual([]);
+    const trip = event({ starts_at: "2027-06-11T17:00:00Z", ends_at: "2027-06-19T01:00:00Z" });
+    expect(eventNights(trip, new Date("2027-06-13T19:00:00Z"))).toEqual(["2027-06-18"]);
+  });
+});
+
+describe("stillOffNote", () => {
+  it("names the nights, or says nothing", () => {
+    expect(stillOffNote([], now)).toBe("");
+    expect(stillOffNote(["2027-01-08"], now)).toContain("Youth is still off on Friday, January 8");
   });
 });

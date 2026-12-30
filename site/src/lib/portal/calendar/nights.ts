@@ -1,5 +1,5 @@
 import { friday } from "@/content/schedule";
-import { addDays, type IsoDate, laDateOf, todayInLA, weekdayOf } from "@/lib/dates";
+import { addDays, formatLongDate, type IsoDate, laDateOf, todayInLA, weekdayOf } from "@/lib/dates";
 import { weekdayName } from "@/lib/schedule";
 import type { EventRow } from "@/lib/portal/events/list";
 
@@ -30,11 +30,42 @@ function comingNights(now: Date): IsoDate[] {
   return Array.from({ length: WEEKS_AHEAD }, (_, week) => addDays(first, week * 7));
 }
 
+type EventDays = Pick<EventRow, "starts_at" | "ends_at" | "all_day">;
+
+/** An event's first and last day. */
+function eventDays(event: EventDays): { first: IsoDate; last: IsoDate } {
+  const end = laDateOf(event.ends_at);
+  // An all-day event ends at midnight after its last day.
+  return { first: laDateOf(event.starts_at), last: event.all_day ? addDays(end, -1) : end };
+}
+
 function isOn(event: NightEvent, date: IsoDate): boolean {
   if (event.status === "cancelled") return false;
-  // An all-day event ends at midnight after its last day.
-  const last = event.all_day ? addDays(laDateOf(event.ends_at), -1) : laDateOf(event.ends_at);
-  return laDateOf(event.starts_at) <= date && date <= last;
+  const { first, last } = eventDays(event);
+  return first <= date && date <= last;
+}
+
+/** The Fridays an event lands on, today or later. */
+export function eventNights(event: EventDays, now: Date): IsoDate[] {
+  const { first, last } = eventDays(event);
+  const today = todayInLA(now);
+  const from = first < today ? today : first;
+  const nights: IsoDate[] = [];
+  const offset = (friday.weekday - weekdayOf(from) + 7) % 7;
+  for (let night = addDays(from, offset); night <= last; night = addDays(night, 7)) nights.push(night);
+  return nights;
+}
+
+/** "Friday, January 15", or a few of them with "and". */
+export function nightNames(nights: readonly IsoDate[], now: Date): string {
+  const today = todayInLA(now);
+  return new Intl.ListFormat("en-US").format(nights.map((night) => formatLongDate(night, today)));
+}
+
+/** What to say when an event leaves a night that's still off, or nothing when there's none. */
+export function stillOffNote(nights: readonly IsoDate[], now: Date): string {
+  if (nights.length === 0) return "";
+  return ` Youth is still off on ${nightNames(nights, now)}. You can turn it back on in Calendar.`;
 }
 
 /** The coming Fridays by month. */
