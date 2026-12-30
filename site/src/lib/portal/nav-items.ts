@@ -1,5 +1,6 @@
 import {
   CalendarDaysIcon,
+  ClipboardListIcon,
   HistoryIcon,
   ImagesIcon,
   InboxIcon,
@@ -39,6 +40,7 @@ export const POSTS: NavItem = {
 };
 export const PHOTOS: NavItem = { href: "/photos", label: "Photos", icon: ImagesIcon, roles: ["site_editor"] };
 export const MESSAGES: NavItem = { href: "/messages", label: "Messages", icon: InboxIcon, roles: ["site_messages"] };
+export const SIGN_UPS: NavItem = { href: "/sign-ups", label: "Sign-ups", icon: ClipboardListIcon, roles: ["owner"] };
 export const ATTENDANCE: NavItem = {
   href: "/attendance",
   label: "Attendance",
@@ -57,7 +59,17 @@ export const SETTINGS: NavItem = { href: "/settings", label: "Settings", icon: S
 export const ACCOUNT: NavItem = { href: "/account", label: "Account", icon: UserRoundIcon };
 
 /** The portal's sections, in order. Settings and Account sit apart, in the account menu or More. */
-export const MAIN_ITEMS: NavItem[] = [DASHBOARD, POSTS, PHOTOS, ATTENDANCE, MESSAGES, EMAIL, PEOPLE, ACTIVITY];
+export const MAIN_ITEMS: NavItem[] = [
+  DASHBOARD,
+  POSTS,
+  PHOTOS,
+  ATTENDANCE,
+  MESSAGES,
+  SIGN_UPS,
+  EMAIL,
+  PEOPLE,
+  ACTIVITY,
+];
 
 /** Whether a nav item is the current page or the section it's in. */
 export function isActive(pathname: string, item: Pick<NavItem, "href" | "also">): boolean {

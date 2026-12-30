@@ -29,7 +29,7 @@ export function PageHead({
 /** The rest of the page. The ribbon comes out from under the photo and runs down into the footer. */
 export function PageBody({ ribbon = true, children }: { ribbon?: boolean; children: ReactNode }) {
   return (
-    <div className={s.body}>
+    <div className={`${s.body} ${ribbon ? "" : s.plain}`}>
       {ribbon && <Band at="side" />}
       {children}
     </div>

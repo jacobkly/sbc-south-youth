@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ChevronLeftIcon,
-  CircleCheckIcon,
-  FlagIcon,
-  ImagesIcon,
-  MailIcon,
-  MessageSquareTextIcon,
-  PhoneIcon,
-} from "lucide-react";
+import { ChevronLeftIcon, CircleCheckIcon, FlagIcon, ImagesIcon } from "lucide-react";
+import { ContactButtons } from "@/components/portal/contact-buttons";
 import { MessageBadges } from "@/components/portal/messages/message-badges";
 import { MessageTriage } from "@/components/portal/messages/message-triage";
 import { NarrowPage } from "@/components/portal/nav/app-shell";
@@ -26,7 +19,6 @@ import {
   isClosed,
   KIND_LABELS,
   messagesHref,
-  phoneHref,
   tabOf,
 } from "@/lib/portal/messages/list";
 import { loadAssignees, loadMessage } from "@/lib/portal/messages/queries";
@@ -40,13 +32,6 @@ export async function generateMetadata({ params }: PageProps<"/portal/messages/[
   const message = await loadMessage((await params).id);
   return { title: message ? `${KIND_LABELS[message.kind]} message` : "Messages" };
 }
-
-/** A mailto link that keeps the address as one, even with ? or & in it. */
-function mailtoHref(email: string): string {
-  return `mailto:${email.split("@").map(encodeURIComponent).join("@")}`;
-}
-
-const CONTACT_BUTTON = "h-11 min-w-0 flex-1 px-3 sm:flex-none sm:px-5";
 
 export default async function MessagePage({ params }: PageProps<"/portal/messages/[id]">) {
   // The action checks again, and site.triage_message() after it.
@@ -67,8 +52,6 @@ export default async function MessagePage({ params }: PageProps<"/portal/message
   const firstName = message.name.trim().split(/\s+/)[0];
   const answers = answersOf(readAnswers(message.details));
   const written = message.message?.trim();
-  const call = message.phone ? phoneHref(message.phone, "tel") : null;
-  const text = message.phone ? phoneHref(message.phone, "sms") : null;
   const env = message.env === "staging" ? "staging" : "production";
   const back = messagesHref({ ...DEFAULT_MESSAGE_FILTERS, tab: tabOf(message.status), env });
 
@@ -192,32 +175,7 @@ export default async function MessagePage({ params }: PageProps<"/portal/message
             </div>
           )}
         </dl>
-        <div className="flex gap-2">
-          {message.email && (
-            <Button asChild variant="outline" className={CONTACT_BUTTON}>
-              <a href={mailtoHref(message.email)}>
-                <MailIcon aria-hidden />
-                Email
-              </a>
-            </Button>
-          )}
-          {call && (
-            <Button asChild variant="outline" className={CONTACT_BUTTON}>
-              <a href={call}>
-                <PhoneIcon aria-hidden />
-                Call
-              </a>
-            </Button>
-          )}
-          {text && (
-            <Button asChild variant="outline" className={CONTACT_BUTTON}>
-              <a href={text}>
-                <MessageSquareTextIcon aria-hidden />
-                Text
-              </a>
-            </Button>
-          )}
-        </div>
+        <ContactButtons email={message.email} phone={message.phone} />
       </section>
 
       <MessageTriage

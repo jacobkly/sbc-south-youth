@@ -47,6 +47,11 @@
   padding: 3.5rem 13cqw 6rem var(--gutter);
 }
 
+/* No ribbon to leave room for. */
+.plain {
+  padding-right: var(--gutter);
+}
+
 .part {
   scroll-margin-top: 2rem;
 }

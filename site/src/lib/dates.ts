@@ -36,6 +36,12 @@ const dateLabel = new Intl.DateTimeFormat("en-US", {
 
 const monthLabel = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short" });
 
+const monthDayLabel = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  month: "long",
+  day: "numeric",
+});
+
 const weekdayLabel = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
   weekday: "short",
@@ -200,6 +206,12 @@ export function formatLongDate(date: IsoDate, today: IsoDate = todayInLA()): str
   const { year, month, day } = parseIsoDate(date);
   const format = date.slice(0, 4) === today.slice(0, 4) ? longLabel : longYearLabel;
   return format.format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+/** Spells out a date without its weekday or year, e.g. "February 14". */
+export function formatMonthDay(date: IsoDate): string {
+  const { year, month, day } = parseIsoDate(date);
+  return monthDayLabel.format(new Date(Date.UTC(year, month - 1, day)));
 }
 
 /** The LA wall-clock time of an instant as "HH:MM", 24-hour. */

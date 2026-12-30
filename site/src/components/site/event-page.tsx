@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
-import { buttonClasses } from "@/components/button";
+import { ButtonLink, buttonClasses } from "@/components/button";
+import { signUps } from "@/content/sign-ups";
 import type { EventView } from "@/lib/event-view";
 import { formatLongDate } from "@/lib/dates";
+import { signUpFacts, signUpPath } from "@/lib/sign-ups/sign-ups";
 import { DirectionsLink } from "./directions-link";
 import { PageBody, PageHead, Part } from "./page-parts";
 import { ShareButton } from "./share-button";
@@ -12,10 +13,9 @@ const NIGHTS_SHOWN = 4;
 
 /**
  * An event's page. Needs the feed root around it, which hides the calendar
- * buttons once the event ends. `signUp` is what goes first when the event
- * takes sign-ups.
+ * buttons once the event ends.
  */
-export function EventPageBody({ view, signUp }: { view: EventView; signUp?: ReactNode }) {
+export function EventPageBody({ view }: { view: EventView }) {
   const { cancelled } = view;
 
   return (
@@ -23,7 +23,7 @@ export function EventPageBody({ view, signUp }: { view: EventView; signUp?: Reac
       <PageHead title={view.title} photo={view.photo} art={view.featured ? "camp" : "room"}>
         {cancelled && <p className="font-semibold text-accent">This one’s cancelled.</p>}
         <p className={`font-semibold ${cancelled ? "line-through" : ""}`}>
-          {view.date}, {view.time}
+          {view.when}
         </p>
         {[view.locationName, view.costNote].filter(Boolean).map((fact) => (
           <p key={fact}>{fact}</p>
@@ -36,7 +36,7 @@ export function EventPageBody({ view, signUp }: { view: EventView; signUp?: Reac
             <p className="whitespace-pre-line">{cancelled.reason}</p>
           </Part>
         )}
-        {!cancelled && signUp}
+        {!cancelled && !view.ended && <SignUp view={view} />}
         {view.description && (
           <Part title="What to know">
             {view.description.split(/\n{2,}/).map((paragraph, index) => (
@@ -64,6 +64,25 @@ export function EventPageBody({ view, signUp }: { view: EventView; signUp?: Reac
         <Save view={view} />
       </PageBody>
     </>
+  );
+}
+
+/** How to get a spot, when the event takes sign-ups. */
+function SignUp({ view }: { view: EventView }) {
+  if (!view.signUps) return null;
+  const { state } = view.signUps;
+  return (
+    <Part title="Sign up">
+      {state === "open" ? (
+        <>
+          <p>{signUpFacts(view.signUps).join(". ")}.</p>
+          <p>{signUps.how}</p>
+          <ButtonLink href={signUpPath(view.slug)}>{signUps.button}</ButtonLink>
+        </>
+      ) : (
+        <p>{signUps[state]}.</p>
+      )}
+    </Part>
   );
 }
 

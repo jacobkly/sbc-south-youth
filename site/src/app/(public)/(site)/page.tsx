@@ -9,11 +9,13 @@ import { Band, BigMark, Turn } from "@/components/site/ribbon";
 import { TextLink } from "@/components/site/text-link";
 import { home } from "@/content/home";
 import { friday, sunday } from "@/content/schedule";
+import { signUps as signUpCopy } from "@/content/sign-ups";
 import { beliefsUrl, formatAddress, site } from "@/content/site";
-import { getAnnouncements, getEvents, getPhotos } from "@/lib/content/loaders";
+import { getAnnouncements, getEvents, getPhotos, getSignUps } from "@/lib/content/loaders";
 import { todayInLA } from "@/lib/dates";
 import { featuredItems, itemDateLabel, liveAnnouncements } from "@/lib/feed";
 import { formatClock } from "@/lib/schedule";
+import { signUpFacts, signUpPath } from "@/lib/sign-ups/sign-ups";
 import s from "./home.module.css";
 
 // The title, description, and link preview come from the root layout.
@@ -111,7 +113,8 @@ async function BigEvent() {
   cacheLife("feed");
 
   const now = new Date();
-  const event = featuredItems(await getEvents(), now)[0];
+  const [events, allSignUps] = await Promise.all([getEvents(), getSignUps()]);
+  const event = featuredItems(events, now)[0];
   if (!event) {
     return (
       <div className={s.noEvent} aria-hidden="true">
@@ -121,7 +124,10 @@ async function BigEvent() {
     );
   }
 
-  const facts = [event.locationName, event.costNote].filter(Boolean);
+  // A one-off event's key is its id.
+  const signUps = allSignUps[event.key];
+  const open = signUps?.state === "open";
+  const facts = [event.locationName, event.costNote, ...(open ? signUpFacts(signUps) : [])].filter(Boolean);
   return (
     <section className={s.bigEvent}>
       <Photo photo={event.photo} art="camp" className={s.fill} />
@@ -135,7 +141,10 @@ async function BigEvent() {
         ))}
       </ul>
       <div className={s.go}>
-        <ButtonLink href={`/events/${event.slug}`}>See the details</ButtonLink>
+        {open && <ButtonLink href={signUpPath(event.slug)}>{signUpCopy.button}</ButtonLink>}
+        <ButtonLink href={`/events/${event.slug}`} variant={open ? "secondary" : undefined}>
+          See the details
+        </ButtonLink>
       </div>
     </section>
   );

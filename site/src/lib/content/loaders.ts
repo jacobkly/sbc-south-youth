@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { gatherings } from "@/content/schedule";
-import { publicEvents, publicPhotos, publicPosts } from "@/lib/supabase/admin";
+import { type SignUps, signUpsByEvent } from "@/lib/sign-ups/sign-ups";
+import { publicEvents, publicPhotos, publicPosts, publicSignUps } from "@/lib/supabase/admin";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { placedPhotos, type PlacedPhotos } from "./photos";
 import { readOrNothing } from "./read";
@@ -59,6 +60,19 @@ export async function getEvents(): Promise<SiteEvent[]> {
   }
   cacheLife("feed");
   return rows.map((row) => eventFromRow(row, covers[row.id]));
+}
+
+/** Which events take sign-ups, by event id. */
+export async function getSignUps(): Promise<Record<string, SignUps>> {
+  "use cache";
+  cacheTag("events");
+  const rows = await readOrNothing("sign-ups", publicSignUps);
+  if (!rows) {
+    cacheLife("minutes");
+    return {};
+  }
+  cacheLife("feed");
+  return signUpsByEvent(rows);
 }
 
 /** What an `/events/[slug]` page shows: a one-off event or a weekly night. */

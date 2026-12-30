@@ -57,6 +57,19 @@ The Contact form is the site's one message form, since most people write on Inst
 
 To try the forms locally, put Cloudflare's test keys from `.env.example` in `.env.test.local`, set `FORM_IP_SALT` and `YOUTH_INBOX_EMAIL`, and turn on local email (see below). Alerts then land in Mailpit.
 
+## Event sign-ups
+
+A big event, like winter camp, can take sign-ups. Everyone who signs up joins a waitlist, and paying gets them a spot, first come, first served. Payments happen outside the site, and an owner checks them by hand.
+
+- **Turning it on:** owners do it on the portal's Sign-ups screen: how many spots, the youngest age, the last day, and how to pay. The event's page then links to `/events/<slug>/sign-up`. How to pay shows only after someone signs up, and it lives in the database, so no payment name is ever in the code.
+- **The form** asks for a name, a phone number, an email if they like, whether they're under 18, and an emergency contact. Anyone under 18 also gives a parent or guardian's name and number. It never asks for a birth date, a school, or anything medical. It passes the same honeypot, fill time, and Turnstile checks as Contact, then saves through `site.submit_registration()`.
+- **Signing up twice** with the same name and phone number keeps the first place in line.
+- **Marking someone paid** moves them from the waitlist to registered through `site.set_registration_status()`. It locks the event's sign-ups first, so two owners can't give away the last spot twice. When every spot is taken, the form closes by itself, and cancelling someone opens it again.
+- **Who sees them:** only owners, with their code when two-step sign-in is on. Activity says a sign-up was added, paid, or cancelled, never whose, and only owners see those rows. There's no download, since a file would outlive the deletion below.
+- **Keeping:** every sign-up is deleted 60 days after its event ends. An owner can delete a cancelled one sooner.
+- **Limit:** 60 sign-ups an hour from one address, since a whole group may sign up on the same Wi-Fi.
+- **Code:** the rules are in `src/lib/sign-ups/`, the words in `src/content/sign-ups.ts`, and the portal's side in `src/lib/portal/sign-ups/`.
+
 ## Photos
 
 Site photos live in Supabase, so site editors can change them from the portal without a deploy. They add, place, and take them down on the portal's Photos screen, and public pages show the change on their next load.

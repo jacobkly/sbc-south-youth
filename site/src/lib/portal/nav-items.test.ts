@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   ACCOUNT,
-  ACTIVITY,
   allowedFor,
   ATTENDANCE,
   DASHBOARD,
@@ -13,11 +12,12 @@ import {
   PHOTOS,
   POSTS,
   SETTINGS,
+  SIGN_UPS,
   splitForTabBar,
   type NavItem,
 } from "./nav-items";
 
-const EVERY_ITEM = [DASHBOARD, POSTS, PHOTOS, ATTENDANCE, MESSAGES, EMAIL, PEOPLE, ACTIVITY, SETTINGS, ACCOUNT];
+const EVERY_ITEM = [...MAIN_ITEMS, SETTINGS, ACCOUNT];
 const labels = (items: NavItem[]) => items.map((item) => item.label);
 
 describe("allowedFor", () => {
@@ -104,7 +104,7 @@ describe("splitForTabBar", () => {
   it("puts up to four sections in the tab bar and the rest under More, before Settings and Account", () => {
     const { tabs, more } = splitForTabBar(MAIN_ITEMS.filter(allowedFor(["owner"])));
     expect(labels(tabs)).toEqual(["Dashboard", "Posts", "Photos", "Attendance"]);
-    expect(labels(more)).toEqual(["Messages", "Email", "People", "Activity", "Settings", "Account"]);
+    expect(labels(more)).toEqual(["Messages", "Sign-ups", "Email", "People", "Activity", "Settings", "Account"]);
   });
 
   it("keeps every section in the tab bar when they fit", () => {
@@ -122,6 +122,7 @@ describe("MAIN_ITEMS", () => {
       "Photos",
       "Attendance",
       "Messages",
+      "Sign-ups",
       "Email",
       "People",
       "Activity",
@@ -162,6 +163,13 @@ describe("MAIN_ITEMS", () => {
     expect(
       MAIN_ITEMS.filter(allowedFor(["finance_viewer", "site_editor", "site_messages", "attendance"])),
     ).not.toContain(PEOPLE);
+  });
+
+  it("has Sign-ups for owners only, since they hold students' phone numbers", () => {
+    expect(MAIN_ITEMS.filter(allowedFor(["owner"]))).toContain(SIGN_UPS);
+    expect(
+      MAIN_ITEMS.filter(allowedFor(["finance_viewer", "site_editor", "site_messages", "attendance"])),
+    ).not.toContain(SIGN_UPS);
   });
 
   it("has Email for owners only", () => {

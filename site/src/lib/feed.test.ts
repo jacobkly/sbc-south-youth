@@ -6,6 +6,7 @@ import {
   itemAddress,
   itemDateLabel,
   itemTimeLabel,
+  itemWhenLabel,
   liveAnnouncements,
   upcomingItems,
   type FeedItem,
@@ -257,8 +258,7 @@ describe("itemTimeLabel", () => {
 
 describe("itemDateLabel", () => {
   const today = "2026-10-01";
-  const item = (startsAt: string, endsAt: string, allDay = false) =>
-    upcomingItems({ gatherings: [], events: [event({ startsAt, endsAt, allDay })], now: at("2026-10-01T00:00:00-07:00") })[0];
+  const item = (startsAt: string, endsAt: string, allDay = false) => eventItem(event({ startsAt, endsAt, allDay }));
 
   it("spells out a single day", () => {
     expect(itemDateLabel(item("2026-10-10T09:00:00-07:00", "2026-10-10T12:00:00-07:00"), today)).toBe("Saturday, October 10");
@@ -272,6 +272,35 @@ describe("itemDateLabel", () => {
       "Fri, Oct 9 – Sun, Oct 11",
     );
     expect(itemDateLabel(item("2026-10-16T00:00:00-07:00", "2026-10-19T00:00:00-07:00", true), today)).toBe(
+      "Fri, Oct 16 – Sun, Oct 18",
+    );
+  });
+
+  it("says another year once, unless the days fall in two", () => {
+    expect(itemDateLabel(item("2027-02-05T00:00:00-08:00", "2027-02-08T00:00:00-08:00", true), today)).toBe(
+      "Fri, Feb 5 – Sun, Feb 7, 2027",
+    );
+    expect(itemDateLabel(item("2026-12-31T00:00:00-08:00", "2027-01-02T00:00:00-08:00", true), today)).toBe(
+      "Thu, Dec 31, 2026 – Fri, Jan 1, 2027",
+    );
+  });
+});
+
+describe("itemWhenLabel", () => {
+  const today = "2026-10-01";
+  const item = (startsAt: string, endsAt: string, allDay = false) => eventItem(event({ startsAt, endsAt, allDay }));
+
+  it("adds the time to the day", () => {
+    expect(itemWhenLabel(item("2026-10-10T09:00:00-07:00", "2026-10-10T12:00:00-07:00"), today)).toBe(
+      "Saturday, October 10, 9 AM–12 PM",
+    );
+    expect(itemWhenLabel(item("2026-10-17T00:00:00-07:00", "2026-10-18T00:00:00-07:00", true), today)).toBe(
+      "Saturday, October 17, All day",
+    );
+  });
+
+  it("gives only the dates of whole days in a row", () => {
+    expect(itemWhenLabel(item("2026-10-16T00:00:00-07:00", "2026-10-19T00:00:00-07:00", true), today)).toBe(
       "Fri, Oct 16 – Sun, Oct 18",
     );
   });

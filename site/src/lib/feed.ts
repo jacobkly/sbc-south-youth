@@ -142,7 +142,14 @@ function lastDayOf(item: FeedItem): IsoDate {
 export function itemDateLabel(item: FeedItem, today: IsoDate): string {
   const lastDay = lastDayOf(item);
   if (lastDay <= item.date) return formatLongDate(item.date, today);
-  return `${formatWeekdayDate(item.date, today)} – ${formatWeekdayDate(lastDay, today)}`;
+  // The first day needs its year only when the last day falls in another one.
+  return `${formatWeekdayDate(item.date, lastDay)} – ${formatWeekdayDate(lastDay, today)}`;
+}
+
+/** The day and the time together. Whole days in a row need only their dates. */
+export function itemWhenLabel(item: FeedItem, today: IsoDate): string {
+  const date = itemDateLabel(item, today);
+  return item.allDay && lastDayOf(item) > item.date ? date : `${date}, ${itemTimeLabel(item)}`;
 }
 
 /** When it happens, like "7–9 PM", "Fri 5 PM – Sun 12 PM", or "All day". */

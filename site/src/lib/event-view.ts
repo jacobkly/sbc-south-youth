@@ -1,12 +1,13 @@
 import { cacheLife } from "next/cache";
 import { formatAddress } from "@/content/site";
-import { getBySlug } from "./content/loaders";
+import { getBySlug, getSignUps } from "./content/loaders";
 import type { Photo, SiteEvent } from "./content/types";
 import { todayInLA, type IsoDate } from "./dates";
-import { eventItem, itemAddress, itemDateLabel, itemTimeLabel, upcomingItems, type FeedItem } from "./feed";
+import { eventItem, itemAddress, itemDateLabel, itemTimeLabel, itemWhenLabel, upcomingItems, type FeedItem } from "./feed";
 import { eventEntry, gatheringEntry, googleCalendarUrl } from "./ics";
 import { eventJsonLd } from "./json-ld";
 import { formatClockRange, weekdayName } from "./schedule";
+import type { SignUps } from "./sign-ups/sign-ups";
 
 /** How many upcoming nights a weekly page lists. */
 const NIGHTS_SHOWN = 4;
@@ -16,6 +17,8 @@ const NIGHTS_SHOWN = 4;
  * weekly night. Its metadata and link preview read it too.
  */
 export type EventView = {
+  /** A one-off event's id. Weekly nights have none. */
+  id?: string;
   slug: string;
   title: string;
   /** A one-off event's one line for link previews and search results. */
@@ -28,11 +31,15 @@ export type EventView = {
   date: string;
   /** "9 AM–12 PM". */
   time: string;
+  /** Both together, the way a page says them. */
+  when: string;
   locationName?: string;
   address?: string;
   costNote?: string;
   /** Set when a one-off event is called off. The page stays up with a banner. */
   cancelled?: { reason?: string };
+  /** Set when the event takes sign-ups. */
+  signUps?: SignUps;
   /** When the calendar buttons give way to "already happened". Weekly nights don't end. */
   endsAt: number | null;
   ended: boolean;
@@ -74,6 +81,7 @@ export async function eventView(slug: string): Promise<EventView | null> {
       weekly: true,
       date: `Every ${weekdayName(gathering.weekday)}`,
       time: formatClockRange(gathering.startTime, gathering.endTime),
+      when: `Every ${weekdayName(gathering.weekday)}, ${formatClockRange(gathering.startTime, gathering.endTime)}`,
       locationName: gathering.locationName,
       address: church,
       endsAt: null,
@@ -85,7 +93,8 @@ export async function eventView(slug: string): Promise<EventView | null> {
     };
   }
 
-  return oneOffEventView(content.event, now, church);
+  const signUps = (await getSignUps())[content.event.id];
+  return { ...oneOffEventView(content.event, now, church), ...(signUps && { signUps }) };
 }
 
 /**
@@ -97,6 +106,7 @@ export function oneOffEventView(event: SiteEvent, now: Date, church: string): Ev
   const endsAt = Date.parse(event.endsAt);
   const address = itemAddress(item, church);
   return {
+    id: event.id,
     slug: event.slug,
     title: event.title,
     summary: event.summary,
@@ -106,6 +116,7 @@ export function oneOffEventView(event: SiteEvent, now: Date, church: string): Ev
     weekly: false,
     date: itemDateLabel(item, todayInLA(now)),
     time: itemTimeLabel(item),
+    when: itemWhenLabel(item, todayInLA(now)),
     locationName: event.locationName,
     address,
     costNote: event.costNote,

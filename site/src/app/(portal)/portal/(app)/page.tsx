@@ -6,6 +6,7 @@ import { HomeEmailAlert } from "@/components/portal/home/email-alert";
 import { ErrorsCardSkeleton, HomeErrors } from "@/components/portal/home/errors-card";
 import { HomeHeadcount } from "@/components/portal/home/headcount-card";
 import { HomeMessages } from "@/components/portal/home/messages-card";
+import { HomeSignUps } from "@/components/portal/home/sign-ups-card";
 import { HomeStorage, StorageBarSkeleton } from "@/components/portal/home/storage-bar";
 import { Button } from "@/components/portal/ui/button";
 import { readPortalEnv } from "@/lib/env";
@@ -120,6 +121,12 @@ export default async function PortalHome() {
           )}
 
           {messages && <HomeMessages />}
+
+          {isOwner && (
+            <Suspense fallback={null}>
+              <HomeSignUps />
+            </Suspense>
+          )}
 
           {headcount && <HomeHeadcount />}
 

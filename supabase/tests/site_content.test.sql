@@ -98,7 +98,8 @@ select is_empty(
   $$ select p.proname from pg_proc p
      where p.pronamespace = 'site'::regnamespace
        and p.proname not in (
-         'triage_message', 'message_assignees', 'remove_photo', 'photo_uploads_open', 'photos_with_files_left'
+         'triage_message', 'message_assignees', 'remove_photo', 'photo_uploads_open', 'photos_with_files_left',
+         'set_registration_status'
        )
        and (has_function_privilege('anon', p.oid, 'execute')
             or has_function_privilege('authenticated', p.oid, 'execute')) $$,

@@ -5,6 +5,8 @@ import type { EventRow, PostRow } from "@/lib/content/rows";
 import type { Database, Json } from "@/lib/database.types";
 import type { AppEnv } from "@/lib/env";
 import type { Message } from "@/lib/forms/schemas";
+import type { Registration } from "@/lib/sign-ups/registration";
+import type { SignUpsRow } from "@/lib/sign-ups/sign-ups";
 
 /**
  * The Supabase secret key, for the site's server only. It may call only
@@ -68,6 +70,13 @@ export async function publicPhotos(): Promise<PhotoRow[]> {
   return data;
 }
 
+/** The published events that take sign-ups, and whether each one still does. */
+export async function publicSignUps(): Promise<SignUpsRow[]> {
+  const { data, error } = await admin().schema("site").rpc("public_signups");
+  if (error) throw failure("Couldn't read the sign-ups", error);
+  return data;
+}
+
 export type MessageSave = {
   kind: Database["site"]["Enums"]["message_kind"];
   /** The form's checked fields. The database checks them again and keeps only the ones each kind takes. */
@@ -99,6 +108,36 @@ export async function saveMessage(input: MessageSave): Promise<MessageSaved> {
   if (error?.code === "PT429") return { status: "limited", message: error.message };
   if (error) throw failure("Couldn't save the message", error);
   return { status: "saved", id: data };
+}
+
+export type RegistrationSave = {
+  eventId: string;
+  /** The form's checked answers. The database checks them again. */
+  registration: Registration;
+  /** The sender's address, salted and hashed, for the hourly limit. */
+  ipHash: string;
+};
+
+export type RegistrationSaved =
+  | { status: "waitlisted" | "already"; howToPay: string | null }
+  | { status: "full" | "closed" }
+  | { status: "limited"; message: string };
+
+/**
+ * Puts someone on an event's waitlist. Signing up twice answers `already`
+ * and changes nothing.
+ */
+export async function saveRegistration(input: RegistrationSave): Promise<RegistrationSaved> {
+  const { data, error } = await admin().schema("site").rpc("submit_registration", {
+    p_event_id: input.eventId,
+    p_answers: input.registration,
+    p_ip_hash: input.ipHash,
+  });
+  if (error?.code === "PT429") return { status: "limited", message: error.message };
+  if (error) throw failure("Couldn't save the sign-up", error);
+  const { status, how_to_pay } = data as { status: string; how_to_pay?: string | null };
+  if (status === "full" || status === "closed") return { status };
+  return { status: status === "already" ? "already" : "waitlisted", howToPay: how_to_pay ?? null };
 }
 
 export type EmailReserve = {
