@@ -26,17 +26,16 @@ export function destinationUrls(): DestinationUrls {
 
 /**
  * The portal's sections and who sees each, in the portal's order. Keep them
- * in step with the portal's navigation, which they only describe.
+ * in step with the portal's navigation, which they only describe. Messages
+ * goes back in, after Attendance, when the site's contact form is turned on.
  */
 const PORTAL_SECTIONS: { label: string; roles: AppRole[] }[] = [
-  { label: "Posts", roles: ["site_editor"] },
-  { label: "Photos", roles: ["site_editor"] },
+  { label: "Events", roles: ["site_editor"] },
+  { label: "Forms", roles: ["owner"] },
   { label: "Attendance", roles: ["attendance", "finance_viewer"] },
-  { label: "Messages", roles: ["site_messages"] },
-  { label: "Sign-ups", roles: ["owner"] },
-  { label: "Email", roles: ["owner"] },
   { label: "People", roles: ["owner"] },
   { label: "Activity", roles: ["finance_viewer", "site_editor", "site_messages"] },
+  { label: "System", roles: ["owner"] },
 ];
 
 /** Like has_role() in the database, an owner counts as every role. */
@@ -44,7 +43,7 @@ function hasRole(roles: readonly AppRole[], wanted: readonly AppRole[]): boolean
   return roles.includes("owner") || wanted.some((role) => roles.includes(role));
 }
 
-/** "Posts, photos, and activity", from the labels in order. */
+/** "Events, forms, and activity", from the labels in order. */
 function listOf(labels: string[]): string {
   const words = labels.map((label, index) => (index === 0 ? label : label.toLowerCase()));
   if (words.length <= 2) return words.join(" and ");

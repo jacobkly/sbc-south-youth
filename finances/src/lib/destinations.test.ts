@@ -12,7 +12,7 @@ describe("destinationsFor", () => {
       {
         key: "portal",
         name: "Portal",
-        description: "Posts, photos, attendance, messages, sign-ups, email, people, and activity",
+        description: "Events, forms, attendance, people, activity, and system",
         href: "https://portal.example.test",
       },
       { key: "finances", name: "Finances", description: "Requests, payees, and reports", href: "/" },
@@ -24,7 +24,12 @@ describe("destinationsFor", () => {
     const [viewer] = destinationsFor({ is_active: true, roles: ["finance_viewer"] }, urls);
     expect(viewer).toMatchObject({ key: "portal", description: "Attendance and activity" });
     const [both] = destinationsFor({ is_active: true, roles: ["finance_requester", "site_editor"] }, urls);
-    expect(both).toMatchObject({ key: "portal", description: "Posts, photos, and activity" });
+    expect(both).toMatchObject({ key: "portal", description: "Events and activity" });
+  });
+
+  it("opens the portal for Messages alone, even while the contact form is off", () => {
+    const [portal] = destinationsFor({ is_active: true, roles: ["site_messages"] }, urls);
+    expect(portal).toMatchObject({ key: "portal", description: "Activity" });
   });
 
   it("opens the portal for Attendance alone", () => {
