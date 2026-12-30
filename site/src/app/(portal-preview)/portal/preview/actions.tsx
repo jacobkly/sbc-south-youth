@@ -23,7 +23,7 @@ import { createClient } from "@/lib/supabase/server";
  */
 
 const SIGNED_OUT = "Your sign-in ran out. Copy what you've written, then open another screen to sign in again.";
-const REFUSAL = "Only site editors can preview events.";
+const REFUSAL = "You need the Events role to preview events.";
 
 export async function renderPreview(raw: unknown): Promise<PreviewResult> {
   const supabase = await createClient();

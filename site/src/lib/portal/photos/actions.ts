@@ -20,7 +20,7 @@ import type { PhotoActionResult } from "./upload";
  * grants, and the triggers check it again.
  */
 
-const REFUSAL = "Only site editors can change photos.";
+const REFUSAL = "You need the Events role to change photos.";
 
 /** The public pages' cache of placed photos. */
 const PHOTOS_TAG = "photos";

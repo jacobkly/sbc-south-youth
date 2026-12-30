@@ -46,7 +46,7 @@ Each person can hold several roles. Owner counts as all of them.
 | Owner | Everything in both apps. The only role that invites people, changes roles, removes access, and approves or pays reimbursements. Can turn on two-step sign-in under Account |
 | Finance viewer | Read every submitted request, receipt, and report in finances, and each week's headcount. Change nothing |
 | Requester | Submit their own reimbursements in finances and see only their own requests |
-| Site editor | Post events, each with a photo if they like, and turn off Fridays with no youth |
+| Events | Post events, each with a photo if they like, and turn off Fridays with no youth |
 | Messages | Read and handle messages from the site's forms |
 | Attendance | Enter how many came to youth each week, note a night that was different, and fix a count that's off |
 

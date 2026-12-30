@@ -84,7 +84,7 @@ describe("roleSummary", () => {
   });
 
   it("lists every other role in order", () => {
-    expect(roleSummary(["site_messages", "site_editor"])).toBe("Site editor, Messages");
+    expect(roleSummary(["site_messages", "site_editor"])).toBe("Events, Messages");
   });
 
   it("says so when there are none", () => {

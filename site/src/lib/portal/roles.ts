@@ -16,7 +16,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   owner: "Owner",
   finance_viewer: "Finance viewer",
   finance_requester: "Requester",
-  site_editor: "Site editor",
+  site_editor: "Events",
   site_messages: "Messages",
   attendance: "Attendance",
 };
@@ -24,7 +24,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
 export const ROLE_DESCRIPTIONS: Record<AppRole, string> = {
   owner: "Everything in the portal and finances, including people, roles, and paying reimbursements.",
   finance_viewer:
-    "Read every submitted request, receipt, and report in finances, and each week's headcount, without changing anything.",
+    "Read every submitted request, receipt, and report in finances, and each week's headcount in the portal, without changing anything.",
   finance_requester: "Submit reimbursements with receipt photos in finances, and follow each one until it's paid.",
   site_editor: "Post events, with a photo if they like, and turn off Fridays with no youth.",
   site_messages: "Read and handle Visit, Join, Serve, and Contact messages.",

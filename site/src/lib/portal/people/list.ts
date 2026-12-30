@@ -1,5 +1,6 @@
 import type { Tables } from "@/lib/database.types";
 import { ROLE_LABELS, sortRoles, type AppRole } from "@/lib/portal/roles";
+import { accessSummary } from "./access";
 import { lastSeenLabel, relativeDay } from "./person";
 
 export type PeopleUser = Pick<
@@ -84,13 +85,15 @@ function fold(text: string): string {
   return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
 
-/** The people matching every word of a search, by name, email, role, or status. */
+/** The people matching every word of a search, by name, email, role, app, or status. */
 export function searchPeople(people: readonly Person[], query: string): Person[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [...people];
   return people.filter((person) => {
     const roles = person.roles.map((role) => ROLE_LABELS[role]);
-    const text = fold([person.name, person.email, STATUS_LABELS[person.status], ...roles].join(" "));
+    const { finances, portal } = accessSummary(person.roles);
+    const access = [finances && `finances ${finances}`, portal && `portal ${portal}`];
+    const text = fold([person.name, person.email, STATUS_LABELS[person.status], ...roles, ...access].join(" "));
     return words.every((word) => text.includes(word));
   });
 }

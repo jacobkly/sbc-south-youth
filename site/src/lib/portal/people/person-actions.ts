@@ -63,7 +63,7 @@ export async function saveRoles(userId: string, roles: string[]): Promise<Person
   if (plan.kind === "invalid") return failed(plan.message);
   if (plan.kind === "unchanged") return done("Nothing changed.");
 
-  const fallback = "Couldn't save their roles. Check your connection and try again.";
+  const fallback = "Couldn't save their access. Check your connection and try again.";
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_roles", { p_user_id: person.id, p_roles: plan.roles });
   if (error) return failed(await actionError("Change roles", error, fallback));
@@ -93,14 +93,14 @@ export async function saveRoles(userId: string, roles: string[]): Promise<Person
   const name = firstName(person.name);
   const message =
     plan.owner === "grant"
-      ? `${name} is an owner now. They'll set up two-step sign-in the next time they open the portal.`
+      ? `${name} is an owner now. They can turn on two-step sign-in under Account.`
       : plan.owner === "revoke"
         ? you
           ? "You're not an owner anymore."
           : `${name} isn't an owner anymore.`
         : you
-          ? "Saved your roles."
-          : `Saved ${name}'s roles.`;
+          ? "Saved your access."
+          : `Saved ${name}'s access.`;
   const warning = warnings.join(" ") || null;
   // Giving up Owner closes People to them, so the page moves on instead of refreshing into a 404.
   if (you && plan.owner === "revoke") return { status: "done", message, warning, leftOwner: true };

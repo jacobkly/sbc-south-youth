@@ -17,8 +17,10 @@ import { ResponsiveSheetContent } from "@/components/portal/ui/responsive-sheet"
 import { Sheet, SheetDescription, SheetHeader, SheetTitle } from "@/components/portal/ui/sheet";
 import { invitePerson, type InviteResult } from "@/lib/portal/people/actions";
 import { emailProblem } from "@/lib/portal/people/invite";
-import { checkInvite, INVITE_ROLES, type InviteErrors } from "@/lib/portal/people/schema";
-import { ROLE_DESCRIPTIONS, ROLE_LABELS, type AppRole } from "@/lib/portal/roles";
+import { toggleRole } from "@/lib/portal/people/access";
+import { checkInvite, type InviteErrors } from "@/lib/portal/people/schema";
+import type { AppRole } from "@/lib/portal/roles";
+import { AccessFields, firstAccessId } from "./access-fields";
 
 /** A payee in finances that isn't linked to anyone yet. */
 export type OpenPayee = { id: string; full_name: string; email: string | null };
@@ -30,7 +32,7 @@ const FIELD_ORDER: (keyof InviteErrors)[] = ["fullName", "email", "roles", "paye
 const FIELD_IDS: Record<keyof InviteErrors, string> = {
   fullName: "invite-name",
   email: "invite-email",
-  roles: `invite-role-${INVITE_ROLES[0]}`,
+  roles: firstAccessId("invite-role"),
   payee: "invite-payee-new",
   adult: "invite-adult",
 };
@@ -202,48 +204,22 @@ export function InviteForm({ payees, readOnly }: { payees: OpenPayee[]; readOnly
 
           <FormField
             id="invite-roles"
-            label="Access"
+            label="What they can do"
             hint="Owner isn't here: give it from their page once they've set up their account."
             error={errors.roles}
             group
           >
-            <div
-              role="group"
-              aria-labelledby="invite-roles-label"
-              aria-describedby={describedBy("invite-roles", errors.roles, true)}
-              className="space-y-1"
-            >
-              {INVITE_ROLES.map((role) => {
-                const id = `invite-role-${role}`;
-                return (
-                  <Label key={role} htmlFor={id} className={CHECK_ROW}>
-                    <Checkbox
-                      id={id}
-                      className="mt-0.5"
-                      checked={roles.includes(role)}
-                      aria-invalid={errors.roles ? true : undefined}
-                      aria-labelledby={`${id}-title`}
-                      aria-describedby={`${id}-description`}
-                      onCheckedChange={(checked) => {
-                        setRoles((current) =>
-                          checked === true ? [...current, role] : current.filter((held) => held !== role),
-                        );
-                        clearError("roles");
-                        if (role === "finance_requester") clearError("payee");
-                      }}
-                    />
-                    <span className="min-w-0 space-y-0.5">
-                      <span id={`${id}-title`} className="block text-base font-medium">
-                        {ROLE_LABELS[role]}
-                      </span>
-                      <span id={`${id}-description`} className="block text-sm text-muted-foreground">
-                        {ROLE_DESCRIPTIONS[role]}
-                      </span>
-                    </span>
-                  </Label>
-                );
-              })}
-            </div>
+            <AccessFields
+              idPrefix="invite-role"
+              picked={roles}
+              invalid={errors.roles !== undefined}
+              describedBy={describedBy("invite-roles", errors.roles, true)}
+              onToggle={(role, on) => {
+                setRoles((current) => toggleRole(current, role, on));
+                clearError("roles");
+                if (role === "finance_requester") clearError("payee");
+              }}
+            />
           </FormField>
 
           {requester && (

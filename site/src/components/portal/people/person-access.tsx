@@ -105,7 +105,7 @@ export function PersonAccess({
     <section aria-labelledby="access-heading" className="space-y-4">
       <div className="space-y-1">
         <h2 id="access-heading" ref={heading} tabIndex={-1} className="section-title outline-none">
-          Access
+          Signing in
         </h2>
         <p className="text-sm text-muted-foreground">
           {controls.reinstate

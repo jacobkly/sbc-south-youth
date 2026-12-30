@@ -7,17 +7,19 @@ import { SectionHeading } from "@/components/portal/nav/section-heading";
 import { PeopleList } from "@/components/portal/people/people-list";
 import { Button } from "@/components/portal/ui/button";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
+import { parseAccessApp } from "@/lib/portal/people/access";
 import { loadPeople } from "@/lib/portal/people/queries";
 
 export const metadata: Metadata = {
   title: "People",
 };
 
-export default async function PeoplePage() {
+export default async function PeoplePage({ searchParams }: PageProps<"/portal/people">) {
   // Only owners manage people. RLS keeps everyone else from reading the list anyway.
   const me = await getCurrentUser();
   if (!me?.roles.includes("owner")) notFound();
 
+  const app = parseAccessApp((await searchParams).app);
   const people = await loadPeople(me.id, new Date());
   const onlyYou = people.every((person) => person.you);
 
@@ -33,7 +35,7 @@ export default async function PeoplePage() {
         </Button>
       </header>
 
-      <PeopleList people={people} />
+      <PeopleList people={people} app={app} />
 
       {onlyYou && (
         <EmptyState

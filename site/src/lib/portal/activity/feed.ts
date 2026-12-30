@@ -980,7 +980,7 @@ export function buildActivityDays(rows: readonly FeedRow[], ctx: FeedContext): D
   return days;
 }
 
-/** "Roles: None → Site editor", "Roles: Site editor" for something new, "Roles: was Owner" for something deleted. */
+/** "Roles: None → Events", "Roles: Events" for something new, "Roles: was Owner" for something deleted. */
 function changeText({ label, from, to }: FieldChange): string {
   if (from === null) return `${label}: ${to}`;
   if (to === null) return `${label}: was ${from}`;

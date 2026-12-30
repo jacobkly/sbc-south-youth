@@ -41,7 +41,7 @@ describe("the invite email", () => {
   it("lists what each role lets them do", async () => {
     const { text } = await renderEmail(inviteEmail(invite).body);
 
-    expect(text).toContain("Site editor");
+    expect(text).toContain("Events");
     expect(text).toContain("Post events, with a photo if they like, and turn off Fridays with no youth.");
     expect(text).toContain("Messages");
     expect(text).toContain("Read and handle Visit, Join, Serve, and Contact messages.");

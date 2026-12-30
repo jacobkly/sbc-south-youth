@@ -11,6 +11,7 @@ export default function PeopleLoading() {
         <Skeleton className="h-11 w-28 rounded-full" />
       </div>
       <Busy label="Loading people" className="space-y-1">
+        <Skeleton className="mb-5 h-11 w-64 max-w-full" />
         {[0, 1, 2, 3].map((row) => (
           <div key={row} className="flex min-h-16 items-center gap-4 py-3">
             <Skeleton className="size-11 shrink-0 rounded-full" />

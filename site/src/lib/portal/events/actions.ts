@@ -39,7 +39,7 @@ export type SaveResult =
 
 export type EventActionResult = { status: "failed"; message: string } | { status: "done"; message: string };
 
-const REFUSAL = "Only site editors can change events.";
+const REFUSAL = "You need the Events role to change events.";
 const GONE = "That event isn't here anymore. Go back to Events and try again.";
 /** Postgres's code for a unique value that's already taken. */
 const TAKEN = "23505";

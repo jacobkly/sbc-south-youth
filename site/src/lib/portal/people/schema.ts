@@ -3,7 +3,7 @@ import { APP_ROLES, type AppRole } from "@/lib/portal/roles";
 
 /**
  * The roles an invite can give. Owner isn't one: it's given on a person's
- * page once they've set up their account, with two-step sign-in.
+ * page once they've set up their account.
  */
 export const INVITE_ROLES = APP_ROLES.filter((role) => role !== "owner") as Exclude<AppRole, "owner">[];
 

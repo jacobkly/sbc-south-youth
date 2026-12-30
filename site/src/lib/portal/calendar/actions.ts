@@ -19,7 +19,7 @@ const TAKEN = "23505";
  * load.
  */
 export async function setNight(date: string, on: boolean): Promise<NightResult> {
-  const editor = await requireRole("site_editor", "Only site editors can change the calendar.");
+  const editor = await requireRole("site_editor", "You need the Events role to change the calendar.");
   if ("refused" in editor) return failed(editor.refused);
   if (!canChange(date, new Date()) || typeof on !== "boolean") return failed("Pick one of the coming nights.");
 

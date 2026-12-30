@@ -3,16 +3,18 @@
 import { useRef, useState, useTransition } from "react";
 import { CircleAlertIcon, CircleCheckIcon, LockIcon, TriangleAlertIcon } from "lucide-react";
 import { cn } from "cn";
-import { CHECK_ROW } from "@/components/portal/choices";
+import { SWITCH_ROW } from "@/components/portal/choices";
 import { Alert, AlertDescription, AlertTitle } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
-import { Checkbox } from "@/components/portal/ui/checkbox";
 import { Label } from "@/components/portal/ui/label";
 import { ResponsiveSheetContent } from "@/components/portal/ui/responsive-sheet";
 import { Sheet, SheetClose, SheetDescription, SheetHeader, SheetTitle } from "@/components/portal/ui/sheet";
+import { Switch } from "@/components/portal/ui/switch";
+import { toggleRole } from "@/lib/portal/people/access";
 import { planRoles, type PersonControls, type PersonState, type RolesPlan } from "@/lib/portal/people/person";
 import { saveRoles, type PersonResult } from "@/lib/portal/people/person-actions";
-import { APP_ROLES, ROLE_DESCRIPTIONS, ROLE_LABELS, sortRoles, type AppRole } from "@/lib/portal/roles";
+import { ROLE_DESCRIPTIONS, ROLE_LABELS, sortRoles, type AppRole } from "@/lib/portal/roles";
+import { AccessFields } from "./access-fields";
 
 type Change = Extract<RolesPlan, { kind: "change" }>;
 type Message = { kind: "saved"; text: string; warning: string | null } | { kind: "error"; text: string };
@@ -29,9 +31,10 @@ function listRoles(roles: readonly AppRole[]): string {
 }
 
 /**
- * Someone's roles as checkboxes, Owner included. Giving or taking away
- * Owner asks first and says what it means. The last owner's box is locked,
- * and the database refuses it anyway.
+ * What someone can do: an Owner switch that covers both apps, and without
+ * it, their roles in finances and in the portal. Giving or taking away Owner
+ * asks first and says what it means. The last owner's switch is locked, and
+ * the database refuses it anyway.
  */
 export function PersonRoles({
   person,
@@ -66,9 +69,12 @@ export function PersonRoles({
   const first = firstName(name);
   const owner = picked.includes("owner");
   const locked = !controls.editRoles || readOnly;
+  const kept = listRoles(picked);
+  const newRequester =
+    picked.includes("finance_requester") && !person.roles.includes("finance_requester") && !payeeLinked;
 
   function toggle(role: AppRole, checked: boolean) {
-    setPicked((current) => sortRoles(checked ? [...current, role] : current.filter((held) => held !== role)));
+    setPicked((current) => toggleRole(current, role, checked));
     setMessage(null);
   }
 
@@ -78,7 +84,7 @@ export function PersonRoles({
       try {
         result = await saveRoles(person.id, change.roles);
       } catch {
-        result = { status: "failed", message: "Couldn't save the roles. Check your connection and try again." };
+        result = { status: "failed", message: "Couldn't save their access. Check your connection and try again." };
       }
       if (result.status === "done" && result.leftOwner) {
         // A full load, so the menu and every check start over without Owner.
@@ -117,13 +123,13 @@ export function PersonRoles({
     <section aria-labelledby="roles-heading" className="space-y-5">
       <div className="space-y-1">
         <h2 id="roles-heading" className="section-title">
-          Roles
+          What {controls.you ? "you" : first} can do
         </h2>
-        <p className="text-sm text-muted-foreground">
-          {controls.editRoles
-            ? `What ${controls.you ? "you" : first} can do in the portal and finances.`
-            : "Their access is removed. These come back if you reinstate them."}
-        </p>
+        {!controls.editRoles && (
+          <p className="text-sm text-muted-foreground">
+            Their access is removed. These come back if you reinstate them.
+          </p>
+        )}
       </div>
 
       <form
@@ -134,62 +140,55 @@ export function PersonRoles({
         }}
       >
         <fieldset disabled={locked || pending} className="min-w-0 space-y-6">
-          <legend className="sr-only">Roles</legend>
-          <div className="space-y-1">
-            {APP_ROLES.map((role) => {
-              const id = `role-${role}`;
-              const ownerLocked = role === "owner" && controls.ownerLock !== null;
-              const newRequester =
-                role === "finance_requester" && picked.includes(role) && !person.roles.includes(role) && !payeeLinked;
-              const note = ownerLocked
-                ? controls.ownerLock
-                : newRequester
-                  ? "Saving links the payee in finances with their email, or makes one."
-                  : null;
-              return (
-                <Label
-                  key={role}
-                  htmlFor={id}
-                  className={cn(CHECK_ROW, (ownerLocked || locked) && "cursor-not-allowed")}
-                >
-                  <Checkbox
-                    id={id}
-                    className="mt-0.5"
-                    checked={picked.includes(role)}
-                    disabled={ownerLocked}
-                    aria-labelledby={`${id}-title`}
-                    aria-describedby={`${id}-description${note ? ` ${id}-note` : ""}`}
-                    onCheckedChange={(checked) => toggle(role, checked === true)}
-                  />
-                  <span className="min-w-0 space-y-0.5">
-                    <span id={`${id}-title`} className="block text-base font-medium">
-                      {ROLE_LABELS[role]}
-                    </span>
-                    <span id={`${id}-description`} className="block text-sm text-muted-foreground">
-                      {ROLE_DESCRIPTIONS[role]}
-                    </span>
-                    {note && (
-                      <span id={`${id}-note`} className="flex items-start gap-1.5 pt-1 text-sm text-foreground">
-                        {ownerLocked && <LockIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />}
-                        {note}
-                      </span>
-                    )}
-                  </span>
-                </Label>
-              );
-            })}
-          </div>
+          <legend className="sr-only">Access</legend>
+          <Label htmlFor="role-owner" className={cn(SWITCH_ROW, (controls.ownerLock || locked) && "cursor-not-allowed")}>
+            <span className="min-w-0 space-y-0.5">
+              <span id="role-owner-title" className="block text-base font-medium">
+                {ROLE_LABELS.owner}
+              </span>
+              <span id="role-owner-description" className="block text-sm text-muted-foreground">
+                {ROLE_DESCRIPTIONS.owner}
+              </span>
+              {controls.ownerLock && (
+                <span id="role-owner-note" className="flex items-start gap-1.5 pt-1 text-sm text-foreground">
+                  <LockIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                  {controls.ownerLock}
+                </span>
+              )}
+            </span>
+            <Switch
+              id="role-owner"
+              checked={owner}
+              disabled={controls.ownerLock !== null}
+              aria-labelledby="role-owner-title"
+              aria-describedby={`role-owner-description${controls.ownerLock ? " role-owner-note" : ""}`}
+              onCheckedChange={(checked) => toggle("owner", checked)}
+            />
+          </Label>
 
-          {owner && controls.editRoles && (
-            <p className="text-sm text-muted-foreground">
-              Owner already covers every role. The others are what {controls.you ? "you keep" : `${first} keeps`} if
-              Owner is taken away.
-            </p>
+          {owner ? (
+            kept && (
+              <p className="text-sm text-muted-foreground">
+                Without Owner, {controls.you ? "you" : "they"}&apos;d still have: {kept}.
+              </p>
+            )
+          ) : (
+            <AccessFields
+              idPrefix="role"
+              picked={picked}
+              held={person.roles}
+              notes={
+                newRequester
+                  ? { finance_requester: "Saving links the payee in finances with their email, or makes one." }
+                  : undefined
+              }
+              onToggle={toggle}
+            />
           )}
 
           {controls.editRoles && (
             <Button ref={saveButton} type="submit" size="lg" className="w-full sm:w-auto" disabled={!dirty}>
-              {pending ? "Saving…" : "Save roles"}
+              {pending ? "Saving…" : "Save access"}
             </Button>
           )}
         </fieldset>
@@ -264,7 +263,7 @@ function OwnerConfirm({
           body: [
             "Owners can do everything in the portal and finances: invite people, change anyone's roles, remove " +
               "access, and approve and pay reimbursements.",
-            `${first} will set up two-step sign-in with an authenticator app the next time they open the portal.`,
+            `${first} can turn on two-step sign-in with an authenticator app under Account.`,
           ],
           action: "Make owner",
           pendingAction: "Saving…",

@@ -262,7 +262,7 @@ describe("eventChanges", () => {
       sent_count: { from: null, to: 1 },
     };
     expect(eventChanges(row({ action: "invite.created", changes: invite, created_at: at }))).toEqual([
-      { label: "Roles", from: null, to: "Site editor" },
+      { label: "Roles", from: null, to: "Events" },
     ]);
   });
 
@@ -1078,7 +1078,7 @@ describe("activityCsv", () => {
     expect(lines[0]).toBe("Date,Time,App,Who,What,About,Changes,Note");
     expect(lines[1]).toBe(
       "2026-10-02,10:00 AM,People,Test Owner,Access restored,Test Editor," +
-        "Roles: None → Site editor; Access: Removed → Active,",
+        "Roles: None → Events; Access: Removed → Active,",
     );
     expect(lines[2]).toBe(
       "2026-10-01,10:00 AM,Finances,Test Owner,Asked for more info," +
@@ -1095,6 +1095,6 @@ describe("activityCsv", () => {
     ];
     const lines = activityCsv(rows, context()).split("\r\n");
     expect(lines[1]).toContain(",Roles: was Owner,");
-    expect(lines[2]).toContain(",Roles: Site editor,");
+    expect(lines[2]).toContain(",Roles: Events,");
   });
 });
