@@ -1,81 +1,78 @@
-# Bringing the portal over
+# The portal
 
-The portal (`site/src/app/(portal)`) still has the look finances used to have. This is how to move it to this design. It changes the look and the flow. Changes to what the portal does are separate work, in separate commits.
+The portal (`site/src/app/(portal)`) has this design too. Its tokens, type, space, buttons, fields, sheets, rows, and shell are copies of finances' own. This page covers what's different.
 
-## What carries over as it is
+When finances changes one of these, bring the change over:
 
-Tokens, type, space, shape, buttons, fields, sheets, rows, states, and the shell. Copy these from finances into the matching portal folder, then change the imports:
-
-| From `finances/src` | To `site/src` |
+| `finances/src` | `site/src` |
 | --- | --- |
 | `app/globals.css` tokens and utilities | `app/(portal)/portal.css` |
 | `components/ui` | `components/portal/ui` |
 | `components/nav` | `components/portal/nav` |
 | `lib/nav/scroll-bar.ts` and its test | `lib/portal/nav/` |
-| `components/section-link.tsx` | `components/portal/` |
-| `components/form-field.tsx` | `components/portal/form-field.tsx` |
+| `components/section-link.tsx`, `components/form-field.tsx` | `components/portal/` |
+| `lib/theme.ts` and its test | `lib/portal/` |
 
-Keep what only the portal has:
+`site/src/app/globals.css` and its `glass` utility belong to the public site, and so does the draft preview in `app/(portal-preview)`. Leave them alone.
+
+## Only in the portal
 
 - `portal.css` scans only the portal's folders (`source(none)` and the `@source` lines).
-- The `installed` variant, for the home screen app. With no browser buttons, every screen needs its own way back.
+- The `installed` variant is for the home screen app. With no browser buttons, every screen needs its own way back.
 - The staging banner and `assertWritable()`.
-- `checkbox.tsx`, which finances doesn't have.
-- `LoadError` for a section that couldn't load.
-
-`site/src/app/globals.css` and its `glass` utility belong to the public site. Leave them alone.
+- `LoadError`, for a section that couldn't load.
 
 ## Navigation
 
-The portal has more places than four tabs can hold, and most people see only a few. So the tabs come from the person's roles, and there is still no More tab.
+The portal has more places than tabs, and most people see only a few, so the tabs come from the person's roles. `navFor(roles)` in `site/src/lib/portal/nav-items.ts` decides all of it, and `nav-items.test.ts` checks each role.
 
-- `navFor(roles)` returns the same shape as in finances: `tabs`, `shortcuts`, `main`, `menu`, and what the plus adds.
-- Each place needs a tab, a top bar icon, a spot beside a related title, or a row in the account menu. Activity goes in the top bar. Settings and Account go in the account menu.
-- Email is something an owner checks now and then. It fits better beside another owner screen than on a tab.
-- Someone with one job, like Attendance, gets that screen and their account. Don't pad the bar.
-- The plus adds what this person can add: a heads-up, an event, photos, a count, or an invite. With one choice it goes straight there. With none, leave it out.
+**PC:** the app switcher, Add, then Home, Posts, Photos, Attendance, Messages, Sign-ups, Email, People, and Activity, with the account at the bottom.
 
-This split is a proposal for an owner, not a decision. Show it to the maintainer before building it:
+**Phone:** the logo, Activity, and the person's picture on top, and tabs below.
 
-| Tab bar | Beside a title | Top bar |
-| --- | --- | --- |
-| Home, Posts, plus, Messages, People | Photos with Posts, Attendance with Home, Email with People | Search if it's built, Activity |
+| Person | Tabs |
+| --- | --- |
+| Owner | Home, Posts, plus, Messages, Sign-ups |
+| Site editor and Messages | Home, Posts, plus, Messages, Photos |
+| Site editor | Home, plus, Posts |
+| Messages | Home, Messages |
+| Finance viewer | Home, Attendance |
+| Attendance | None. Attendance is their whole portal, and their home |
 
-If you change a section's roles, change `PORTAL_SECTIONS` in `finances/src/lib/destinations.ts` too.
+- Tabs fill in this order, up to four: Home, Posts, Messages, Sign-ups, Attendance, Photos. With a plus, there's the same number on each side.
+- **Beside a title on phones:** Home and Attendance, Posts and Photos, Email and People. `SectionHeading` shows the pair when one of them has no tab.
+- **Behind the picture:** People on phones, Account, Settings, the other apps, and sign out.
+- **The plus** adds a heads-up, an event, a photo, a headcount, or a person, whichever the roles allow. Only people who edit the site get one. A count alone is entered on its own screen.
+- A new place needs a tab, a top bar icon, a spot beside a title, or a row in the account menu.
+- If you change a section's roles, change `PORTAL_SECTIONS` in `finances/src/lib/destinations.ts` too.
+
+## Shared parts
+
+All in `site/src/components/portal`:
+
+- `nav/section-heading.tsx`: a section's title. `quiet` hides it where the nav already says it.
+- `nav/back-link.tsx`: the way back from a page inside a section.
+- `rows.tsx`: open rows for lists, and label and value pairs.
+- `view-links.tsx`: the underlined links that switch views, like Heads-ups, Events, and Calendar.
+- `empty-state.tsx` and `loading/page-skeletons.tsx`: empty lists and loading pages.
 
 ## When the main thing isn't money
 
 | Screen | Leads with |
 | --- | --- |
-| Home | What's waiting: new messages, drafts, a missing headcount. Numbers come after |
+| Home | What's waiting. Numbers come after |
 | Posts and events | What's on the site now, then scheduled, drafts, and past |
 | Post or event editor | The first field. Preview is one tap away and never pushes the form down |
-| Photos | The photos. Spots without one come first, since those need work |
-| Messages | Who wrote, what about, and how long ago. New ones are bold with a dot |
-| One message | The message in large, readable text, then who has it, then the actions |
-| Attendance | This week's count, or the field to enter it |
-| People | Names and roles. Waiting invites come first |
+| Photos | Spots without a photo, since those need work, then the photos |
+| Messages | Who wrote, what about, and how long ago. New ones have a dot |
+| One message | The message in large, readable text, then the actions and who has it |
+| Sign-ups | Spots taken, then the people |
+| Attendance | The field to enter a count, or the latest count for people who only read |
+| People | Names and roles |
 | Email | Whether anything is wrong, in one sentence, then use against the limits |
 
 - A big number is right for a headcount and wrong almost everywhere else here. Lead with a sentence or a list instead.
-- `cafe`, `youth`, and `spent` are for money. Leave them out of the portal, and add tokens for post and message statuses if the shared ones don't fit.
+- `cafe`, `youth`, and `spent` are for money. Leave them out of the portal.
+- **Statuses:** new is `review`, in progress and needs attention are `info`, paid and done are `good`, and trouble is `destructive`.
 - Long forms are the portal's main work. Group fields under section titles, keep `space-y-7`, and keep the save button in reach. The tab bar steps aside while someone types.
 - Say when something will show on the public site, in words, beside the button that does it.
-
-## Removing the grey theme
-
-Finances has only light, dark, and match this device. It reads a saved `grey` as dark. The portal still offers grey and shares the saved choice, so:
-
-1. Copy how `finances/src/lib/theme.ts` reads a saved `grey`, with its tests.
-2. Take `grey` out of the portal's `THEMES`, `portal.css`, and the theme picker.
-3. Leave the database's check on `users.theme` as it is. Old rows still hold `grey`, so narrowing it needs a data change first.
-
-## Order of work
-
-1. Tokens, fonts, and `ui`. Every screen changes a little and nothing should break.
-2. Shell, nav, and account menu.
-3. Home, Posts, and Messages.
-4. Photos, Attendance, People, Activity, Email, Settings, and Account.
-5. Sign-in, "Where to?", and the not-found and no-access pages. People move between the apps here, so they should match.
-
-List what each screen shows before changing it, and check that list again after.

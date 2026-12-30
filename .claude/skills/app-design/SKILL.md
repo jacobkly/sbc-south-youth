@@ -10,7 +10,7 @@ These are working tools, used mostly on an iPhone, a few minutes at a time. A sc
 Finances is the reference. When this file and the finances code disagree, the code wins, and this file needs a fix. Copy code from `finances/`, never import across apps.
 
 - For ready-made class names and code to copy, read [references/recipes.md](references/recipes.md).
-- To bring the portal over to this design, read [references/portal.md](references/portal.md).
+- For the portal's own nav, parts, and rules, read [references/portal.md](references/portal.md).
 
 ## Before you start a screen
 
@@ -43,7 +43,7 @@ Answer these first. If you can't, the layout won't fix it.
 - **Add:** the middle of the tabs on a phone. On a PC it's at the top of the sidebar or rail, right under the app switcher, never at the bottom.
 - **Account menu:** Account, Settings, theme, the other app, and sign out, all behind the picture. On a phone that's top right. On a PC it's the bottom of the sidebar.
 - A place without a tab still needs a home. Payees sits beside the Requests title on phones, and lights the Requests tab.
-- `navFor(user)` in `nav-items.ts` decides everything a role sees. Every nav part reads it, so no part has its own list.
+- `navFor` in each app's `nav-items.ts` decides everything a role sees. Every nav part reads it, so no part has its own list.
 - The bars are solid. Never put see-through or blurred bars over content.
 - The tab bar hides while the keyboard is up (`typing:hidden`).
 
