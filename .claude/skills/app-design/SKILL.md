@@ -40,6 +40,7 @@ Answer these first. If you can't, the layout won't fix it.
 
 - **Tab bar:** two tabs, a big plus, two tabs. Pick the four places people go most. The plus is a solid ink circle that stands above the bar, with a plain plus icon. It opens a sheet of everything this person can add, or goes straight there when there's only one thing.
 - **Top bar:** logo, search, Activity, and the person's picture. It slides away scrolling down and comes back on the first scroll up, or when something in it takes focus. The rule is `tuckBar` in `finances/src/lib/nav/scroll-bar.ts`.
+- **Add:** the middle of the tabs on a phone. On a PC it's at the top of the sidebar or rail, right under the app switcher, never at the bottom.
 - **Account menu:** Account, Settings, theme, the other app, and sign out, all behind the picture. On a phone that's top right. On a PC it's the bottom of the sidebar.
 - A place without a tab still needs a home. Payees sits beside the Requests title on phones, and lights the Requests tab.
 - `navFor(user)` in `nav-items.ts` decides everything a role sees. Every nav part reads it, so no part has its own list.

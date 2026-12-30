@@ -56,21 +56,23 @@ export default async function HomePage() {
       {/*
        * On a phone: profit, what's waiting, then the detail. On a PC the
        * second and fourth parts sit in a narrower column on the right. The
-       * last row is flexible, so a taller column stretches only that row.
+       * last row is flexible, so a taller column stretches only that row. The
+       * space between parts is padding there, since a row gap would count twice
+       * around an empty second row.
        */}
-      <div className="grid grid-cols-1 gap-y-12 @4xl/main:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] @4xl/main:grid-rows-[auto_auto_1fr] @4xl/main:gap-x-16 @4xl/main:gap-y-14">
+      <div className="grid grid-cols-1 gap-y-12 @4xl/main:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] @4xl/main:grid-rows-[auto_auto_1fr] @4xl/main:gap-x-16 @4xl/main:gap-y-0">
         <div className="@4xl/main:col-start-1">
           <ProfitFigure />
         </div>
         <div className="@4xl/main:col-start-2 @4xl/main:row-span-2 @4xl/main:row-start-1">
           <NeedsAction summary={summary} />
         </div>
-        <div className="space-y-12 @4xl/main:col-start-1 @4xl/main:row-span-2 @4xl/main:row-start-2 @4xl/main:space-y-14">
+        <div className="space-y-12 @4xl/main:col-start-1 @4xl/main:row-span-2 @4xl/main:row-start-2 @4xl/main:space-y-14 @4xl/main:pt-14">
           <MoneyBreakdown />
           <MonthlyChart months={summary.moneyByMonth} />
-          <LatestRequests rows={summary.latest} />
         </div>
-        <div className="space-y-12 @4xl/main:col-start-2 @4xl/main:row-start-3">
+        <div className="space-y-12 @4xl/main:col-start-2 @4xl/main:row-start-3 @4xl/main:pt-14">
+          <LatestRequests rows={summary.latest} />
           <TopPayees payees={summary.topPayees} period={summary.paid.year.period} activePayees={summary.activePayees} />
           <StorageMeter bytes={summary.storageBytes} />
         </div>
