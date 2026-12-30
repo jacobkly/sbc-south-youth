@@ -466,7 +466,7 @@ export function EventForm({
                       Feature it
                     </span>
                     <span id="event-featured-description" className="block text-sm text-muted-foreground">
-                      A big card on This Week, and Home counts down to it.
+                      The next featured event fills the big spot on Home.
                     </span>
                   </span>
                   <Switch

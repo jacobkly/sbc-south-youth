@@ -8,7 +8,7 @@ export default function EventsLoading() {
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Posts</h1>
-          <p className="text-muted-foreground">Events on This Week, their own pages, and calendars.</p>
+          <p className="text-muted-foreground">On the site’s Events page, their own pages, and calendars.</p>
         </div>
         <Skeleton className="h-11 w-20 shrink-0" />
       </div>

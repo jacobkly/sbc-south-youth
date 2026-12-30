@@ -2,18 +2,16 @@ import { describe, expect, it } from "vitest";
 import { readFrameMessage, readHostMessage } from "./messages";
 
 describe("readHostMessage", () => {
-  it("takes what to show and the theme", () => {
+  it("takes what to show", () => {
     const request = { kind: "post", values: {} };
     const show = { type: "preview:show", id: 2, request };
     expect(readHostMessage(show)).toEqual(show);
-    expect(readHostMessage({ type: "preview:theme", theme: "light" })).toEqual({ type: "preview:theme", theme: "light" });
   });
 
   it("ignores anything else", () => {
     expect(readHostMessage(null)).toBeNull();
     expect(readHostMessage("preview:show")).toBeNull();
     expect(readHostMessage({ type: "preview:show", request: {} })).toBeNull();
-    expect(readHostMessage({ type: "preview:theme", theme: "grey" })).toBeNull();
     expect(readHostMessage({ type: "preview:ready" })).toBeNull();
     expect(readHostMessage({ type: "something-else" })).toBeNull();
   });

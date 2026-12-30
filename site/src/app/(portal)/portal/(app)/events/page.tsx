@@ -28,7 +28,7 @@ export default async function EventsPage() {
       <header className="flex items-start justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Posts</h1>
-          <p className="text-muted-foreground">Events on This Week, their own pages, and calendars.</p>
+          <p className="text-muted-foreground">On the site’s Events page, their own pages, and calendars.</p>
         </div>
         <Button asChild className="h-11 shrink-0 px-5">
           <Link href="/events/new">
@@ -54,7 +54,7 @@ export default async function EventsPage() {
               </h2>
               <p className="text-sm text-balance text-muted-foreground">
                 Add a retreat, a game night, or anything past the usual weekly nights. It gets its own page, shows on
-                This Week, and lands in calendars that subscribe.
+                Events, and lands in calendars that subscribe.
               </p>
             </div>
             <Button asChild variant="outline" className="h-11 px-5">
@@ -66,7 +66,7 @@ export default async function EventsPage() {
         <EventSection
           id="coming"
           title="Coming up"
-          description="On This Week and in calendars, soonest first. Cancelled ones keep their page with a banner."
+          description="On Events and in calendars, soonest first. Cancelled ones keep their page with a banner."
           events={groups.coming}
           now={now}
         />

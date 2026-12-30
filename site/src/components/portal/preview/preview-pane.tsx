@@ -1,31 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CircleAlertIcon, MoonIcon, SunIcon, type LucideIcon } from "lucide-react";
+import { CircleAlertIcon } from "lucide-react";
 import { cn } from "cn";
 import { Alert, AlertDescription, AlertTitle } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
 import { Skeleton } from "@/components/portal/ui/skeleton";
 import { PREVIEW_PATH } from "@/lib/host";
-import { readFrameMessage, type HostMessage, type PreviewTheme } from "@/lib/portal/preview/messages";
+import { readFrameMessage, type HostMessage } from "@/lib/portal/preview/messages";
 import type { PreviewRequest } from "@/lib/portal/preview/preview";
 
 /** How long the frame gets to load before the pane gives up on it. */
 const FRAME_TIMEOUT_MS = 15_000;
 
-const THEMES = [
-  { value: "dark", label: "Dark", Icon: MoonIcon },
-  { value: "light", label: "Light", Icon: SunIcon },
-] as const satisfies readonly { value: PreviewTheme; label: string; Icon: LucideIcon }[];
-
 type Status = { state: "loading" } | { state: "shown" } | { state: "problem"; problem: string };
-
-/** The site follows each visitor's device, so the preview starts the way this one would show it. */
-function deviceTheme(): PreviewTheme {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: light)").matches
-    ? "light"
-    : "dark";
-}
 
 /**
  * The editors' Preview tab: the draft as the public site will show it, in
@@ -37,7 +25,6 @@ export function PreviewPane({ request, active }: { request: PreviewRequest; acti
   const frame = useRef<HTMLIFrameElement>(null);
   /** Goes up each time the frame says it's ready, so a reloaded frame gets the draft again. */
   const [ready, setReady] = useState(0);
-  const [theme, setTheme] = useState(deviceTheme);
   const [height, setHeight] = useState(0);
   const [status, setStatus] = useState<Status>({ state: "loading" });
   const [everShown, setEverShown] = useState(false);
@@ -77,11 +64,6 @@ export function PreviewPane({ request, active }: { request: PreviewRequest; acti
     return () => clearTimeout(timer);
   }, [ready, active, attempt]);
 
-  // The theme goes first, so the first preview already has it.
-  useEffect(() => {
-    if (ready > 0) tell(frame.current, { type: "preview:theme", theme });
-  }, [ready, theme]);
-
   useEffect(() => {
     if (ready === 0 || !active || sent.current.key === key) return;
     const id = sent.current.id + 1;
@@ -96,26 +78,9 @@ export function PreviewPane({ request, active }: { request: PreviewRequest; acti
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          How it will look on the site. Links and buttons don&apos;t work here.
-        </p>
-        <div role="group" aria-label="Site theme" className="flex gap-2">
-          {THEMES.map(({ value, label, Icon }) => (
-            <Button
-              key={value}
-              type="button"
-              variant={theme === value ? "default" : "outline"}
-              className="h-11 rounded-full px-4"
-              aria-pressed={theme === value}
-              onClick={() => setTheme(value)}
-            >
-              <Icon aria-hidden />
-              {label}
-            </Button>
-          ))}
-        </div>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        How it will look on the site. Links and buttons don&apos;t work here.
+      </p>
 
       {shownProblem && (
         <Alert>

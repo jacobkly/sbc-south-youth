@@ -28,7 +28,7 @@ export default async function PostsPage() {
       <header className="flex items-start justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Posts</h1>
-          <p className="text-muted-foreground">Heads-ups on Home and This Week.</p>
+          <p className="text-muted-foreground">Heads-ups on Home and Events.</p>
         </div>
         <Button asChild className="h-11 shrink-0 px-5">
           <Link href="/posts/new">
@@ -54,7 +54,7 @@ export default async function PostsPage() {
               </h2>
               <p className="text-sm text-balance text-muted-foreground">
                 Post a heads-up when plans change, merch comes in, or something special is coming. It shows on Home
-                and This Week until it comes down.
+                and Events until it comes down.
               </p>
             </div>
             <Button asChild variant="outline" className="h-11 px-5">
@@ -66,7 +66,7 @@ export default async function PostsPage() {
         <PostSection
           id="live"
           title="Up now"
-          description="On This Week. Pinned ones come first, and the first one is on Home too."
+          description="On Events. Pinned ones come first, and the first two are on Home too."
           posts={groups.live}
           now={now}
           onHome

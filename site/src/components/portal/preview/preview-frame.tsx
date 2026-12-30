@@ -26,10 +26,7 @@ export function PreviewFrame({ render }: { render: (request: unknown) => Promise
     function onMessage(event: MessageEvent) {
       if (event.origin !== location.origin || event.source !== window.parent) return;
       const message = readHostMessage(event.data);
-      if (message?.type === "preview:theme") {
-        // The public site's own switch: `data-theme` on any element forces its look.
-        document.documentElement.dataset.theme = message.theme;
-      } else if (message?.type === "preview:show") {
+      if (message?.type === "preview:show") {
         const { id, request } = message;
         latest.current = id;
         startTransition(async () => {

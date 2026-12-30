@@ -40,7 +40,7 @@ export default async function NewEventPage({ searchParams }: PageProps<"/portal/
         <p className="text-muted-foreground">
           {source
             ? `The same details as ${source.title}. Pick the days, then publish.`
-            : "It gets its own page, shows on This Week, and lands in calendars that subscribe."}
+            : "It gets its own page, shows on Events, and lands in calendars that subscribe."}
         </p>
       </div>
 

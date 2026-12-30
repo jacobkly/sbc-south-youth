@@ -15,7 +15,7 @@ type Message = { kind: "saved" | "error"; text: string };
 const CONFIRMS = {
   end: {
     title: "End this heads-up now?",
-    description: "It comes down from Home and This Week right away. You can post it again later.",
+    description: "It comes down from Home and Events right away. You can post it again later.",
     confirm: "End now",
     working: "Ending…",
   },
@@ -101,7 +101,7 @@ export function PostActions({
       <div className="space-y-3 rounded-xl border bg-card p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
         <p className="min-w-0 text-sm text-muted-foreground">
           {state === "live"
-            ? "Ending it takes it off Home and This Week right away. It stays in Came down, so you can post it again."
+            ? "Ending it takes it off Home and Events right away. It stays in Came down, so you can post it again."
             : state === "scheduled"
               ? "Moving it to drafts keeps it from going up. Publish it again whenever it's ready."
               : "A draft was never on the site, so deleting it leaves nothing behind."}
