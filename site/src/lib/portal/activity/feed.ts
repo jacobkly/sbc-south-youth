@@ -14,6 +14,7 @@ import { toCsv, type CsvValue } from "@/lib/portal/csv";
 import { backupSizes, readBackupSizes } from "@/lib/portal/home/backup";
 import { KIND_LABELS, OUTCOME_LABELS, STATUS_LABELS } from "@/lib/portal/messages/list";
 import { APP_ROLES, ROLE_LABELS, sortRoles, type AppRole } from "@/lib/portal/roles";
+import { STATUS_LABELS as SIGN_UP_LABELS } from "@/lib/portal/sign-ups/list";
 import { ACTIVITY_SCOPES, SCOPE_LABELS, type ActivityScope } from "./filters";
 import {
   INCOME_METHOD_LABELS,
@@ -132,6 +133,8 @@ const FIXED_TITLES: Partial<Record<string, string>> = {
   "export.downloaded": "Report downloaded",
   "activity.exported": "Activity downloaded",
   "backup.completed": "Backup saved",
+  "night_off.created": "Youth turned off",
+  "night_off.deleted": "Youth back on",
 };
 
 /** How anything else the log takes reads, like "event.created" as "Event added". */
@@ -145,6 +148,8 @@ const VERB_WORDS: Partial<Record<string, string>> = {
 const NOUNS: Partial<Record<string, string>> = {
   post: "Heads-up",
   cafe_payback: "Church payback",
+  event_signup: "Sign-up settings",
+  registration: "Sign-up",
 };
 
 /** A heads-up or event going out, being cancelled, or coming back, which says more than "changed". */
@@ -171,6 +176,15 @@ function messageTitle(row: Pick<FeedRow, "changes">): string {
   const outcome = changeOf(row, "outcome");
   if (outcome) return outcome.to == null ? "Serve outcome cleared" : "Serve outcome set";
   return "Message changed";
+}
+
+/** A sign-up for an event. Only owners see these rows, and the log never keeps whose it is. */
+function signUpTitle(row: Pick<FeedRow, "changes">): string {
+  const status = changeOf(row, "status")?.to;
+  if (status === "registered") return "Sign-up marked paid";
+  if (status === "waitlisted") return "Sign-up moved back to the waitlist";
+  if (status === "cancelled") return "Sign-up cancelled";
+  return "Sign-up changed";
 }
 
 /**
@@ -209,6 +223,7 @@ export function eventTitle(
     return "Invite changed";
   }
   if (row.action === "message.updated") return messageTitle(row);
+  if (row.action === "registration.updated") return signUpTitle(row);
   if (row.action === "youth_income.imported") return titheImportTitle(titheImportOf(row));
 
   const [type, verb] = row.action.split(".");
@@ -250,7 +265,7 @@ function formatInstant(value: Json | undefined): string {
   return laTimeOf(value) === "00:00" ? date : `${date} at ${formatTime(value)}`;
 }
 
-/** A logged plain date, like a headcount's night. */
+/** A logged plain date, like a headcount's night or the last day to sign up. */
 function formatNight(value: Json | undefined): string {
   return typeof value === "string" && isIsoDate(value) ? formatDate(value) : "None";
 }
@@ -353,6 +368,25 @@ const LOG_FIELDS: Partial<Record<string, readonly LogField[]>> = {
       label: "Combined event",
       format: (value) => (value === true ? "Yes" : "No"),
       isStartingValue: (value) => value !== true,
+    },
+  ],
+  event_signup: [
+    {
+      field: "is_open",
+      label: "Sign-ups",
+      format: (value) => (value === true ? "On" : "Off"),
+      isStartingValue: (value) => value !== true,
+    },
+    { field: "spots", label: "Spots", format: (value) => String(value ?? "None"), isStartingValue: () => false },
+    { field: "min_age", label: "Youngest age", format: (value) => String(value ?? "None"), isStartingValue: () => false },
+    { field: "closes_on", label: "Last day", format: formatNight, isStartingValue: (value) => value == null },
+  ],
+  registration: [
+    {
+      field: "status",
+      label: "Status",
+      format: (value) => formatLabel(SIGN_UP_LABELS, value),
+      isStartingValue: () => true,
     },
   ],
   message: [
@@ -703,7 +737,15 @@ const MESSAGE_ICONS: Partial<Record<string, ActivityIcon>> = {
   "Message unassigned": "person",
 };
 
+/** A sign-up's change, by where it went. */
+const SIGN_UP_ICONS: Partial<Record<string, ActivityIcon>> = {
+  "Sign-up marked paid": "paid",
+  "Sign-up moved back to the waitlist": "undo",
+  "Sign-up cancelled": "cancelled",
+};
+
 function iconOf(row: FeedRow): ActivityIcon {
+  if (row.action === "registration.updated") return SIGN_UP_ICONS[eventTitle(row)] ?? "edited";
   if (row.action === "message.updated") return MESSAGE_ICONS[eventTitle(row)] ?? "edited";
   if (row.action === "user.updated") {
     const title = eventTitle(row);
@@ -768,7 +810,7 @@ function subjectOf(row: FeedRow, ctx: FeedContext): string | null {
     const kind = row.entity_name && Object.hasOwn(KIND_LABELS, row.entity_name) ? row.entity_name : null;
     return kind ? `${formatLabel(KIND_LABELS, kind)} message` : "A message";
   }
-  if (row.entity_type === "headcount" && row.entity_name && isIsoDate(row.entity_name)) {
+  if ((row.entity_type === "headcount" || row.entity_type === "night_off") && row.entity_name && isIsoDate(row.entity_name)) {
     return formatWeekdayDate(row.entity_name, ctx.today);
   }
   return row.entity_name;
@@ -792,6 +834,11 @@ function linkOf(row: FeedRow, ctx: FeedContext): ItemLink | null {
     return { href: `${ctx.financesUrl}/admin/income${tab}`, label: "Open in Finances" };
   }
   if (row.entity_type === "message" && row.entity_id) return { href: `/messages/${row.entity_id}`, label: "Open message" };
+  if (row.entity_type === "night_off") return { href: "/calendar", label: "Open calendar" };
+  if (row.entity_type === "event_signup") return { href: "/sign-ups", label: "Open sign-ups" };
+  if (row.entity_type === "registration" && row.entity_id && row.action !== "registration.deleted") {
+    return { href: `/sign-ups/person/${row.entity_id}`, label: "Open sign-up" };
+  }
   const person = personOf(row, ctx);
   // Someone deleted has no page left to open.
   if (ctx.canOpenPeople && person && ctx.names.has(person)) return { href: `/people/${person}`, label: "Open person" };
@@ -873,6 +920,9 @@ const COUNT_NOUNS: Partial<Record<string, readonly [string, string]>> = {
   cafe_payback: ["church payback", "church paybacks"],
   tag: ["tag", "tags"],
   headcount: ["headcount", "headcounts"],
+  night_off: ["night", "nights"],
+  event_signup: ["event's sign-up settings", "events' sign-up settings"],
+  registration: ["sign-up", "sign-ups"],
 };
 
 /** Counts an item's things by kind, most first. */

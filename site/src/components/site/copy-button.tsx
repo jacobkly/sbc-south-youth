@@ -2,7 +2,7 @@
 
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Button, type ButtonSize, type ButtonVariant } from "@/components/button";
+import { Button, type ButtonVariant } from "@/components/button";
 import { copyText } from "@/lib/clipboard";
 
 type Status = "idle" | "copied" | "failed";
@@ -12,13 +12,11 @@ export function CopyButton({
   text,
   label,
   variant = "secondary",
-  size,
   className,
 }: {
   text: string;
   label: string;
   variant?: ButtonVariant;
-  size?: ButtonSize;
   className?: string;
 }) {
   const [status, setStatus] = useState<Status>("idle");
@@ -34,7 +32,7 @@ export function CopyButton({
 
   return (
     <>
-      <Button variant={variant} size={size} className={className} onClick={copy}>
+      <Button variant={variant} className={className} onClick={copy}>
         {status === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />}
         {status === "copied" ? "Copied" : status === "failed" ? "Couldn't copy" : label}
       </Button>

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { moreItems } from "@/components/site/nav-items";
-import { visitFaq } from "@/content/faq";
+import { footerNav, menuNav } from "@/components/site/nav-items";
+import { about } from "@/content/about";
+import { connect } from "@/content/connect";
 import { give } from "@/content/give";
-import { leaders } from "@/content/leaders";
+import { home } from "@/content/home";
+import { parents } from "@/content/parents";
 import { privacy } from "@/content/privacy";
-import { safety } from "@/content/safety";
 import { gatherings } from "@/content/schedule";
 import { site } from "@/content/site";
-import { standingNotes } from "@/content/standing-notes";
 import { visit } from "@/content/visit";
 import { contentProblems } from "./invariants";
 import type { Announcement, Leader, SiteEvent, WeeklyGathering } from "./types";
@@ -51,26 +51,21 @@ describe("contentProblems", () => {
     expect(
       contentProblems({
         gatherings,
-        leaders,
-        faq: visitFaq,
-        extra: [site, visit, safety, privacy, standingNotes],
+        faq: visit.faq,
+        extra: [site, home, visit, about, connect, parents, give, privacy],
       }),
     ).toEqual([]);
   });
 
-  it("keeps the safety page to what the church actually does", () => {
-    const text = JSON.stringify(safety);
+  it("tells parents only what leaders actually do", () => {
+    const text = JSON.stringify([parents, about]);
     expect(text).not.toMatch(/screen|background check|trained|training|side entrance|meeting up|rides and/i);
-    const points = [...Object.values(safety.commitment), ...Object.values(safety.communication)];
-    expect(points.filter((point) => !point.confirmed).map((point) => point.title)).toEqual([]);
   });
 
   it("keeps giving to what the money really pays for", () => {
-    const text = JSON.stringify([give, moreItems]);
+    const text = JSON.stringify([give, footerNav, menuNav]);
     expect(text).not.toMatch(/\bcamps?\b|scholarship|\btrips?\b/i);
-    expect(give.impact.map((item) => item.title).join(" ")).toMatch(/friday/i);
-    expect(give.impact.map((item) => item.title).join(" ")).toMatch(/birthday/i);
-    expect(give.impact.map((item) => item.title).join(" ")).toMatch(/volleyball/i);
+    for (const real of [/friday/i, /birthday/i, /volleyball/i]) expect(give.why).toMatch(real);
   });
 
   it("passes a good fixture", () => {

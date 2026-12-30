@@ -22,7 +22,7 @@ export type CalendarEntry = {
     /** The end date is the day after the last day, as calendar files expect. */
     | { kind: "all-day"; start: IsoDate; end: IsoDate }
     /** The first night, and "HH:MM" wall-clock times in LA. */
-    | { kind: "weekly"; date: IsoDate; startTime: string; endTime: string };
+    | { kind: "weekly"; date: IsoDate; startTime: string; endTime: string; skips?: readonly IsoDate[] };
   /** How many times it's changed. A calendar that has it keeps the copy with the higher one. */
   sequence?: number;
   /** Called off, so a calendar that has it marks it cancelled instead of keeping it as planned. */
@@ -118,6 +118,7 @@ function timeLines(when: CalendarEntry["when"]): string[] {
         `DTSTART;TZID=${APP_TIME_ZONE}:${localStamp(when.date, when.startTime)}`,
         `DTEND;TZID=${APP_TIME_ZONE}:${localStamp(when.date, when.endTime)}`,
         WEEKLY_RULE,
+        ...(when.skips ?? []).map((date) => `EXDATE;TZID=${APP_TIME_ZONE}:${localStamp(date, when.startTime)}`),
       ];
   }
 }
@@ -228,6 +229,9 @@ export function eventEntry(event: SiteEvent, churchAddress: string): CalendarEnt
 /** A weekly night, repeating from its next date. */
 export function gatheringEntry(gathering: WeeklyGathering, churchAddress: string, now: Date): CalendarEntry {
   const today = todayInLA(now);
+  let date = addDays(today, (gathering.weekday - weekdayOf(today) + 7) % 7);
+  while (gathering.skips?.includes(date)) date = addDays(date, 7);
+  const skips = gathering.skips?.filter((skipped) => skipped > date) ?? [];
   return {
     id: gathering.slug,
     title: gathering.title,
@@ -236,9 +240,10 @@ export function gatheringEntry(gathering: WeeklyGathering, churchAddress: string
     url: eventUrl(gathering.slug),
     when: {
       kind: "weekly",
-      date: addDays(today, (gathering.weekday - weekdayOf(today) + 7) % 7),
+      date,
       startTime: gathering.startTime,
       endTime: gathering.endTime,
+      ...(skips.length > 0 && { skips }),
     },
   };
 }

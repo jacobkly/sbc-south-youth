@@ -648,6 +648,78 @@ describe("income", () => {
   });
 });
 
+describe("sign-ups", () => {
+  const ID = "00000000-0000-4000-8000-00000000f300";
+  const signUp = (fields: Partial<FeedRow> & Pick<FeedRow, "action">) =>
+    row({ scope: "site", entity_id: ID, entity_name: null, created_at: "2026-10-02T17:00:00Z", ...fields });
+  const moved = (from: string, to: string) =>
+    signUp({ action: "registration.updated", changes: { status: { from, to } } });
+  const entryOf = (event: FeedRow) => buildActivityDays([event], context())[0].entries[0];
+
+  it("says where a sign-up went, and links to it", () => {
+    const link = { href: `/sign-ups/person/${ID}`, label: "Open sign-up" };
+    expect(entryOf(moved("waitlisted", "registered"))).toMatchObject({
+      title: "Sign-up marked paid",
+      subject: null,
+      icon: "paid",
+      link,
+    });
+    expect(entryOf(moved("registered", "waitlisted"))).toMatchObject({
+      title: "Sign-up moved back to the waitlist",
+      icon: "undo",
+      link,
+    });
+    expect(entryOf(moved("waitlisted", "cancelled"))).toMatchObject({ title: "Sign-up cancelled", icon: "cancelled" });
+  });
+
+  it("has no link once a sign-up is deleted", () => {
+    const deleted = signUp({ action: "registration.deleted", changes: { status: { from: "cancelled", to: null } } });
+    expect(entryOf(deleted)).toMatchObject({ title: "Sign-up removed", icon: "deleted", link: null });
+    expect(eventChanges(deleted)).toEqual([]);
+  });
+
+  it("shows what changed in an event's sign-up settings", () => {
+    const changes = {
+      is_open: { from: false, to: true },
+      spots: { from: 40, to: 45 },
+      closes_on: { from: null, to: "2027-02-14" },
+    };
+    const event = signUp({ action: "event_signup.updated", changes });
+    expect(entryOf(event)).toMatchObject({
+      title: "Sign-up settings changed",
+      link: { href: "/sign-ups", label: "Open sign-ups" },
+    });
+    expect(eventChanges(event)).toEqual([
+      { label: "Sign-ups", from: "Off", to: "On" },
+      { label: "Spots", from: "40", to: "45" },
+      { label: "Last day", from: "None", to: "Feb 14, 2027" },
+    ]);
+  });
+});
+
+describe("nights off", () => {
+  it("says youth was turned off or back on, which night, and links to the calendar", () => {
+    const night = (action: string) =>
+      row({
+        action,
+        scope: "site",
+        entity_type: "night_off",
+        entity_id: "00000000-0000-4000-8000-00000000f300",
+        entity_name: "2026-12-25",
+        created_at: "2026-10-02T17:00:00Z",
+        changes: { night: action.endsWith("created") ? { from: null, to: "2026-12-25" } : { from: "2026-12-25", to: null } },
+      });
+    const entryOf = (action: string) => buildActivityDays([night(action)], context())[0].entries[0];
+    expect(entryOf("night_off.created")).toMatchObject({
+      title: "Youth turned off",
+      subject: "Fri, Dec 25",
+      link: { href: "/calendar" },
+    });
+    expect(entryOf("night_off.deleted").title).toBe("Youth back on");
+    expect(eventChanges(night("night_off.created"))).toEqual([]);
+  });
+});
+
 describe("headcounts", () => {
   const at = "2026-10-02T17:00:00Z";
   const USHER = "00000000-0000-4000-8000-000000000004";

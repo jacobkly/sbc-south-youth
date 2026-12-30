@@ -45,7 +45,7 @@ export default async function NewPostPage({ searchParams }: PageProps<"/portal/p
         <p className="text-muted-foreground">
           {source
             ? "The same words as before. Check the times, then publish."
-            : "It shows on This Week while it's up, and the top one shows on Home too."}
+            : "It shows on Events while it's up, and the top two show on Home too."}
         </p>
       </div>
 

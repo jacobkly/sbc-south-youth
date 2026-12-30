@@ -8,7 +8,7 @@ export default function PostsLoading() {
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Posts</h1>
-          <p className="text-muted-foreground">Heads-ups on Home and This Week.</p>
+          <p className="text-muted-foreground">Heads-ups on Home and Events.</p>
         </div>
         <Skeleton className="h-11 w-20 shrink-0" />
       </div>

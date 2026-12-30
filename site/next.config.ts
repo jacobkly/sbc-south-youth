@@ -1,8 +1,6 @@
 import type { NextConfig } from "next";
-import { portalRewrites, siteHeaders } from "./src/lib/host";
-import { gateRewrites, isGated } from "./src/lib/launch-gate";
-
-const gated = isGated(process.env);
+import { ON_PORTAL_HOST, portalRewrites, siteHeaders } from "./src/lib/host";
+import { isIndexable } from "./src/lib/indexing";
 
 const nextConfig: NextConfig = {
   // Lets a phone on the home network load the dev server by the PC's LAN IP.
@@ -30,10 +28,14 @@ const nextConfig: NextConfig = {
     calendar: { stale: 900, revalidate: 900, expire: 3600 },
   },
   async rewrites() {
-    return { beforeFiles: [...portalRewrites(), ...gateRewrites(gated)], afterFiles: [], fallback: [] };
+    return { beforeFiles: portalRewrites(), afterFiles: [], fallback: [] };
+  },
+  async redirects() {
+    // The old Leaders page. The portal host has no such page.
+    return [{ source: "/leaders", missing: ON_PORTAL_HOST, destination: "/about", permanent: true }];
   },
   async headers() {
-    const mode = { dev: process.env.NODE_ENV === "development", https: process.env.VERCEL === "1" };
+    const mode = { dev: process.env.NODE_ENV === "development", https: process.env.VERCEL === "1", indexed: isIndexable(process.env) };
     return siteHeaders(mode, process.env.NEXT_PUBLIC_SUPABASE_URL);
   },
 };

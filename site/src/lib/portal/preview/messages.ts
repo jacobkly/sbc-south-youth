@@ -5,12 +5,8 @@
  * tell an old answer from the latest one.
  */
 
-export type PreviewTheme = "dark" | "light";
-
 /** From the editor to the frame. */
-export type HostMessage =
-  | { type: "preview:show"; id: number; request: unknown }
-  | { type: "preview:theme"; theme: PreviewTheme };
+export type HostMessage = { type: "preview:show"; id: number; request: unknown };
 
 /** From the frame to the editor. */
 export type FrameMessage =
@@ -29,9 +25,6 @@ export function readHostMessage(data: unknown): HostMessage | null {
   if (!isRecord(data)) return null;
   if (data.type === "preview:show" && isId(data.id) && "request" in data) {
     return { type: "preview:show", id: data.id, request: data.request };
-  }
-  if (data.type === "preview:theme" && (data.theme === "dark" || data.theme === "light")) {
-    return { type: "preview:theme", theme: data.theme };
   }
   return null;
 }

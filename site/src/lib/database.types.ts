@@ -1538,6 +1538,53 @@ export type Database = {
   }
   site: {
     Tables: {
+      event_signups: {
+        Row: {
+          closes_on: string | null
+          created_at: string
+          event_id: string
+          how_to_pay: string | null
+          id: string
+          is_open: boolean
+          min_age: number
+          spots: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          closes_on?: string | null
+          created_at?: string
+          event_id: string
+          how_to_pay?: string | null
+          id?: string
+          is_open?: boolean
+          min_age?: number
+          spots: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          closes_on?: string | null
+          created_at?: string
+          event_id?: string
+          how_to_pay?: string | null
+          id?: string
+          is_open?: boolean
+          min_age?: number
+          spots?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_signups_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           address: string | null
@@ -1685,6 +1732,30 @@ export type Database = {
         }
         Relationships: []
       }
+      nights_off: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          night: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          night: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          night?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       photos: {
         Row: {
           alt: string
@@ -1818,6 +1889,83 @@ export type Database = {
         }
         Relationships: []
       }
+      registrations: {
+        Row: {
+          cancelled_at: string | null
+          created_at: string
+          email: string | null
+          emergency_name: string
+          emergency_phone: string
+          event_id: string
+          first_name: string
+          food_note: string | null
+          guardian_agreed: boolean
+          guardian_name: string | null
+          guardian_phone: string | null
+          id: string
+          is_minor: boolean
+          last_name: string
+          other_note: string | null
+          paid_at: string | null
+          phone: string
+          status: Database["site"]["Enums"]["registration_status"]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          cancelled_at?: string | null
+          created_at?: string
+          email?: string | null
+          emergency_name: string
+          emergency_phone: string
+          event_id: string
+          first_name: string
+          food_note?: string | null
+          guardian_agreed?: boolean
+          guardian_name?: string | null
+          guardian_phone?: string | null
+          id?: string
+          is_minor: boolean
+          last_name: string
+          other_note?: string | null
+          paid_at?: string | null
+          phone: string
+          status?: Database["site"]["Enums"]["registration_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cancelled_at?: string | null
+          created_at?: string
+          email?: string | null
+          emergency_name?: string
+          emergency_phone?: string
+          event_id?: string
+          first_name?: string
+          food_note?: string | null
+          guardian_agreed?: boolean
+          guardian_name?: string | null
+          guardian_phone?: string | null
+          id?: string
+          is_minor?: boolean
+          last_name?: string
+          other_note?: string | null
+          paid_at?: string | null
+          phone?: string
+          status?: Database["site"]["Enums"]["registration_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registrations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1860,6 +2008,12 @@ export type Database = {
           updated_at: string
         }[]
       }
+      public_nights_off: {
+        Args: never
+        Returns: {
+          night: string
+        }[]
+      }
       public_photos: {
         Args: never
         Returns: {
@@ -1887,12 +2041,29 @@ export type Database = {
           tone: Database["site"]["Enums"]["post_tone"]
         }[]
       }
+      public_signups: {
+        Args: never
+        Returns: {
+          closes_on: string
+          event_id: string
+          min_age: number
+          spots: number
+          state: string
+        }[]
+      }
       queue_message_digest: {
         Args: { p_env: string; p_to: string }
         Returns: number
       }
       remove_photo: {
         Args: { p_id: string; p_message_id?: string; p_reason: string }
+        Returns: undefined
+      }
+      set_registration_status: {
+        Args: {
+          p_id: string
+          p_status: Database["site"]["Enums"]["registration_status"]
+        }
         Returns: undefined
       }
       submit_message: {
@@ -1904,6 +2075,10 @@ export type Database = {
           p_payload: Json
         }
         Returns: string
+      }
+      submit_registration: {
+        Args: { p_answers: Json; p_event_id: string; p_ip_hash: string }
+        Returns: Json
       }
       triage_message: {
         Args: { p_changes: Json; p_id: string }
@@ -1917,6 +2092,7 @@ export type Database = {
       photo_status: "published" | "removed"
       post_status: "draft" | "published"
       post_tone: "info" | "cancellation"
+      registration_status: "waitlisted" | "registered" | "cancelled"
       serve_outcome: "placed" | "not_now"
     }
     CompositeTypes: {
@@ -2092,6 +2268,7 @@ export const Constants = {
       photo_status: ["published", "removed"],
       post_status: ["draft", "published"],
       post_tone: ["info", "cancellation"],
+      registration_status: ["waitlisted", "registered", "cancelled"],
       serve_outcome: ["placed", "not_now"],
     },
   },

@@ -24,6 +24,5 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     title: view.title,
     detail: [view.time, view.locationName].filter(Boolean).join(" · "),
     photo: view.photo ? await sharePhoto(view.photo.src) : null,
-    seed: view.slug,
   });
 }

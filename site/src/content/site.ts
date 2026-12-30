@@ -35,3 +35,16 @@ export const site = {
 export function formatAddress(address = site.address): string {
   return `${address.street}, ${address.city}, ${address.region} ${address.postalCode}`;
 }
+
+/** The fastest way to reach a leader. */
+export const instagram = site.socials[0].href;
+
+/**
+ * Whether people can write to us here. It's off until the youth inbox has
+ * real email, so everything points to Instagram. `true` brings back the
+ * form on Contact, the links to it, and its part of the Privacy page.
+ */
+export const contactForm: boolean = false;
+
+/** The church's own statement of faith, which our What we believe page comes from. */
+export const beliefsUrl = "https://sbchurch.net/what-we-believe";

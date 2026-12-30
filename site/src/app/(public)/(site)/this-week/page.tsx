@@ -1,39 +1,41 @@
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import type { ReactNode } from "react";
-import { buttonClasses } from "@/components/button";
-import { SocialIcon } from "@/components/icons/social-icon";
 import { InlineScript } from "@/components/inline-script";
-import { AgendaDay } from "@/components/site/agenda-day";
-import { AnnouncementCard } from "@/components/site/announcement-card";
+import { EventRow } from "@/components/site/event-row";
 import { FeedGuard } from "@/components/site/feed-guard";
-import { FirstTimeBand } from "@/components/site/first-time-band";
-import { PageIntro } from "@/components/site/page-intro";
-import { SubscribeBar, SubscribeCard } from "@/components/site/subscribe-card";
+import { MonthCalendar } from "@/components/site/month-calendar";
+import { Notice } from "@/components/site/notice";
+import { PageBody, PageHead, Part } from "@/components/site/page-parts";
+import { SubscribeLinks } from "@/components/site/subscribe-links";
 import { pages } from "@/content/pages";
-import { site } from "@/content/site";
-import { getAnnouncements, getEvents, getSchedule, getStandingNotes } from "@/lib/content/loaders";
-import type { Announcement, StandingNote } from "@/lib/content/types";
-import { formatDateRange, formatWeekdayDate, todayInLA, type IsoDate } from "@/lib/dates";
-import { groupAgenda, liveAnnouncements, upcomingItems, type AgendaGroup } from "@/lib/feed";
+import { getAnnouncements, getEvents, getPhotos } from "@/lib/content/loaders";
+import { todayInLA } from "@/lib/dates";
+import { EVENT_DAYS, liveAnnouncements, upcomingItems } from "@/lib/feed";
 import { FEED_ID, inlineCall, refreshFeed } from "@/lib/feed-dom";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata(pages.thisWeek);
 
-export default function ThisWeekPage() {
+export default async function EventsPage() {
+  const { spots } = await getPhotos();
+
   return (
     <>
-      <PageIntro title={pages.thisWeek.heading} aside={<SubscribeBar />}>
-        Fridays, events, and announcements for the next few weeks.
-      </PageIntro>
-      <Feed />
+      <PageHead title={pages.thisWeek.heading} photo={spots["events-top"]} art="camp" />
+      <PageBody>
+        <Feed />
+        <MonthCalendar />
+        <Part title="On your phone">
+          <p>Add our calendar once, and new events show up on their own.</p>
+          <SubscribeLinks />
+        </Part>
+      </PageBody>
     </>
   );
 }
 
 /**
- * The whole feed, rendered ahead of time and refreshed every few
+ * Heads-ups and events, rendered ahead of time and refreshed every few
  * minutes. The browser hides anything that ends between refreshes, so the
  * page never waits on the server.
  */
@@ -42,160 +44,41 @@ async function Feed() {
   cacheLife("feed");
 
   const now = new Date();
-  const [gatherings, events, announcements, standingNotes] = await Promise.all([
-    getSchedule(),
-    getEvents(),
-    getAnnouncements(),
-    getStandingNotes(),
-  ]);
-  const groups = groupAgenda(upcomingItems({ gatherings, events, now }), now);
+  const [events, announcements] = await Promise.all([getEvents(), getAnnouncements()]);
   const posts = liveAnnouncements(announcements, now);
-  const today = todayInLA(now);
-  const headsUp = posts.length + standingNotes.length > 0;
+  const items = upcomingItems({ gatherings: [], events, now, days: EVENT_DAYS });
 
-  // Heads up sits beside the agenda on desktop, then runs across above it
-  // from xl up, where the agenda's groups become columns.
   return (
-    <div id={FEED_ID} className="pb-16 lg:pb-24">
-      <div
-        className={`page-x mt-8 grid gap-14 lg:mt-12 xl:gap-16 ${headsUp ? "lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-12 xl:grid-cols-1" : "max-w-4xl xl:max-w-(--frame)"}`}
-      >
-        {headsUp && <HeadsUp posts={posts} notes={standingNotes} />}
-        <Agenda groups={groups} today={today} />
+    <div id={FEED_ID} className="contents">
+      {posts.length > 0 && (
+        <div data-box suppressHydrationWarning>
+          <Part title="Heads up">
+            <ul className="grid gap-8">
+              {posts.map((post) => (
+                <li key={post.id} data-item data-until={Date.parse(post.expiresAt)} suppressHydrationWarning>
+                  <Notice post={post} />
+                </li>
+              ))}
+            </ul>
+          </Part>
+        </div>
+      )}
+
+      <div data-scope>
+        <Part title="Events">
+          <ol className="grid gap-7">
+            {items.map((item) => (
+              <EventRow key={item.key} item={item} today={todayInLA(now)} />
+            ))}
+          </ol>
+          <p data-empty hidden={items.length > 0} suppressHydrationWarning>
+            Nothing extra right now. See you Friday.
+          </p>
+        </Part>
       </div>
 
       <InlineScript html={inlineCall(refreshFeed)} />
       <FeedGuard />
     </div>
-  );
-}
-
-/**
- * Live posts first, then the standing notes. The notes never expire, so
- * the section stays even after the last post ends.
- */
-function HeadsUp({ posts, notes }: { posts: Announcement[]; notes: StandingNote[] }) {
-  const card = "w-[85%] max-w-[22rem] shrink-0 snap-start lg:w-auto lg:max-w-none";
-
-  return (
-    <section aria-labelledby="heads-up-title" className="min-w-0 lg:col-start-2 lg:row-start-1 xl:col-start-1">
-      <h2 id="heads-up-title" className="text-eyebrow text-accent-ink uppercase">
-        Heads up
-      </h2>
-      {/*
-       * A swipeable row on phones, with the next card peeking in. A column
-       * on desktop. From xl up, one row across that scrolls only when the
-       * notes can't fit.
-       */}
-      <ul
-        tabIndex={0}
-        aria-labelledby="heads-up-title"
-        className="-mx-(--gutter) mt-4 flex snap-x snap-mandatory scroll-px-(--gutter) gap-3 overflow-x-auto px-(--gutter) pb-1 [scrollbar-width:none] sm:gap-4 lg:mx-0 lg:snap-none lg:flex-col lg:overflow-visible lg:px-0 xl:-mx-(--gutter) xl:grid xl:auto-cols-[minmax(15rem,1fr)] xl:grid-flow-col xl:gap-(--grid-gap) xl:overflow-x-auto xl:px-(--gutter) xl:pb-3 xl:[scrollbar-width:thin] [&::-webkit-scrollbar]:hidden"
-      >
-        {posts.map((post, index) => (
-          <li key={post.id} data-item data-until={Date.parse(post.expiresAt)} suppressHydrationWarning className={card}>
-            {/* The first photo is the biggest thing on a phone's first screen. */}
-            <AnnouncementCard post={post} eager={index === 0} />
-          </li>
-        ))}
-        {notes.map((note, index) => (
-          <li key={note.id} className={card}>
-            <AnnouncementCard post={note} eager={posts.length === 0 && index === 0} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-const groupCaption: Record<AgendaGroup["id"], (group: AgendaGroup, today: IsoDate) => string> = {
-  "this-week": ({ through }, today) => (through === today ? "Today" : `Through ${formatWeekdayDate(through ?? today, today)}`),
-  "next-week": ({ from, through }) => formatDateRange(from, through ?? from),
-  "coming-up": () => "Special events",
-};
-
-function Agenda({ groups, today }: { groups: AgendaGroup[]; today: IsoDate }) {
-  return (
-    <div
-      data-scope
-      // The top of each day's date sticks as its cards scroll by, below the
-      // top bar on desktop.
-      className="flex min-w-0 flex-col gap-14 [--stick:calc(1rem_+_env(safe-area-inset-top))] lg:col-start-1 lg:row-start-1 lg:gap-16 lg:[--stick:5.75rem] xl:row-start-2"
-    >
-      {/*
-       * From xl up the groups sit side by side, This week to Coming up.
-       * When one runs out (or there are only two), the rest share the row.
-       */}
-      <div className="contents xl:grid xl:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] xl:gap-(--grid-gap)">
-        {groups.map((group) => (
-          <section
-            key={group.id}
-            aria-labelledby={`${group.id}-title`}
-            data-box
-            suppressHydrationWarning
-            // Two wide columns would stretch the cards, so a group stops at 48rem.
-            className="min-w-0 xl:max-w-3xl"
-          >
-            <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h2 id={`${group.id}-title`} className="font-display text-h2">
-                {group.title}
-              </h2>
-              <p className="text-small font-medium text-muted">{groupCaption[group.id](group, today)}</p>
-            </header>
-            <ol className="mt-6 flex flex-col gap-8 lg:mt-8 lg:gap-10">
-              {group.days.map((day) => (
-                <AgendaDay key={day.date} day={day} today={today} />
-              ))}
-            </ol>
-          </section>
-        ))}
-      </div>
-
-      <EmptyState hidden={groups.length > 0}>
-        <EmptyCopy title="Nothing extra this week">
-          See you Friday. New events show up here first, and on Instagram too.
-        </EmptyCopy>
-        <InstagramButton />
-      </EmptyState>
-
-      <FirstTimeBand />
-
-      {/* From xl up, the page's header has these links instead. */}
-      <SubscribeCard className="xl:hidden" />
-    </div>
-  );
-}
-
-/** Shows only when nothing is left in the agenda. */
-function EmptyState({ hidden, children }: { hidden: boolean; children: ReactNode }) {
-  return (
-    <div
-      data-empty
-      hidden={hidden}
-      suppressHydrationWarning
-      className="flex flex-col items-center gap-5 rounded-card border border-dashed border-line-strong px-6 py-12 text-center"
-    >
-      {children}
-    </div>
-  );
-}
-
-function EmptyCopy({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="max-w-sm">
-      <p className="font-display text-h3 font-bold text-balance">{title}</p>
-      <p className="mt-2 text-small text-pretty text-muted">{children}</p>
-    </div>
-  );
-}
-
-function InstagramButton() {
-  const instagram = site.socials.find((social) => social.kind === "instagram");
-  if (!instagram) return null;
-  return (
-    <a href={instagram.href} className={buttonClasses({ variant: "secondary" })}>
-      <SocialIcon kind="instagram" />
-      Follow on Instagram
-    </a>
   );
 }

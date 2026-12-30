@@ -42,9 +42,9 @@ export const TEMPLATES: PostTemplate[] = [
     label: "Special event",
     values: {
       title: "Something special this Friday",
-      body: "Bring a friend. The details are on This Week.",
+      body: "Bring a friend. The details are on Events.",
       linkUrl: "/this-week",
-      linkLabel: "See This Week",
+      linkLabel: "See events",
       tone: "info",
       pinned: true,
     },

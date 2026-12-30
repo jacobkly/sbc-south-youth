@@ -115,7 +115,7 @@ function firstProblem<Key extends string>(errors: Partial<Record<Key, string>>, 
 }
 
 /**
- * A heads-up as it shows on This Week and Home, with its own photo if it
+ * A heads-up as it shows on Events and Home, with its own photo if it
  * has one, or else the photo of an event it links to.
  */
 export function previewPost(values: PostValues, events: SiteEvent[], photo?: Photo): PostPreview {
@@ -139,7 +139,7 @@ export function previewPost(values: PostValues, events: SiteEvent[], photo?: Pho
 }
 
 /**
- * An event as it shows on This Week and its page. A draft's page follows
+ * An event as it shows on Events and its page. A draft's page follows
  * its title, and a published one's stays put.
  */
 export function previewEvent(

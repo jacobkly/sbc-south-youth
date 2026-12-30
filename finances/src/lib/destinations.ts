@@ -33,6 +33,7 @@ const PORTAL_SECTIONS: { label: string; roles: AppRole[] }[] = [
   { label: "Photos", roles: ["site_editor"] },
   { label: "Attendance", roles: ["attendance", "finance_viewer"] },
   { label: "Messages", roles: ["site_messages"] },
+  { label: "Sign-ups", roles: ["owner"] },
   { label: "Email", roles: ["owner"] },
   { label: "People", roles: ["owner"] },
   { label: "Activity", roles: ["finance_viewer", "site_editor", "site_messages"] },

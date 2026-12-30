@@ -1,6 +1,6 @@
 export type NavTarget = {
   href: string;
-  /** Other sections that light up this item, like event pages for This Week. */
+  /** Other sections that light up this item, like event pages for Events. */
   also?: readonly string[];
 };
 

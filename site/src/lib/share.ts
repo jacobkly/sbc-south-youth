@@ -19,11 +19,11 @@ export function shareAlt({ title, heading }: { title: string; heading: string })
  */
 export function titleSize(title: string): number {
   const length = title.length;
-  if (length <= 14) return 136;
-  if (length <= 24) return 116;
-  if (length <= 36) return 96;
-  if (length <= 52) return 80;
-  return 64;
+  if (length <= 14) return 108;
+  if (length <= 24) return 88;
+  if (length <= 36) return 72;
+  if (length <= 52) return 60;
+  return 50;
 }
 
 /** The font file in a Google Fonts stylesheet, if it's one the renderer reads (TTF or OTF, not WOFF2). */

@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(49);
+select plan(52);
 
 select tables_are(
   'public',
@@ -17,7 +17,7 @@ select tables_are(
 
 select tables_are(
   'site',
-  array['posts', 'events', 'messages', 'form_rate_limits', 'photos'],
+  array['posts', 'events', 'messages', 'form_rate_limits', 'photos', 'event_signups', 'registrations', 'nights_off'],
   'site has only the known tables (add new ones here once they have RLS and tests)'
 );
 
@@ -109,7 +109,8 @@ select set_eq(
     'message_assignees',
     'remove_photo',
     'photo_uploads_open',
-    'photos_with_files_left'
+    'photos_with_files_left',
+    'set_registration_status'
   ],
   'signed-in users can call only the app''s RPCs (helpers and trigger functions stay private)'
 );
@@ -240,6 +241,14 @@ insert into storage.objects (bucket_id, name, metadata) values
 insert into site.photos (id, alt, width, height)
 values ('00000000-0000-4000-8000-00000000a504', 'A test photo', 1600, 1067);
 
+insert into site.event_signups (event_id, spots) values ('00000000-0000-4000-8000-00000000a502', 10);
+
+insert into site.registrations (id, event_id, first_name, last_name, phone, is_minor, emergency_name, emergency_phone)
+values (
+  '00000000-0000-4000-8000-00000000a506', '00000000-0000-4000-8000-00000000a502', 'Test', 'Student', '555-555-0101',
+  false, 'Test Contact', '555-555-0102'
+);
+
 select ok(
   exists (select 1 from public.app_settings)
   and exists (select 1 from public.payees where id = '00000000-0000-4000-8000-00000000b001')
@@ -263,6 +272,9 @@ select ok(
   and exists (select 1 from site.messages where id = '00000000-0000-4000-8000-00000000a503')
   and exists (select 1 from site.form_rate_limits)
   and exists (select 1 from site.photos where id = '00000000-0000-4000-8000-00000000a504')
+  and exists (select 1 from site.event_signups where event_id = '00000000-0000-4000-8000-00000000a502')
+  and exists (select 1 from site.registrations where id = '00000000-0000-4000-8000-00000000a506')
+  and exists (select 1 from site.nights_off)
   and exists (select 1 from storage.objects where bucket_id = 'receipts'),
   'every table has a row for the deactivated admin to be refused'
 );

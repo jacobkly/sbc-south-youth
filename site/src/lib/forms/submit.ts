@@ -1,10 +1,9 @@
 import "server-only";
-import { createHmac } from "node:crypto";
 import { failures } from "@/content/forms";
-import type { FormEnv } from "@/lib/env";
 import type { MessageSave, MessageSaved } from "@/lib/supabase/admin";
-import { looksAutomated, TURNSTILE_FIELD } from "./guard";
+import { looksAutomated } from "./guard";
 import { checkMessage, type FieldErrors, messageKinds, type MessageKind, readMessageInput } from "./schemas";
+import { checkSender, type SenderDeps } from "./sender";
 
 /**
  * What happens when someone sends a message form. Nothing here talks to
@@ -19,32 +18,12 @@ export type SubmitResult =
 
 export type SaveInput = MessageSave;
 
-const NOT_SET_UP = "Set TURNSTILE_SECRET_KEY and FORM_IP_SALT before the forms can save messages.";
-
 /** Everything handleMessage() talks to, so tests can swap in fakes. */
-export type SubmitDeps = {
-  /** Read on each send, so a missing setting stops only the forms. */
-  env: () => FormEnv;
-  /** The sender's address, as the host saw it. */
-  ip: string | null;
-  verify: (token: string | null, ip: string | null, secret: string) => Promise<boolean>;
+export type SubmitDeps = SenderDeps & {
   save: (input: SaveInput) => Promise<MessageSaved>;
   /** Sends the alert the save just queued, once the person has their answer. */
   sendAlerts: () => void;
-  /** Puts an error on the owners' error log, so a message that didn't save never goes unnoticed. */
-  report: (source: string, error: unknown) => void;
 };
-
-/**
- * Keys the sender's address into a hash, so the hourly limit can count
- * their messages without the address ever being stored. An unknown
- * address shares one count, which only ever limits sooner.
- */
-function hashAddress(ip: string | null, salt: string): string {
-  return createHmac("sha256", salt)
-    .update(ip ?? "unknown")
-    .digest("hex");
-}
 
 /**
  * Checks and saves a message. Anyone can send anything here, so it checks
@@ -63,23 +42,9 @@ export async function handleMessage(kind: MessageKind, data: FormData, deps: Sub
   const firstName = payload.name.split(/\s+/)[0];
   if (looksAutomated(data)) return { status: "sent", firstName };
 
-  let env: FormEnv;
-  try {
-    env = deps.env();
-  } catch (error) {
-    deps.report("Message forms", error);
-    return { status: "failed", message: failures.notSetUp };
-  }
-  const { turnstileSecret, ipSalt } = env;
-  if (!turnstileSecret || !ipSalt) {
-    deps.report("Message forms", new Error(NOT_SET_UP));
-    return { status: "failed", message: failures.notSetUp };
-  }
-
-  const token = data.get(TURNSTILE_FIELD);
-  if (!(await deps.verify(typeof token === "string" ? token : null, deps.ip, turnstileSecret))) {
-    return { status: "failed", message: failures.notChecked };
-  }
+  const sender = await checkSender(data, deps);
+  if (!sender.ok) return { status: "failed", message: sender.message };
+  const { env, ipHash } = sender;
 
   let saved: MessageSaved;
   try {
@@ -87,7 +52,7 @@ export async function handleMessage(kind: MessageKind, data: FormData, deps: Sub
       // A takedown request comes through the Contact form, and is filed as one.
       kind: reason ?? form,
       payload,
-      ipHash: hashAddress(deps.ip, ipSalt),
+      ipHash,
       env: env.appEnv,
       alertTo: env.alertTo,
     });

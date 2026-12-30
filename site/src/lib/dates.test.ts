@@ -8,6 +8,7 @@ import {
   formatDayLabel,
   formatTime,
   formatLongDate,
+  formatMonthDay,
   formatWeekdayDate,
   isIsoDate,
   laDateOf,
@@ -196,6 +197,12 @@ describe("labels", () => {
   it("formats the time of an instant in LA time", () => {
     expect(formatTime("2026-09-26T06:30:00Z")).toBe("11:30 PM");
     expect(formatTime("2026-10-01T02:00:00Z")).toBe("7:00 PM");
+  });
+});
+
+describe("formatMonthDay", () => {
+  it("spells out the month and leaves the year off", () => {
+    expect(formatMonthDay("2027-02-14")).toBe("February 14");
   });
 });
 

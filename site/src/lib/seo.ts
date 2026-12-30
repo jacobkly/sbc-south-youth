@@ -2,25 +2,15 @@ import type { MetadataRoute } from "next";
 import { pages } from "@/content/pages";
 import { site } from "@/content/site";
 import type { SiteEvent, WeeklyGathering } from "./content/types";
-import { COMING_SOON_PATH, isGated } from "./launch-gate";
-
-type BuildEnv = Parameters<typeof isGated>[0];
+import { isIndexable } from "./indexing";
 
 /**
- * Only the live production site gets indexed. Previews, local builds,
- * and the site behind the launch gate ask search engines to stay out,
- * so they never index a copy or a page of "coming soon".
+ * Crawling stays open either way. A crawler has to load a page to see its
+ * noindex, and apps that show link previews obey robots.txt too.
  */
-export function isIndexable(env: BuildEnv): boolean {
-  return env.VERCEL === "1" && env.VERCEL_ENV === "production" && !isGated(env);
-}
-
-export function robotsFor(env: BuildEnv): MetadataRoute.Robots {
-  if (!isIndexable(env)) return { rules: { userAgent: "*", disallow: "/" } };
-  return {
-    rules: { userAgent: "*", allow: "/", disallow: COMING_SOON_PATH },
-    sitemap: new URL("/sitemap.xml", site.url).toString(),
-  };
+export function robotsFor(env: Record<string, string | undefined>): MetadataRoute.Robots {
+  const rules = { userAgent: "*", allow: "/" };
+  return isIndexable(env) ? { rules, sitemap: new URL("/sitemap.xml", site.url).toString() } : { rules };
 }
 
 /** Every page, home first. */

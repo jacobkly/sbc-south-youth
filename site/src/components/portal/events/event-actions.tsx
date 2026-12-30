@@ -19,7 +19,7 @@ const CONFIRMS = {
   cancel: {
     title: "Cancel this event?",
     description:
-      "It comes off This Week and Home. Its page stays up with a Cancelled banner, so a shared link still " +
+      "It comes off Events and Home. Its page stays up with a Cancelled banner, so a shared link still " +
       "explains, and subscribed calendars mark it cancelled the next time they check.",
     confirm: "Cancel event",
     working: "Cancelling…",
@@ -123,7 +123,7 @@ export function EventActions({
           {state === "draft"
             ? "A draft was never on the site, so deleting it leaves nothing behind."
             : state === "cancelled"
-              ? "Putting it back on brings it back to This Week and takes the banner off. Calendars catch up too."
+              ? "Putting it back on brings it back to Events and takes the banner off. Calendars catch up too."
               : "Cancelling keeps its page up with a banner and tells calendars. You can put it back on later."}
         </p>
         {state === "cancelled" ? (

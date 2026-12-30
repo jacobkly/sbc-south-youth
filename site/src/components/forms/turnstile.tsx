@@ -86,7 +86,7 @@ export function Turnstile({ action, ref }: { action: string; ref: Ref<TurnstileH
         const id = api.render(element, {
           sitekey: siteKey,
           action,
-          theme: "auto",
+          theme: "dark",
           size: "flexible",
           appearance: "interaction-only",
           "response-field": false,

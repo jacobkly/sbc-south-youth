@@ -1,0 +1,306 @@
+/*
+ * Home. Sizes are in hundredths of the page width (cqw), so the ribbon's
+ * pieces and the type grow together. The ribbon is on the right down to
+ * Sunday, on the left to the big event, then on the right to the footer.
+ */
+.hero {
+  --mark: 44cqw;
+  --mark-top: 6.5rem;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100svh;
+  padding: 0 var(--gutter) 5.5rem;
+}
+
+.hero .heroPhoto,
+.bigEvent .fill,
+.end .fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.heroPhoto img {
+  object-position: 50% 30%;
+  animation: settle 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-timeline: auto;
+}
+
+@keyframes settle {
+  from {
+    scale: 1.08;
+  }
+}
+
+.heroPhoto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0b0b0f99, transparent 25%, transparent 40%, #0b0b0fcc 80%, var(--bg));
+}
+
+.hero .mark {
+  top: var(--mark-top);
+}
+
+/* Starts where the mark's tail ends. */
+.hero .heroBand {
+  --from: calc(var(--mark-top) + var(--mark) * 363 / 334 - 3px);
+  top: var(--from);
+  height: calc(100% - var(--from) + 3px);
+}
+
+.hero h1 {
+  position: relative;
+  max-width: 6ch;
+  font-size: 13cqw;
+  line-height: 0.98;
+}
+
+.heroGo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  font-weight: 500;
+}
+
+.friday {
+  position: relative;
+  padding: 14cqw 34cqw 14cqw var(--gutter);
+}
+
+.friday h2 {
+  font-size: clamp(1.625rem, 4.4cqw, 6.5rem);
+  line-height: 1.12;
+}
+
+.friday p {
+  margin-top: 1.5rem;
+  color: var(--text-muted);
+  font-size: 1.15em;
+}
+
+.sunday {
+  position: relative;
+  padding-top: 34cqw;
+}
+
+.sunday .toSunday {
+  top: -1px;
+}
+
+.sundayPhoto {
+  aspect-ratio: 4 / 3;
+}
+
+.sundayText {
+  position: relative;
+  padding: 2.5rem var(--gutter) 4rem 14cqw;
+}
+
+.sundayText h2 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.75rem, 3cqw, 4.5rem);
+  line-height: 1.08;
+}
+
+.sundayText p {
+  max-width: 30ch;
+}
+
+.sundayText address {
+  margin: 1.25rem 0 0.5rem;
+  font-style: normal;
+  color: var(--text-muted);
+}
+
+.dates {
+  position: relative;
+  padding: 3rem var(--gutter) 5.5rem 14cqw;
+}
+
+.news {
+  display: grid;
+  gap: 2rem;
+  margin-bottom: 4rem;
+}
+
+/* The next big event: whatever the portal has featured. */
+.bigEvent {
+  position: relative;
+  isolation: isolate;
+  min-height: 178cqw;
+  padding: 5rem var(--gutter) 56cqw 14cqw;
+}
+
+.bigEvent .fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--bg), #0b0b0f66 30%, transparent 60%);
+}
+
+.bigEvent .band,
+.noEvent .band {
+  --down: calc(46cqw - 1px);
+}
+
+.bigEvent h2 {
+  font-size: clamp(2.5rem, 8.4cqw, 12rem);
+  line-height: 0.96;
+  overflow-wrap: break-word;
+}
+
+.bigEvent .when {
+  margin-top: 1rem;
+  font-size: 1.35em;
+  font-weight: 600;
+}
+
+.bigEvent ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem 1.75rem;
+  margin: 0.75rem 0 1.75rem;
+}
+
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+}
+
+/* With nothing featured, just room for the ribbon to cross. */
+.noEvent {
+  position: relative;
+  height: 46cqw;
+}
+
+.bigEvent .atBottom,
+.noEvent .atBottom,
+.end .atBottom {
+  bottom: -1px;
+}
+
+.believe {
+  position: relative;
+  padding: 18cqw 16cqw 18cqw var(--gutter);
+}
+
+.believe h2 {
+  max-width: 8ch;
+  font-size: clamp(2.5rem, 8.4cqw, 12rem);
+  line-height: 0.98;
+}
+
+.believe p {
+  max-width: 36ch;
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.2em;
+}
+
+.end {
+  position: relative;
+  isolation: isolate;
+  height: 120cqw;
+}
+
+.end .band {
+  --down: calc(40cqw - 1px);
+}
+
+@media (min-width: 768px) {
+  .onlyPhone {
+    display: none;
+  }
+
+  .hero {
+    --mark: 34cqw;
+    --mark-top: max(6rem, calc(100svh - 37cqw - 9rem));
+    padding-bottom: 4.5rem;
+  }
+
+  .hero h1 {
+    font-size: min(10cqw, 24svh);
+  }
+
+  .heroGo {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.75rem;
+    margin-top: 2.25rem;
+  }
+
+  .friday {
+    padding-block: 9cqw 3cqw;
+    padding-right: 28cqw;
+  }
+
+  .sunday {
+    display: grid;
+    grid-template-columns: 62fr 38fr;
+    align-items: end;
+    padding-top: 22cqw;
+  }
+
+  .sundayPhoto {
+    aspect-ratio: 16 / 11;
+  }
+
+  .sundayText {
+    padding: 0 var(--gutter) 0 clamp(2rem, 4cqw, 6rem);
+  }
+
+  .dates {
+    padding: 9cqw var(--gutter) 9cqw 17cqw;
+  }
+
+  .news {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 6cqw;
+    margin-bottom: 7cqw;
+  }
+
+  .bigEvent {
+    min-height: 62cqw;
+    padding: 7cqw var(--gutter) 28cqw 17cqw;
+  }
+
+  .bigEvent .band,
+  .noEvent .band {
+    --down: calc(26cqw - 1px);
+  }
+
+  .bigEvent ul {
+    flex-flow: row wrap;
+  }
+
+  .noEvent {
+    height: 26cqw;
+  }
+
+  .believe {
+    padding: 10cqw 20cqw 10cqw var(--gutter);
+  }
+
+  .end {
+    height: 50cqw;
+  }
+
+  .end .band {
+    --down: calc(24cqw - 1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroPhoto img {
+    animation: none;
+  }
+}

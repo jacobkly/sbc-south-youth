@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SiteDocument, siteViewport } from "@/components/site/site-document";
 import { site } from "@/content/site";
+import { isIndexable } from "@/lib/indexing";
 
 const description =
   "Friday nights at 7:30 PM for high school and college age, at Seattle Bethany Church South in Maple Valley, WA.";
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: "SBC South Youth", template: "%s · SBC South Youth" },
   description,
+  robots: isIndexable(process.env) ? undefined : { index: false, follow: false },
   applicationName: "SBC South Youth",
   openGraph: {
     title: "SBC South Youth",

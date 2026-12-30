@@ -1,17 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Announcement, SiteEvent, WeeklyGathering } from "./content/types";
 import {
-  countdownItems,
   eventItem,
   featuredItems,
-  groupAgenda,
   itemAddress,
   itemDateLabel,
   itemTimeLabel,
+  itemWhenLabel,
   liveAnnouncements,
-  relativeDay,
   upcomingItems,
-  whenLabels,
   type FeedItem,
 } from "./feed";
 
@@ -148,6 +145,14 @@ describe("upcomingItems: events", () => {
   });
 });
 
+describe("a weekly night with a week off", () => {
+  it("leaves out only the dates it skips", () => {
+    const gathering = { ...wednesdayNight, skips: ["2026-10-07"] };
+    const items = upcomingItems({ gatherings: [gathering], events: [], now: at("2026-09-28T12:00:00-07:00"), days: 18 });
+    expect(items.map((item) => item.date)).toEqual(["2026-09-30", "2026-10-14"]);
+  });
+});
+
 describe("featuredItems", () => {
   const now = at("2026-10-07T18:00:00-07:00");
   const retreat = event({
@@ -169,97 +174,15 @@ describe("featuredItems", () => {
     expect(featuredItems([over, underway, retreat], now).map((item) => item.slug)).toEqual(["underway", "retreat"]);
   });
 
-  it("looks as far ahead as the agenda", () => {
-    const tooFar = event({ slug: "too-far", featured: true, startsAt: "2026-12-03T19:00:00-08:00", endsAt: "2026-12-03T21:00:00-08:00" });
-    expect(featuredItems([tooFar, retreat], now).map((item) => item.slug)).toEqual(["retreat"]);
+  it("looks a year ahead, since big events go up months early", () => {
+    const tooFar = event({ slug: "too-far", featured: true, startsAt: "2027-10-09T19:00:00-07:00", endsAt: "2027-10-09T21:00:00-07:00" });
+    const camp = event({ slug: "camp", featured: true, startsAt: "2027-02-18T17:00:00-08:00", endsAt: "2027-02-20T12:00:00-08:00" });
+    expect(featuredItems([tooFar, camp, retreat], now).map((item) => item.slug)).toEqual(["retreat", "camp"]);
   });
 
-  it("skips a cancelled one, so the countdown moves on to the next", () => {
+  it("skips a cancelled one, so Home moves on to the next", () => {
     const cancelled = { ...retreat, slug: "cancelled-retreat", cancelled: { reason: "Not enough signups." } };
     expect(featuredItems([cancelled], now)).toEqual([]);
-  });
-});
-
-describe("countdownItems", () => {
-  const now = at("2026-10-07T18:00:00-07:00");
-  const retreat = event({
-    slug: "retreat",
-    featured: true,
-    startsAt: "2026-10-16T17:00:00-07:00",
-    endsAt: "2026-10-18T12:00:00-07:00",
-  });
-
-  it("counts down to the next weekly night when nothing is featured", () => {
-    const plain = event({ slug: "plain", startsAt: "2026-10-08T19:00:00-07:00", endsAt: "2026-10-08T21:00:00-07:00" });
-    const items = countdownItems({ events: [plain], gatherings: [wednesdayNight], now, spares: 2 });
-    expect(items.map((item) => `${item.slug} ${item.date}`)).toEqual(["weekly-night 2026-10-07", "weekly-night 2026-10-14"]);
-  });
-
-  it("puts featured events before the weekly nights, even later ones", () => {
-    const items = countdownItems({ events: [retreat], gatherings: [wednesdayNight], now, spares: 2 });
-    expect(items.map((item) => `${item.slug} ${item.date}`)).toEqual([
-      "retreat 2026-10-16",
-      "weekly-night 2026-10-07",
-      "weekly-night 2026-10-14",
-    ]);
-  });
-
-  it("sends only a few of each", () => {
-    const worship = event({ slug: "worship", featured: true, startsAt: "2026-10-09T19:00:00-07:00", endsAt: "2026-10-09T21:00:00-07:00" });
-    const items = countdownItems({ events: [retreat, worship], gatherings: [wednesdayNight], now, spares: 1 });
-    expect(items.map((item) => item.slug)).toEqual(["worship", "weekly-night"]);
-  });
-});
-
-describe("relativeDay", () => {
-  // Wednesday, Sep 30, 7–9 PM.
-  const night = upcomingItems({ gatherings: [wednesdayNight], events: [], now: at("2026-09-28T12:00:00-07:00") })[0];
-
-  it("is now from the moment it starts", () => {
-    expect(relativeDay(night, at("2026-09-30T18:59:59-07:00"))).toBe("today");
-    expect(relativeDay(night, at("2026-09-30T19:00:00-07:00"))).toBe("now");
-    expect(relativeDay(night, at("2026-09-30T20:30:00-07:00"))).toBe("now");
-  });
-
-  it("goes by the day in Los Angeles", () => {
-    // 11:30 PM Tuesday in LA is already Wednesday in UTC.
-    expect(relativeDay(night, at("2026-09-29T23:30:00-07:00"))).toBe("tomorrow");
-    expect(relativeDay(night, at("2026-09-30T00:00:00-07:00"))).toBe("today");
-    expect(relativeDay(night, at("2026-09-28T23:59:00-07:00"))).toBe("");
-  });
-
-  it("is now for an event that started days ago and hasn't ended", () => {
-    const retreat = eventItem(
-      event({ startsAt: "2026-10-09T17:00:00-07:00", endsAt: "2026-10-11T12:00:00-07:00" }),
-    );
-    expect(relativeDay(retreat, at("2026-10-10T09:00:00-07:00"))).toBe("now");
-  });
-});
-
-describe("whenLabels", () => {
-  const night = upcomingItems({ gatherings: [wednesdayNight], events: [], now: at("2026-09-28T12:00:00-07:00") })[0];
-
-  it("says tonight for evening plans", () => {
-    expect(whenLabels(night, "2026-09-28")).toEqual({
-      now: "Happening now",
-      today: "Tonight",
-      tomorrow: "Tomorrow night",
-      later: "Wednesday",
-    });
-  });
-
-  it("says today for daytime plans and dates anything a week or more out", () => {
-    const serve = eventItem(event({ startsAt: "2026-10-10T09:00:00-07:00", endsAt: "2026-10-10T12:00:00-07:00" }));
-    expect(whenLabels(serve, "2026-09-29")).toMatchObject({ today: "Today", tomorrow: "Tomorrow", later: "Sat, Oct 10" });
-    expect(whenLabels(serve, "2026-10-04").later).toBe("Saturday");
-    expect(whenLabels(serve, "2026-10-03").later).toBe("Sat, Oct 10");
-  });
-
-  it("never says tonight for an all-day event", () => {
-    const beach = eventItem(
-      event({ allDay: true, startsAt: "2026-10-17T00:00:00-07:00", endsAt: "2026-10-18T00:00:00-07:00" }),
-    );
-    expect(whenLabels(beach, "2026-10-16")).toMatchObject({ today: "Today", tomorrow: "Tomorrow" });
   });
 });
 
@@ -285,63 +208,6 @@ describe("itemAddress", () => {
 
   it("has nothing to give when there's no place", () => {
     expect(itemAddress(eventItem(event(base)), church)).toBeUndefined();
-  });
-});
-
-describe("groupAgenda", () => {
-  // Sunday, Oct 4 through Sunday, Oct 11, 2026.
-  const events = [
-    event({ slug: "sunday-late", startsAt: "2026-10-04T20:00:00-07:00", endsAt: "2026-10-04T23:45:00-07:00" }),
-    event({ slug: "next-sunday", startsAt: "2026-10-11T12:00:00-07:00", endsAt: "2026-10-11T13:00:00-07:00" }),
-    event({ slug: "monday-after", startsAt: "2026-10-12T19:00:00-07:00", endsAt: "2026-10-12T20:00:00-07:00" }),
-  ];
-
-  function agenda(now: Date) {
-    const items = upcomingItems({ gatherings: [wednesdayNight], events, now, days: 13 });
-    return Object.fromEntries(
-      groupAgenda(items, now).map((group) => [group.id, group.days.flatMap((day) => day.items.map((item) => item.key))]),
-    );
-  }
-
-  it("ends the week at Sunday midnight", () => {
-    expect(agenda(at("2026-10-04T23:30:00-07:00"))).toEqual({
-      "this-week": ["sunday-late"],
-      "next-week": ["weekly-night@2026-10-07", "next-sunday"],
-      // Weekly nights would repeat all the way down, so Coming up skips them.
-      "coming-up": ["monday-after"],
-    });
-    expect(agenda(at("2026-10-05T00:00:00-07:00"))).toEqual({
-      "this-week": ["weekly-night@2026-10-07", "next-sunday"],
-      "next-week": ["monday-after", "weekly-night@2026-10-14"],
-    });
-  });
-
-  it("titles the groups and leaves out empty ones", () => {
-    const now = at("2026-10-05T09:00:00-07:00");
-    const groups = groupAgenda(upcomingItems({ gatherings: [wednesdayNight], events: [], now, days: 9 }), now);
-    expect(groups.map((group) => [group.id, group.title, group.from, group.through])).toEqual([
-      ["this-week", "This week", "2026-10-05", "2026-10-11"],
-      ["next-week", "Next week", "2026-10-12", "2026-10-18"],
-    ]);
-    expect(groupAgenda([], now)).toEqual([]);
-  });
-
-  it("groups items by day within a week", () => {
-    const dinner = event({ slug: "dinner", startsAt: "2026-10-07T17:00:00-07:00", endsAt: "2026-10-07T18:30:00-07:00" });
-    const now = at("2026-10-05T09:00:00-07:00");
-    const [thisWeek] = groupAgenda(upcomingItems({ gatherings: [wednesdayNight], events: [dinner], now, days: 6 }), now);
-    expect(thisWeek.days).toHaveLength(1);
-    expect(thisWeek.days[0].date).toBe("2026-10-07");
-    expect(thisWeek.days[0].items.map((item) => item.slug)).toEqual(["dinner", "weekly-night"]);
-  });
-
-  it("puts an event that's already underway under today", () => {
-    const retreat = event({ slug: "retreat", startsAt: "2026-10-02T17:00:00-07:00", endsAt: "2026-10-04T12:00:00-07:00" });
-    const now = at("2026-10-03T10:00:00-07:00");
-    const [thisWeek] = groupAgenda(upcomingItems({ gatherings: [], events: [retreat], now }), now);
-    expect(thisWeek.id).toBe("this-week");
-    expect(thisWeek.days[0].date).toBe("2026-10-03");
-    expect(thisWeek.days[0].items[0].date).toBe("2026-10-02");
   });
 });
 
@@ -392,8 +258,7 @@ describe("itemTimeLabel", () => {
 
 describe("itemDateLabel", () => {
   const today = "2026-10-01";
-  const item = (startsAt: string, endsAt: string, allDay = false) =>
-    upcomingItems({ gatherings: [], events: [event({ startsAt, endsAt, allDay })], now: at("2026-10-01T00:00:00-07:00") })[0];
+  const item = (startsAt: string, endsAt: string, allDay = false) => eventItem(event({ startsAt, endsAt, allDay }));
 
   it("spells out a single day", () => {
     expect(itemDateLabel(item("2026-10-10T09:00:00-07:00", "2026-10-10T12:00:00-07:00"), today)).toBe("Saturday, October 10");
@@ -407,6 +272,35 @@ describe("itemDateLabel", () => {
       "Fri, Oct 9 – Sun, Oct 11",
     );
     expect(itemDateLabel(item("2026-10-16T00:00:00-07:00", "2026-10-19T00:00:00-07:00", true), today)).toBe(
+      "Fri, Oct 16 – Sun, Oct 18",
+    );
+  });
+
+  it("says another year once, unless the days fall in two", () => {
+    expect(itemDateLabel(item("2027-02-05T00:00:00-08:00", "2027-02-08T00:00:00-08:00", true), today)).toBe(
+      "Fri, Feb 5 – Sun, Feb 7, 2027",
+    );
+    expect(itemDateLabel(item("2026-12-31T00:00:00-08:00", "2027-01-02T00:00:00-08:00", true), today)).toBe(
+      "Thu, Dec 31, 2026 – Fri, Jan 1, 2027",
+    );
+  });
+});
+
+describe("itemWhenLabel", () => {
+  const today = "2026-10-01";
+  const item = (startsAt: string, endsAt: string, allDay = false) => eventItem(event({ startsAt, endsAt, allDay }));
+
+  it("adds the time to the day", () => {
+    expect(itemWhenLabel(item("2026-10-10T09:00:00-07:00", "2026-10-10T12:00:00-07:00"), today)).toBe(
+      "Saturday, October 10, 9 AM–12 PM",
+    );
+    expect(itemWhenLabel(item("2026-10-17T00:00:00-07:00", "2026-10-18T00:00:00-07:00", true), today)).toBe(
+      "Saturday, October 17, All day",
+    );
+  });
+
+  it("gives only the dates of whole days in a row", () => {
+    expect(itemWhenLabel(item("2026-10-16T00:00:00-07:00", "2026-10-19T00:00:00-07:00", true), today)).toBe(
       "Fri, Oct 16 – Sun, Oct 18",
     );
   });

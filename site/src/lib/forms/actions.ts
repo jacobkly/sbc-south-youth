@@ -1,21 +1,14 @@
 "use server";
 
-import { headers } from "next/headers";
 import { after } from "next/server";
 import { drainEmails } from "@/lib/email/drain";
 import { readFormEnv } from "@/lib/env";
 import { reportError } from "@/lib/errors/report";
 import { saveMessage } from "@/lib/supabase/admin";
 import type { MessageKind } from "./schemas";
+import { senderAddress } from "./sender";
 import { handleMessage, type SubmitResult } from "./submit";
 import { verifyTurnstile } from "./turnstile";
-
-/** The sender's address. Vercel sets x-real-ip itself, so a sender can't pick their own. */
-async function senderAddress(): Promise<string | null> {
-  const sent = await headers();
-  const forwarded = sent.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return sent.get("x-real-ip")?.trim() || forwarded || null;
-}
 
 /**
  * Sends a message from one of the forms. The database pokes the email

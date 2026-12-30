@@ -1,20 +1,18 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
+import { MARK_CROSS, MARK_RIBBON } from "@/components/site/logo";
 import { home } from "@/content/home";
 import { site } from "@/content/site";
 import { getPhotos } from "@/lib/content/loaders";
-import { placeholderArt } from "./placeholder-art";
 import { SHARE_SIZE, fontFileUrl, titleSize } from "./share";
 
 /**
  * The link preview posters: what shows up when someone shares a page in
- * a group chat. Drawn like the site, near-black with big type and the
- * accent. They're made when the site builds.
+ * a group chat. Drawn like the site, near-black with big type and
+ * the mark. They're made when the site builds.
  */
 
-// The dark theme's colors, from globals.css.
+// The site's colors, from globals.css.
 const colors = { bg: "#0b0b0f", text: "#f5f3ee", muted: "#a7a5a0", accent: "#3db1ff" };
 
 /** A Google font as a TrueType file, or null so the poster falls back to the built-in font. */
@@ -31,29 +29,25 @@ async function googleFont(family: string): Promise<ArrayBuffer | null> {
 }
 
 /**
- * Bricolage at its heaviest display cut, like the site's headlines, and
- * Geist for the small text. Cached, so they download once per build.
+ * Unbounded, like the site's headlines, and Onest for the small text. Cached, so they download once per build.
  */
 async function posterFonts() {
   "use cache";
   cacheLife("max");
   const [display, text] = await Promise.all([
-    googleFont("Bricolage+Grotesque:opsz,wght@96,800"),
-    googleFont("Geist:wght@600"),
+    googleFont("Unbounded:wght@600"),
+    googleFont("Onest:wght@600"),
   ]);
   return [
-    display && { name: "Bricolage", data: display, weight: 800 as const, style: "normal" as const },
-    text && { name: "Geist", data: text, weight: 600 as const, style: "normal" as const },
+    display && { name: "Unbounded", data: display, weight: 600 as const, style: "normal" as const },
+    text && { name: "Onest", data: text, weight: 600 as const, style: "normal" as const },
   ].filter((font) => font !== null);
 }
-
-// A local file that never changes, so it's read once when the module loads.
-const logo = readFileSync(join(process.cwd(), "src/assets/logo.png"), "base64");
 
 /**
  * A photo as a data URL, or null if it can't be fetched, so slow Storage
  * never breaks the build. The renderer reads JPEG and PNG but not WebP, so
- * a photo shrunk to WebP gets the generated art instead, and a JPEG from
+ * a photo shrunk to WebP gets the plain poster instead, and a JPEG from
  * an iPhone shows. Cached, so rebuilding an event's poster doesn't
  * download its photo again.
  */
@@ -79,11 +73,9 @@ export type SharePoster = {
   detail?: string;
   /** A photo behind it all, from sharePhoto. */
   photo?: string | null;
-  /** Picks generated art when there's no photo. Without one, it's the plain poster. */
-  seed?: string;
 };
 
-export async function sharePoster({ eyebrow, title, detail, photo, seed }: SharePoster): Promise<ImageResponse> {
+export async function sharePoster({ eyebrow, title, detail, photo }: SharePoster): Promise<ImageResponse> {
   const size = titleSize(title);
   const fonts = await posterFonts();
 
@@ -99,35 +91,33 @@ export async function sharePoster({ eyebrow, title, detail, photo, seed }: Share
         padding: 72,
         backgroundColor: colors.bg,
         color: colors.text,
-        fontFamily: "Geist",
+        fontFamily: "Onest",
         fontWeight: 600,
       }}
     >
-      <Backdrop photo={photo} seed={seed} />
+      <Backdrop photo={photo} />
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- drawn to a PNG, not a page */}
-          <img src={`data:image/png;base64,${logo}`} width={51} height={56} alt="" />
+          <Mark height={56} color={colors.text} />
           <span style={{ fontSize: 30 }}>{site.name}</span>
         </div>
-        <span style={{ fontSize: 26, color: photo || seed ? "rgba(255,255,255,0.8)" : colors.muted }}>
+        <span style={{ fontSize: 26, color: photo ? "rgba(255,255,255,0.8)" : colors.muted }}>
           {new URL(site.url).host}
         </span>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", maxWidth: 1000 }}>
         {eyebrow && (
-          <span style={{ fontSize: 28, color: colors.accent, textTransform: "uppercase", letterSpacing: 3 }}>{eyebrow}</span>
+          <span style={{ fontSize: 28, color: colors.accent }}>{eyebrow}</span>
         )}
         <span
           style={{
             marginTop: eyebrow ? 18 : 0,
-            fontFamily: "Bricolage",
-            fontWeight: 800,
+            fontFamily: "Unbounded",
             fontSize: size,
-            lineHeight: 0.95,
-            letterSpacing: -0.02 * size,
+            lineHeight: 1.05,
+            letterSpacing: -0.03 * size,
           }}
         >
           {title}
@@ -145,51 +135,38 @@ export const homePosterAlt = `${site.name}: ${home.hero.title}`;
 export async function homePoster(): Promise<ImageResponse> {
   const hero = (await getPhotos()).spots["home-hero"];
   const photo = hero ? await sharePhoto(hero.src) : null;
-  return sharePoster({ title: home.hero.title, detail: site.tagline, photo, seed: "home" });
+  return sharePoster({ title: home.hero.title, detail: site.tagline, photo });
 }
 
-/** A photo or generated art under a dark fade, or the accent glow and ring on the plain poster. */
-function Backdrop({ photo, seed }: { photo?: string | null; seed?: string }) {
+/** The church's mark. */
+function Mark({ height, color }: { height: number; color: string }) {
+  return (
+    <svg viewBox="0 0 334 363" width={(height * 334) / 363} height={height} fill={color}>
+      <path d={MARK_RIBBON} />
+      <path d={MARK_CROSS} />
+    </svg>
+  );
+}
+
+/** A photo under a dark fade, or the mark running off the plain poster. */
+function Backdrop({ photo }: { photo?: string | null }) {
   const fill = { position: "absolute", top: 0, left: 0, width: SHARE_SIZE.width, height: SHARE_SIZE.height } as const;
 
-  if (photo || seed) {
-    const art = placeholderArt(seed ?? "");
+  if (!photo) {
     return (
-      <div style={{ ...fill, display: "flex" }}>
-        {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element -- drawn to a PNG, not a page
-          <img src={photo} alt="" style={{ ...fill, objectFit: "cover" }} />
-        ) : (
-          <div style={{ ...fill, backgroundColor: art.base, backgroundImage: art.backgroundImage }} />
-        )}
-        <div
-          style={{
-            ...fill,
-            backgroundImage:
-              "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.35) 100%)",
-          }}
-        />
+      <div style={{ position: "absolute", top: 90, right: -150, display: "flex", opacity: 0.22 }}>
+        <Mark height={760} color={colors.accent} />
       </div>
     );
   }
-
   return (
     <div style={{ ...fill, display: "flex" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- drawn to a PNG, not a page */}
+      <img src={photo} alt="" style={{ ...fill, objectFit: "cover" }} />
       <div
         style={{
           ...fill,
-          backgroundImage: "radial-gradient(circle at 100% 0%, rgba(61,177,255,0.3) 0%, rgba(61,177,255,0) 55%)",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: -330,
-          right: -260,
-          width: 760,
-          height: 760,
-          borderRadius: 380,
-          border: "2px solid rgba(61,177,255,0.35)",
+          backgroundImage: "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.35) 100%)",
         }}
       />
     </div>

@@ -1,43 +1,60 @@
+import type { StaticImageData } from "next/image";
+import camp from "@/assets/art/camp.webp";
+import campSmall from "@/assets/art/camp-sm.webp";
+import court from "@/assets/art/court.webp";
+import courtSmall from "@/assets/art/court-sm.webp";
+import room from "@/assets/art/room.webp";
+import roomSmall from "@/assets/art/room-sm.webp";
+import sunday from "@/assets/art/sunday.webp";
+import sundaySmall from "@/assets/art/sunday-sm.webp";
 import type { Photo as PhotoData } from "@/lib/content/types";
-import { PlaceholderArt } from "./placeholder-art";
+import s from "./photo.module.css";
 
-/**
- * A photo that fills its parent, or generated art when there isn't one.
- * The parent sets the size and needs `relative`.
- */
+/** Drawn scenes that hold a photo's place until the portal has a real one. */
+const ART = {
+  room: [room, roomSmall],
+  sunday: [sunday, sundaySmall],
+  camp: [camp, campSmall],
+  court: [court, courtSmall],
+} satisfies Record<string, [StaticImageData, StaticImageData]>;
+
+export type Art = keyof typeof ART;
+
+/** A photo from the portal, or the drawing for its spot. `className` sets the size. */
 export function Photo({
   photo,
-  seed,
-  label,
-  sizes,
+  art,
+  sizes = "100vw",
   eager = false,
   className = "",
 }: {
   photo?: PhotoData;
-  /** Picks the art when there's no photo. */
-  seed: string;
-  /** A big word on the art. Leave it out when text sits on top. */
-  label?: string;
-  sizes: string;
+  art: Art;
+  sizes?: string;
   /** For the image above the fold that's likely the largest paint. */
   eager?: boolean;
   className?: string;
 }) {
-  if (!photo) return <PlaceholderArt seed={seed} label={label} className={className} />;
+  const [large, small] = ART[art];
+  const source = photo ?? {
+    src: large.src,
+    srcSet: `${small.src} ${small.width}w, ${large.src} ${large.width}w`,
+    alt: "",
+  };
 
   return (
-    // The portal already made a phone size and a large size, so the browser
-    // picks one from Storage and nothing goes through the image optimizer.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={photo.src}
-      srcSet={photo.srcSet}
-      sizes={sizes}
-      alt={photo.alt}
-      loading={eager ? "eager" : "lazy"}
-      fetchPriority={eager ? "high" : undefined}
-      decoding="async"
-      className={`absolute inset-0 size-full object-cover ${className}`}
-    />
+    <div className={`${s.photo} ${className}`}>
+      {/* Every photo already comes in a phone size and a large one, so nothing goes through the image optimizer. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={source.src}
+        srcSet={source.srcSet}
+        sizes={sizes}
+        alt={source.alt}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : undefined}
+        decoding="async"
+      />
+    </div>
   );
 }

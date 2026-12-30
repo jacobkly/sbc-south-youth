@@ -1,7 +1,6 @@
 import type { Announcement, Photo, SiteEvent, WeeklyGathering } from "./content/types";
 import {
   addDays,
-  daysBetween,
   formatLongDate,
   formatWeekdayDate,
   laDateOf,
@@ -15,7 +14,7 @@ import { formatClock, formatClockRange, weekdayName } from "./schedule";
 
 /**
  * What's coming up: each weekly night's next dates merged with one-off
- * events, grouped by week, plus the announcements that are live. Every
+ * events, plus the announcements that are live. Every
  * function takes `now`, so pages can cache the result and tests can pin
  * the clock.
  */
@@ -50,6 +49,7 @@ function gatheringNights(gathering: WeeklyGathering, from: IsoDate, through: Iso
   const nights: FeedItem[] = [];
   const offset = (gathering.weekday - weekdayOf(from) + 7) % 7;
   for (let date = addDays(from, offset); date <= through; date = addDays(date, 7)) {
+    if (gathering.skips?.includes(date)) continue;
     nights.push({
       kind: "gathering",
       key: `${gathering.slug}@${date}`,
@@ -114,60 +114,12 @@ export function upcomingItems({
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt) || a.title.localeCompare(b.title));
 }
 
-/** Featured events that haven't ended, soonest first, for the home countdown. */
+/** How far ahead Home and Events look for one-off events, in days. Big ones go up months early. */
+export const EVENT_DAYS = 366;
+
+/** Featured events that haven't ended, soonest first. Home shows the first one big. */
 export function featuredItems(events: SiteEvent[], now: Date): FeedItem[] {
-  return upcomingItems({ gatherings: [], events: events.filter((event) => event.featured), now });
-}
-
-/**
- * What the home countdown can show, in order: the next few featured
- * events, then the next few weekly nights, so it counts down to the next
- * Friday when nothing is featured.
- */
-export function countdownItems({
-  events,
-  gatherings,
-  now,
-  spares,
-}: {
-  events: SiteEvent[];
-  gatherings: WeeklyGathering[];
-  now: Date;
-  spares: number;
-}): FeedItem[] {
-  return [
-    ...featuredItems(events, now).slice(0, spares),
-    ...upcomingItems({ gatherings, events: [], now }).slice(0, spares),
-  ];
-}
-
-/**
- * How soon something is: underway, today, tomorrow, or later (""). The
- * feed script works this out again in the browser, since cached pages
- * outlive the day they were made.
- */
-export type RelativeDay = "now" | "today" | "tomorrow" | "";
-
-export function relativeDay(item: FeedItem, now: Date): RelativeDay {
-  if (Date.parse(item.startsAt) <= now.getTime()) return "now";
-  const today = todayInLA(now);
-  if (item.date === today) return "today";
-  return item.date === addDays(today, 1) ? "tomorrow" : "";
-}
-
-/** What to call each `RelativeDay`, like "Tonight" or "Friday". */
-export type WhenLabels = { now: string; today: string; tomorrow: string; later: string };
-
-/** "Tonight" for plans that start at 5 PM or later. A week or more out, the date. */
-export function whenLabels(item: FeedItem, today: IsoDate): WhenLabels {
-  const evening = !item.allDay && laTimeOf(item.startsAt) >= "17:00";
-  return {
-    now: "Happening now",
-    today: evening ? "Tonight" : "Today",
-    tomorrow: evening ? "Tomorrow night" : "Tomorrow",
-    later:
-      daysBetween(today, item.date) < 7 ? weekdayName(weekdayOf(item.date)) : formatWeekdayDate(item.date, today),
-  };
+  return upcomingItems({ gatherings: [], events: events.filter((event) => event.featured), now, days: EVENT_DAYS });
 }
 
 /**
@@ -177,45 +129,6 @@ export function whenLabels(item: FeedItem, today: IsoDate): WhenLabels {
 export function itemAddress(item: FeedItem, churchAddress: string): string | undefined {
   if (item.locationAddress) return item.locationAddress;
   return item.locationName || item.kind === "gathering" ? churchAddress : undefined;
-}
-
-export type AgendaDay = { date: IsoDate; items: FeedItem[] };
-export type AgendaGroup = {
-  id: "this-week" | "next-week" | "coming-up";
-  title: string;
-  /** The span it covers. Coming up has no set end. */
-  from: IsoDate;
-  through: IsoDate | null;
-  days: AgendaDay[];
-};
-
-/**
- * Splits upcoming items into This week (today through Sunday), Next week,
- * and Coming up, each broken into days. Something already underway sits
- * under today. Coming up skips weekly nights, which would otherwise fill
- * it with the same thing every week. Empty groups are left out.
- */
-export function groupAgenda(items: FeedItem[], now: Date): AgendaGroup[] {
-  const today = todayInLA(now);
-  const thisSunday = addDays(today, (7 - weekdayOf(today)) % 7);
-  const nextSunday = addDays(thisSunday, 7);
-  const groups: AgendaGroup[] = [
-    { id: "this-week", title: "This week", from: today, through: thisSunday, days: [] },
-    { id: "next-week", title: "Next week", from: addDays(thisSunday, 1), through: nextSunday, days: [] },
-    { id: "coming-up", title: "Coming up", from: addDays(nextSunday, 1), through: null, days: [] },
-  ];
-
-  for (const item of items) {
-    const date = item.date < today ? today : item.date;
-    const group = groups[date <= thisSunday ? 0 : date <= nextSunday ? 1 : 2];
-    if (group.id === "coming-up" && item.kind === "gathering") continue;
-    const day = group.days.find((entry) => entry.date === date);
-    if (day) day.items.push(item);
-    else group.days.push({ date, items: [item] });
-  }
-
-  for (const group of groups) group.days.sort((a, b) => a.date.localeCompare(b.date));
-  return groups.filter((group) => group.days.length > 0);
 }
 
 const shortDay = (date: IsoDate) => weekdayName(weekdayOf(date)).slice(0, 3);
@@ -229,7 +142,14 @@ function lastDayOf(item: FeedItem): IsoDate {
 export function itemDateLabel(item: FeedItem, today: IsoDate): string {
   const lastDay = lastDayOf(item);
   if (lastDay <= item.date) return formatLongDate(item.date, today);
-  return `${formatWeekdayDate(item.date, today)} – ${formatWeekdayDate(lastDay, today)}`;
+  // The first day needs its year only when the last day falls in another one.
+  return `${formatWeekdayDate(item.date, lastDay)} – ${formatWeekdayDate(lastDay, today)}`;
+}
+
+/** The day and the time together. Whole days in a row need only their dates. */
+export function itemWhenLabel(item: FeedItem, today: IsoDate): string {
+  const date = itemDateLabel(item, today);
+  return item.allDay && lastDayOf(item) > item.date ? date : `${date}, ${itemTimeLabel(item)}`;
 }
 
 /** When it happens, like "7–9 PM", "Fri 5 PM – Sun 12 PM", or "All day". */
