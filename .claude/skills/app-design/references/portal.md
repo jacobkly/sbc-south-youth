@@ -22,6 +22,12 @@ When finances changes one of these, bring the change over:
 - The staging banner and `assertWritable()`.
 - `LoadError`, for a section that couldn't load.
 
+## Width
+
+- `<main>` is `max-w-[clamp(80rem,50vw,100rem)]`, narrower than finances', since most portal screens hold only a few rows.
+- A form with something worth seeing beside it, like the event editor and its preview, puts the two side by side once there's room. On a phone the preview is a tab.
+- The button that closes search is as tall as the search field beside it.
+
 ## Navigation
 
 The portal has more places than tabs, and most people see only a few, so the tabs come from the person's roles. `navFor(roles)` in `site/src/lib/portal/nav-items.ts` decides all of it, and `nav-items.test.ts` checks each role.
@@ -59,9 +65,9 @@ All in `site/src/components/portal`:
 
 | Screen | Leads with |
 | --- | --- |
-| Home | Trouble, if there is any, then what's waiting. Numbers come after |
+| Home | Trouble, if there is any, then what's waiting and what's coming up. Numbers come after |
 | Events | What's coming up, then drafts, then past |
-| Event editor | The first field. Preview is one tap away and never pushes the form down |
+| Event editor | The first field. The preview sits beside it on a wide screen and one tap away on a phone, and never pushes the form down. Sign-up questions show only once "People need to sign up" is on |
 | Messages | Who wrote, what about, and how long ago. New ones have a dot |
 | One message | The message in large, readable text, then the actions and who has it |
 | Forms | Spots taken, then the people |

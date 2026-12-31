@@ -65,7 +65,7 @@ npx supabase db push --remote                # apply them, in order
 npm run db:types                             # regenerate the finances app's database types
 ```
 
-Migrations can land on `dev` or `main`. Push them from the `dev` checkout after it has merged `main`, and before pushing any code that needs them.
+Migrations ship on `main` with the code that needs them. Push them to the hosted project from the `main` checkout, before pushing that code.
 
 The site's heads-ups, events, form messages, and photo records live in a separate `site` schema, and photo files in the public `site-photos` bucket. `[api] schemas` in `supabase/config.toml` exposes it locally. On the hosted project, add `site` under Project Settings → Data API → Exposed schemas too. Anyone without the Site editor role still reads nothing there, and the public site reads only what's live, through functions only the server's secret key can call.
 
@@ -146,7 +146,7 @@ The public site and the portal are one Docker image on the same host as finances
 
 A staging copy must set `APP_ENV=staging`. It shares production's data, so its portal is read-only and sends email only to the owner alert address. Its forms still save, marked as staging tests. Leave the cookie domain unset there, so staging keeps its own sign-in, and keep the copy private. Its portal's hostname starts with `portal-`: the site treats any host like that as a portal, and links `portal-staging.sbcsouthyouth.com` to `staging.sbcsouthyouth.com`.
 
-Site changes go to `dev` first. Finances changes go to `main`, and `dev` merges `main` afterward.
+Work happens on a branch from `main` and merges back once it's checked.
 
 ## License
 
