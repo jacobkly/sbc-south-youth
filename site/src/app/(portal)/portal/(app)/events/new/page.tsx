@@ -7,6 +7,7 @@ import { todayInLA } from "@/lib/dates";
 import { readPortalEnv } from "@/lib/env";
 import { publicSiteUrl } from "@/lib/host";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
+import { pickedDays } from "@/lib/portal/calendar/nights";
 import { loadNightsOff } from "@/lib/portal/calendar/queries";
 import { loadEvent, loadOtherFeatured } from "@/lib/portal/events/queries";
 import { copyValues, formValues } from "@/lib/portal/events/save";
@@ -25,10 +26,13 @@ export default async function NewEventPage({ searchParams }: PageProps<"/portal/
   if (!me || !hasRole(me.roles, "site_editor")) notFound();
 
   // A new one like another starts from its words, place, and times.
-  const { from } = await searchParams;
+  const { from, on, through } = await searchParams;
   const source = typeof from === "string" ? await loadEvent(from) : null;
 
   const now = new Date();
+  // The calendar sends the days that were picked there.
+  const days = pickedDays(on, through, todayInLA(now));
+  const blank = source ? copyValues(source) : formValues(null);
   const [nightsOff, otherFeatured, signUps] = await Promise.all([
     loadNightsOff(todayInLA(now)),
     loadOtherFeatured(null, now),
@@ -50,7 +54,7 @@ export default async function NewEventPage({ searchParams }: PageProps<"/portal/
 
       <EventForm
         id={null}
-        initial={source ? copyValues(source) : formValues(null)}
+        initial={days ? { ...blank, startDate: days.first, endDate: days.last } : blank}
         photo={null}
         supabaseUrl={supabaseEnv().url}
         state={null}
@@ -60,7 +64,7 @@ export default async function NewEventPage({ searchParams }: PageProps<"/portal/
         signUps={signUps && { values: copySettings(signUps.values), taken: 0 }}
         nowIso={now.toISOString()}
         siteUrl={publicSiteUrl(env.portalUrl)}
-        copied={source !== null}
+        prefilled={source !== null || days !== null}
         // Staging shares production's data, so it doesn't change events.
         readOnly={env.appEnv === "staging"}
       />

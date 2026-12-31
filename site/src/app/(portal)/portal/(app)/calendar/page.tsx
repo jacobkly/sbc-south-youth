@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TriangleAlertIcon } from "lucide-react";
-import { NightList } from "@/components/portal/calendar/night-list";
+import { MonthCalendar } from "@/components/portal/calendar/month-calendar";
 import { EventKinds } from "@/components/portal/events/event-kinds";
 import { SectionHeading } from "@/components/portal/nav/section-heading";
 import { Alert, AlertDescription } from "@/components/portal/ui/alert";
 import { todayInLA } from "@/lib/dates";
 import { readPortalEnv } from "@/lib/env";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
-import { comingMonths } from "@/lib/portal/calendar/nights";
+import { calendarEvents, monthStart } from "@/lib/portal/calendar/nights";
 import { loadNightsOff } from "@/lib/portal/calendar/queries";
 import { loadEvents } from "@/lib/portal/events/queries";
 import { hasRole } from "@/lib/portal/roles";
@@ -23,7 +23,9 @@ export default async function CalendarPage() {
   if (!me || !hasRole(me.roles, "site_editor")) notFound();
 
   const now = new Date();
-  const [off, { current }] = await Promise.all([loadNightsOff(todayInLA(now)), loadEvents(now)]);
+  const today = todayInLA(now);
+  // From the first of the month, since its earlier days show too.
+  const [off, { current, past }] = await Promise.all([loadNightsOff(monthStart(today)), loadEvents(now)]);
   // Staging shares production's data, so it doesn't change the calendar.
   const readOnly = readPortalEnv().appEnv === "staging";
 
@@ -33,7 +35,7 @@ export default async function CalendarPage() {
 
       <div className="space-y-2">
         <EventKinds current="/calendar" />
-        <p className="text-sm text-muted-foreground">Turn off a Friday with no youth. The site’s calendar shows it right away.</p>
+        <p className="text-sm text-muted-foreground">Pick a day, or a first and last day.</p>
       </div>
 
       {readOnly && (
@@ -42,7 +44,7 @@ export default async function CalendarPage() {
           <AlertDescription>This is the staging copy of the portal, so it can&apos;t change the calendar.</AlertDescription>
         </Alert>
       )}
-      <NightList months={comingMonths({ off, events: current, now })} readOnly={readOnly} />
+      <MonthCalendar events={calendarEvents([...current, ...past], today)} off={off} today={today} readOnly={readOnly} />
     </div>
   );
 }

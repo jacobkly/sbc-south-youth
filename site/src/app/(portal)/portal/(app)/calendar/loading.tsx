@@ -10,20 +10,26 @@ export default function CalendarLoading() {
       <SectionHeading quiet />
       <div className="space-y-2">
         <EventKinds current="/calendar" />
-        <p className="text-sm text-muted-foreground">Turn off a Friday with no youth. The site’s calendar shows it right away.</p>
+        <p className="text-sm text-muted-foreground">Pick a day, or a first and last day.</p>
       </div>
-      <Busy label="Loading" className="grid gap-12 space-y-0 @2xl/main:grid-cols-2 @2xl/main:gap-16 @5xl/main:grid-cols-3">
-        {[0, 1, 2].map((month) => (
-          <div key={month} className="space-y-4">
-            <Skeleton className="h-8 w-32" />
-            {[0, 1, 2, 3].map((night) => (
-              <div key={night} className="flex min-h-12 items-center justify-between">
-                <Skeleton className="h-5 w-24" />
-                <Skeleton className="h-6 w-11 rounded-full" />
-              </div>
+      <Busy
+        label="Loading"
+        className="grid grid-cols-[minmax(0,1fr)] gap-10 space-y-0 @5xl/main:grid-cols-[minmax(0,1fr)_21rem] @5xl/main:gap-12"
+      >
+        <div className="space-y-3">
+          <Skeleton className="my-1.5 h-8 w-40" />
+          <div className="grid grid-cols-7 gap-1 pt-7 @2xl/main:gap-1.5">
+            {Array.from({ length: 35 }, (_, day) => (
+              <Skeleton key={day} className="h-14 rounded-lg @2xl/main:h-24" />
             ))}
           </div>
-        ))}
+        </div>
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-6 w-24" />
+          <Skeleton className="h-12" />
+          <Skeleton className="h-11 rounded-full" />
+        </div>
       </Busy>
     </div>
   );

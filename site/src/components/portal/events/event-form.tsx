@@ -92,7 +92,7 @@ export function EventForm({
   signUps: initialSignUps,
   nowIso,
   siteUrl,
-  copied,
+  prefilled,
   readOnly,
 }: {
   /** Null for a new event. */
@@ -116,8 +116,8 @@ export function EventForm({
   nowIso: string;
   /** The public site, for its link and the event's page. */
   siteUrl: string;
-  /** True when it starts from another event's details. */
-  copied: boolean;
+  /** True when it starts with days from the calendar or another event's details. */
+  prefilled: boolean;
   readOnly: boolean;
 }) {
   const router = useRouter();
@@ -281,7 +281,7 @@ export function EventForm({
     setDone(null);
     startingOver.current = true;
     // A copy starts from another event, so a fresh one drops it from the address.
-    if (copied) router.replace("/events/new");
+    if (prefilled) router.replace("/events/new");
   }
 
   if (done) {

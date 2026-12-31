@@ -112,7 +112,7 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
           signUps={signUps}
           nowIso={now.toISOString()}
           siteUrl={siteUrl}
-          copied={false}
+          prefilled={false}
           readOnly={readOnly}
         />
       ) : (
