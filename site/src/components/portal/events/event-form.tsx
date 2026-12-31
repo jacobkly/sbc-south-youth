@@ -11,6 +11,7 @@ import {
   CircleCheckIcon,
   TriangleAlertIcon,
 } from "lucide-react";
+import { cn } from "cn";
 import { SWITCH_ROW } from "@/components/portal/choices";
 import { EventPhoto } from "@/components/portal/events/event-photo";
 import { describedBy, FormField } from "@/components/portal/form-field";
@@ -348,206 +349,223 @@ export function EventForm({
             forceMount
             className="text-base data-[state=inactive]:hidden @5xl/main:data-[state=inactive]:block"
           >
-            <fieldset disabled={busy} className="min-w-0 space-y-12">
-              <FormField
-                id={FIELD_IDS.title}
-                label="Title"
-                hint={characters(values.title, EVENT_LIMITS.title)}
-                error={errors.title}
-              >
-                <Input
+            <fieldset
+              disabled={busy}
+              className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-12 @7xl/main:grid-cols-2 @7xl/main:gap-x-16"
+            >
+              <div className="@7xl/main:col-span-2">
+                <FormField
                   id={FIELD_IDS.title}
-                  autoComplete="off"
-                  autoCapitalize="words"
-                  maxLength={EVENT_LIMITS.title}
-                  value={values.title}
-                  aria-invalid={errors.title ? true : undefined}
-                  aria-describedby={describedBy(FIELD_IDS.title, errors.title, true)}
-                  onChange={(event) => set("title", event.target.value)}
-                />
-              </FormField>
-
-              <section aria-labelledby="event-when-heading" className="space-y-7">
-                <h2 id="event-when-heading" className="section-title">
-                  When
-                </h2>
-
-                <Label htmlFor="event-all-day" className={SWITCH_ROW}>
-                  <span className="min-w-0 space-y-0.5">
-                    <span id="event-all-day-title" className="block text-base font-medium">
-                      All day
-                    </span>
-                    <span id="event-all-day-description" className="block text-sm text-muted-foreground">
-                      For a retreat or a trip, where the times aren&apos;t set.
-                    </span>
-                  </span>
-                  <Switch
-                    id="event-all-day"
-                    checked={values.allDay}
-                    aria-labelledby="event-all-day-title"
-                    aria-describedby="event-all-day-description"
-                    onCheckedChange={(checked) => {
-                      set("allDay", checked);
-                      clearError("startDate", "startTime", "endDate", "endTime");
-                    }}
+                  label="Title"
+                  hint={characters(values.title, EVENT_LIMITS.title)}
+                  error={errors.title}
+                >
+                  <Input
+                    id={FIELD_IDS.title}
+                    autoComplete="off"
+                    autoCapitalize="words"
+                    maxLength={EVENT_LIMITS.title}
+                    value={values.title}
+                    aria-invalid={errors.title ? true : undefined}
+                    aria-describedby={describedBy(FIELD_IDS.title, errors.title, true)}
+                    onChange={(event) => set("title", event.target.value)}
                   />
-                </Label>
-
-                <FormField id="event-start" label={values.allDay ? "First day" : "Starts"} error={startError} group>
-                  <div role="group" aria-labelledby="event-start-label" className="grid grid-cols-2 gap-3">
-                    <Input
-                      id={FIELD_IDS.startDate}
-                      type="date"
-                      aria-label={values.allDay ? "First day" : "Start date"}
-                      value={values.startDate}
-                      aria-invalid={errors.startDate ? true : undefined}
-                      aria-describedby={describedBy("event-start", startError)}
-                      onChange={(event) => moveStart("startDate", event.target.value)}
-                    />
-                    {!values.allDay && (
-                      <Input
-                        id={FIELD_IDS.startTime}
-                        type="time"
-                        aria-label="Start time"
-                        value={values.startTime}
-                        aria-invalid={errors.startTime ? true : undefined}
-                        aria-describedby={describedBy("event-start", startError)}
-                        onChange={(event) => moveStart("startTime", event.target.value)}
-                      />
-                    )}
-                  </div>
                 </FormField>
+              </div>
 
-                <FormField id="event-end" label={values.allDay ? "Last day" : "Ends"} error={endError} group>
-                  <div role="group" aria-labelledby="event-end-label" className="grid grid-cols-2 gap-3">
-                    <Input
-                      id={FIELD_IDS.endDate}
-                      type="date"
-                      aria-label={values.allDay ? "Last day" : "End date"}
-                      value={values.endDate}
-                      aria-invalid={errors.endDate ? true : undefined}
-                      aria-describedby={describedBy("event-end", endError)}
-                      onChange={(event) => set("endDate", event.target.value)}
-                    />
-                    {!values.allDay && (
-                      <Input
-                        id={FIELD_IDS.endTime}
-                        type="time"
-                        aria-label="End time"
-                        value={values.endTime}
-                        aria-invalid={errors.endTime ? true : undefined}
-                        aria-describedby={describedBy("event-end", endError)}
-                        onChange={(event) => set("endTime", event.target.value)}
-                      />
-                    )}
-                  </div>
-                </FormField>
+              <div className="min-w-0 space-y-12">
+                <section aria-labelledby="event-when-heading" className="space-y-7">
+                  <h2 id="event-when-heading" className="section-title">
+                    When
+                  </h2>
 
-                {when && (
-                  <p className="flex items-start gap-3 text-muted-foreground">
-                    <CalendarClockIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
-                    {when}
-                  </p>
-                )}
-
-                {nights.length > 0 && (
-                  <Label htmlFor="event-youth" className={SWITCH_ROW}>
+                  <Label htmlFor="event-all-day" className={SWITCH_ROW}>
                     <span className="min-w-0 space-y-0.5">
-                      <span id="event-youth-title" className="block text-base font-medium">
-                        Regular youth is still on
+                      <span id="event-all-day-title" className="block text-base font-medium">
+                        All day
                       </span>
-                      <span id="event-youth-description" className="block text-sm text-muted-foreground">
-                        {nightNames(nights, now)}. Turn it off if this event takes its place
-                        {published ? "." : ", and it comes off the calendar when you publish."}
+                      <span id="event-all-day-description" className="block text-sm text-muted-foreground">
+                        For a retreat or a trip, where the times aren&apos;t set.
                       </span>
                     </span>
                     <Switch
-                      id="event-youth"
-                      checked={youthOn}
-                      aria-labelledby="event-youth-title"
-                      aria-describedby="event-youth-description"
+                      id="event-all-day"
+                      checked={values.allDay}
+                      aria-labelledby="event-all-day-title"
+                      aria-describedby="event-all-day-description"
                       onCheckedChange={(checked) => {
-                        setYouthPick(checked);
-                        setSaved(null);
+                        set("allDay", checked);
+                        clearError("startDate", "startTime", "endDate", "endTime");
                       }}
                     />
                   </Label>
-                )}
-              </section>
 
-              <section aria-labelledby="event-where-heading" className="space-y-7">
-                <h2 id="event-where-heading" className="section-title">
-                  {signUps ? "Where" : "Where and how much"}
-                </h2>
+                  <div className={cn("grid gap-x-3 gap-y-7", values.allDay && "grid-cols-2")}>
+                    <FormField id="event-start" label={values.allDay ? "First day" : "Starts"} error={startError} group>
+                      <div
+                        role="group"
+                        aria-labelledby="event-start-label"
+                        className={cn("grid gap-3", !values.allDay && "grid-cols-2")}
+                      >
+                        <Input
+                          id={FIELD_IDS.startDate}
+                          type="date"
+                          aria-label={values.allDay ? "First day" : "Start date"}
+                          value={values.startDate}
+                          aria-invalid={errors.startDate ? true : undefined}
+                          aria-describedby={describedBy("event-start", startError)}
+                          onChange={(event) => moveStart("startDate", event.target.value)}
+                        />
+                        {!values.allDay && (
+                          <Input
+                            id={FIELD_IDS.startTime}
+                            type="time"
+                            aria-label="Start time"
+                            value={values.startTime}
+                            aria-invalid={errors.startTime ? true : undefined}
+                            aria-describedby={describedBy("event-start", startError)}
+                            onChange={(event) => moveStart("startTime", event.target.value)}
+                          />
+                        )}
+                      </div>
+                    </FormField>
 
-                <FormField
-                  id={FIELD_IDS.locationName}
-                  label="Place"
-                  optional
-                  hint="Where to meet, like the youth room."
-                  error={errors.locationName}
-                >
-                  <Input
-                    id={FIELD_IDS.locationName}
-                    autoComplete="off"
-                    autoCapitalize="words"
-                    maxLength={EVENT_LIMITS.locationName}
-                    value={values.locationName}
-                    aria-invalid={errors.locationName ? true : undefined}
-                    aria-describedby={describedBy(FIELD_IDS.locationName, errors.locationName, true)}
-                    onChange={(event) => set("locationName", event.target.value)}
-                  />
-                </FormField>
+                    <FormField id="event-end" label={values.allDay ? "Last day" : "Ends"} error={endError} group>
+                      <div
+                        role="group"
+                        aria-labelledby="event-end-label"
+                        className={cn("grid gap-3", !values.allDay && "grid-cols-2")}
+                      >
+                        <Input
+                          id={FIELD_IDS.endDate}
+                          type="date"
+                          aria-label={values.allDay ? "Last day" : "End date"}
+                          value={values.endDate}
+                          aria-invalid={errors.endDate ? true : undefined}
+                          aria-describedby={describedBy("event-end", endError)}
+                          onChange={(event) => set("endDate", event.target.value)}
+                        />
+                        {!values.allDay && (
+                          <Input
+                            id={FIELD_IDS.endTime}
+                            type="time"
+                            aria-label="End time"
+                            value={values.endTime}
+                            aria-invalid={errors.endTime ? true : undefined}
+                            aria-describedby={describedBy("event-end", endError)}
+                            onChange={(event) => set("endTime", event.target.value)}
+                          />
+                        )}
+                      </div>
+                    </FormField>
+                  </div>
 
-                <FormField
-                  id={FIELD_IDS.address}
-                  label="Address"
-                  optional
-                  hint="Leave it blank if it's at the church. Maps and calendars use it."
-                  error={errors.address}
-                >
-                  <Input
-                    id={FIELD_IDS.address}
-                    autoComplete="off"
-                    autoCapitalize="words"
-                    maxLength={EVENT_LIMITS.address}
-                    value={values.address}
-                    aria-invalid={errors.address ? true : undefined}
-                    aria-describedby={describedBy(FIELD_IDS.address, errors.address, true)}
-                    onChange={(event) => set("address", event.target.value)}
-                  />
-                </FormField>
+                  {when && (
+                    <p className="flex items-start gap-3 text-muted-foreground">
+                      <CalendarClockIcon className="mt-0.5 size-5 shrink-0" aria-hidden />
+                      {when}
+                    </p>
+                  )}
 
-                {!signUps && costField}
-              </section>
-
-              {signUps && (
-                <section aria-labelledby="event-sign-ups-heading" className="space-y-7">
-                  <h2 id="event-sign-ups-heading" className="section-title">
-                    Cost and sign-ups
-                  </h2>
-                  <SignUpSwitch
-                    on={takesSignUps}
-                    taken={taken}
-                    disabled={busy}
-                    onChange={(on) => setSignUp("isOpen", on)}
-                  />
-                  {takesSignUps ? (
-                    <SignUpFields
-                      values={signUps}
-                      errors={signUpErrors}
-                      lastDay={"errors" in times ? undefined : laDateOf(times.starts_at)}
-                      taken={taken}
-                      disabled={busy}
-                      onChange={setSignUp}
-                    />
-                  ) : (
-                    costField
+                  {nights.length > 0 && (
+                    <Label htmlFor="event-youth" className={SWITCH_ROW}>
+                      <span className="min-w-0 space-y-0.5">
+                        <span id="event-youth-title" className="block text-base font-medium">
+                          Regular youth is still on
+                        </span>
+                        <span id="event-youth-description" className="block text-sm text-muted-foreground">
+                          {nightNames(nights, now)}. Turn it off if this event takes its place
+                          {published ? "." : ", and it comes off the calendar when you publish."}
+                        </span>
+                      </span>
+                      <Switch
+                        id="event-youth"
+                        checked={youthOn}
+                        aria-labelledby="event-youth-title"
+                        aria-describedby="event-youth-description"
+                        onCheckedChange={(checked) => {
+                          setYouthPick(checked);
+                          setSaved(null);
+                        }}
+                      />
+                    </Label>
                   )}
                 </section>
-              )}
 
-              <section aria-labelledby="event-about-heading" className="space-y-7">
+                <section aria-labelledby="event-where-heading" className="space-y-7">
+                  <h2 id="event-where-heading" className="section-title">
+                    {signUps ? "Where" : "Where and how much"}
+                  </h2>
+
+                  <FormField
+                    id={FIELD_IDS.locationName}
+                    label="Place"
+                    optional
+                    hint="Where to meet, like the youth room."
+                    error={errors.locationName}
+                  >
+                    <Input
+                      id={FIELD_IDS.locationName}
+                      autoComplete="off"
+                      autoCapitalize="words"
+                      maxLength={EVENT_LIMITS.locationName}
+                      value={values.locationName}
+                      aria-invalid={errors.locationName ? true : undefined}
+                      aria-describedby={describedBy(FIELD_IDS.locationName, errors.locationName, true)}
+                      onChange={(event) => set("locationName", event.target.value)}
+                    />
+                  </FormField>
+
+                  <FormField
+                    id={FIELD_IDS.address}
+                    label="Address"
+                    optional
+                    hint="Leave it blank if it's at the church. Maps and calendars use it."
+                    error={errors.address}
+                  >
+                    <Input
+                      id={FIELD_IDS.address}
+                      autoComplete="off"
+                      autoCapitalize="words"
+                      maxLength={EVENT_LIMITS.address}
+                      value={values.address}
+                      aria-invalid={errors.address ? true : undefined}
+                      aria-describedby={describedBy(FIELD_IDS.address, errors.address, true)}
+                      onChange={(event) => set("address", event.target.value)}
+                    />
+                  </FormField>
+
+                  {!signUps && costField}
+                </section>
+
+                {signUps && (
+                  <section aria-labelledby="event-sign-ups-heading" className="space-y-7">
+                    <h2 id="event-sign-ups-heading" className="section-title">
+                      Cost and sign-ups
+                    </h2>
+                    <SignUpSwitch
+                      on={takesSignUps}
+                      taken={taken}
+                      disabled={busy}
+                      onChange={(on) => setSignUp("isOpen", on)}
+                    />
+                    {takesSignUps ? (
+                      <SignUpFields
+                        values={signUps}
+                        errors={signUpErrors}
+                        lastDay={"errors" in times ? undefined : laDateOf(times.starts_at)}
+                        taken={taken}
+                        disabled={busy}
+                        onChange={setSignUp}
+                      />
+                    ) : (
+                      costField
+                    )}
+                  </section>
+                )}
+              </div>
+
+              <section aria-labelledby="event-about-heading" className="min-w-0 space-y-7">
                 <h2 id="event-about-heading" className="section-title">
                   About it
                 </h2>

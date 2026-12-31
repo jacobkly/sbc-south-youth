@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { PencilIcon, PrinterIcon, UserPlusIcon } from "lucide-react";
+import { PrinterIcon, UserPlusIcon } from "lucide-react";
+import { EventViews } from "@/components/portal/events/event-views";
 import { BackLink } from "@/components/portal/nav/back-link";
 import { StatusWord } from "@/components/portal/rows";
 import { PeopleList, type ListedPerson } from "@/components/portal/sign-ups/people-list";
@@ -17,6 +18,7 @@ import {
   groupsShown,
   parseGroup,
   payText,
+  signUpsHref,
   spotsText,
   stateOf,
   type Registration,
@@ -56,10 +58,10 @@ function listed(person: Registration, free: boolean, now: Date): ListedPerson {
   };
 }
 
-export default async function EventSignUpsPage({ params, searchParams }: PageProps<"/portal/forms/[eventId]">) {
+export default async function EventSignUpsPage({ params, searchParams }: PageProps<"/portal/events/[id]/sign-ups">) {
   const me = await getCurrentUser();
   if (!me || !hasRole(me.roles, "owner")) notFound();
-  const found = await loadEventSettings((await params).eventId);
+  const found = await loadEventSettings((await params).id);
   if (!found) notFound();
   const { event, settings } = found;
   // No sign-ups yet. The event's own page turns them on.
@@ -68,7 +70,6 @@ export default async function EventSignUpsPage({ params, searchParams }: PagePro
   const people = await loadPeople(event.id);
   const now = new Date();
   const free = isFree(settings);
-  const editable = event.status !== "cancelled" && Date.parse(event.ends_at) > now.getTime();
   const counts = countPeople(people, settings);
   const summary = { ...event, settings, counts };
   const state = stateOf(summary, now);
@@ -78,7 +79,7 @@ export default async function EventSignUpsPage({ params, searchParams }: PagePro
   return (
     <div className="space-y-10">
       <div className="space-y-3">
-        <BackLink fallbackHref="/forms" fallbackLabel="Forms" />
+        <BackLink fallbackHref="/events" fallbackLabel="Events" />
         <div className="flex flex-col gap-5 @4xl/main:flex-row @4xl/main:items-start @4xl/main:justify-between">
           <div className="min-w-0 space-y-2">
             <h1 className="page-title break-words">{event.title}</h1>
@@ -92,29 +93,22 @@ export default async function EventSignUpsPage({ params, searchParams }: PagePro
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline">
-              <Link href={`/forms/${event.id}/add`}>
+              <Link href={`${signUpsHref(event.id)}/add`}>
                 <UserPlusIcon aria-hidden />
                 Add someone
               </Link>
             </Button>
             {counts.taken > 0 && (
               <Button asChild variant="outline">
-                <Link href={`/forms/${event.id}/print`}>
+                <Link href={`${signUpsHref(event.id)}/print`}>
                   <PrinterIcon aria-hidden />
                   Print list
                 </Link>
               </Button>
             )}
-            {editable && (
-              <Button asChild variant="outline">
-                <Link href={`/events/${event.id}`}>
-                  <PencilIcon aria-hidden />
-                  Edit event
-                </Link>
-              </Button>
-            )}
           </div>
         </div>
+        <EventViews id={event.id} current="sign-ups" />
       </div>
 
       <PeopleList

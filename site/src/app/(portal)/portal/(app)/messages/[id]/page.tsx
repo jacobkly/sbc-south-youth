@@ -5,7 +5,7 @@ import { CircleCheckIcon, FlagIcon } from "lucide-react";
 import { ContactButtons } from "@/components/portal/contact-buttons";
 import { MessageBadges } from "@/components/portal/messages/message-badges";
 import { MessageTriage } from "@/components/portal/messages/message-triage";
-import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { Column, Columns } from "@/components/portal/nav/columns";
 import { BackLink } from "@/components/portal/nav/back-link";
 import { DETAIL } from "@/components/portal/rows";
 import { Alert, AlertDescription, AlertTitle } from "@/components/portal/ui/alert";
@@ -58,7 +58,7 @@ export default async function MessagePage({ params }: PageProps<"/portal/message
   const back = messagesHref({ ...DEFAULT_MESSAGE_FILTERS, tab: tabOf(message.status), env });
 
   return (
-    <NarrowPage className="space-y-12">
+    <div className="space-y-12">
       <div className="space-y-4">
         <BackLink fallbackHref={back} fallbackLabel="Messages" />
         <div className="space-y-2">
@@ -95,88 +95,94 @@ export default async function MessagePage({ params }: PageProps<"/portal/message
           </Alert>
         ))}
 
-      {takenDown.length > 0 && (
-        <section aria-labelledby="taken-down-heading" className="space-y-4">
-          <h2 id="taken-down-heading" className="section-title">
-            {takenDown.length === 1 ? "Photo taken down" : "Photos taken down"}
-          </h2>
-          <ul className="space-y-4">
-            {takenDown.map((photo) => (
-              <li key={photo.id} className="space-y-1">
-                <p className="break-words">{photo.alt}</p>
-                <p className="text-sm text-muted-foreground">
-                  {[
-                    formatDayLabel(laDateOf(photo.removedAt), today),
-                    photo.removedBy ? names.get(photo.removedBy) : undefined,
-                    photo.reason,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="message-heading" className="space-y-4">
-        <h2 id="message-heading" className="section-title">
-          {written ? "What they wrote" : "What they told us"}
-        </h2>
-        <div className="space-y-6">
-          {written ? (
-            <p className="text-lg leading-relaxed break-words whitespace-pre-line">{written}</p>
-          ) : (
-            answers.length === 0 && <p className="text-muted-foreground">They didn&apos;t write a message.</p>
+      <Columns>
+        <Column>
+          {takenDown.length > 0 && (
+            <section aria-labelledby="taken-down-heading" className="space-y-4">
+              <h2 id="taken-down-heading" className="section-title">
+                {takenDown.length === 1 ? "Photo taken down" : "Photos taken down"}
+              </h2>
+              <ul className="space-y-4">
+                {takenDown.map((photo) => (
+                  <li key={photo.id} className="space-y-1">
+                    <p className="break-words">{photo.alt}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {[
+                        formatDayLabel(laDateOf(photo.removedAt), today),
+                        photo.removedBy ? names.get(photo.removedBy) : undefined,
+                        photo.reason,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
-          {answers.length > 0 && (
+
+          <section aria-labelledby="message-heading" className="space-y-4">
+            <h2 id="message-heading" className="section-title">
+              {written ? "What they wrote" : "What they told us"}
+            </h2>
+            <div className="space-y-6">
+              {written ? (
+                <p className="text-lg leading-relaxed break-words whitespace-pre-line">{written}</p>
+              ) : (
+                answers.length === 0 && <p className="text-muted-foreground">They didn&apos;t write a message.</p>
+              )}
+              {answers.length > 0 && (
+                <dl className="divide-y">
+                  {answers.map(([label, value]) => (
+                    <div key={label} className={DETAIL}>
+                      <dt className="text-muted-foreground">{label}</dt>
+                      <dd className="min-w-0 break-words">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Came in {sentAt(message.created_at)}.{" "}
+              {message.notified_at
+                ? "The youth inbox got an email about it."
+                : "The email about it didn't go out, so the next daily digest lists it."}
+            </p>
+          </section>
+        </Column>
+
+        <Column>
+          <section aria-labelledby="reach-heading" className="space-y-4">
+            <h2 id="reach-heading" className="section-title">
+              Reach {firstName}
+            </h2>
             <dl className="divide-y">
-              {answers.map(([label, value]) => (
-                <div key={label} className={DETAIL}>
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="min-w-0 break-words">{value}</dd>
+              {message.email && (
+                <div className={DETAIL}>
+                  <dt className="text-muted-foreground">Email</dt>
+                  <dd className="min-w-0 break-all">{message.email}</dd>
                 </div>
-              ))}
+              )}
+              {message.phone && (
+                <div className={DETAIL}>
+                  <dt className="text-muted-foreground">Phone</dt>
+                  <dd className="min-w-0 break-all">{message.phone}</dd>
+                </div>
+              )}
             </dl>
-          )}
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Came in {sentAt(message.created_at)}.{" "}
-          {message.notified_at
-            ? "The youth inbox got an email about it."
-            : "The email about it didn't go out, so the next daily digest lists it."}
-        </p>
-      </section>
+            <ContactButtons email={message.email} phone={message.phone} />
+          </section>
 
-      <section aria-labelledby="reach-heading" className="space-y-4">
-        <h2 id="reach-heading" className="section-title">
-          Reach {firstName}
-        </h2>
-        <dl className="divide-y">
-          {message.email && (
-            <div className={DETAIL}>
-              <dt className="text-muted-foreground">Email</dt>
-              <dd className="min-w-0 break-all">{message.email}</dd>
-            </div>
-          )}
-          {message.phone && (
-            <div className={DETAIL}>
-              <dt className="text-muted-foreground">Phone</dt>
-              <dd className="min-w-0 break-all">{message.phone}</dd>
-            </div>
-          )}
-        </dl>
-        <ContactButtons email={message.email} phone={message.phone} />
-      </section>
-
-      <MessageTriage
-        message={message}
-        meId={me.id}
-        assignees={assignees}
-        names={Object.fromEntries(names)}
-        nowIso={now.toISOString()}
-        readOnly={readOnly}
-      />
-    </NarrowPage>
+          <MessageTriage
+            message={message}
+            meId={me.id}
+            assignees={assignees}
+            names={Object.fromEntries(names)}
+            nowIso={now.toISOString()}
+            readOnly={readOnly}
+          />
+        </Column>
+      </Columns>
+    </div>
   );
 }

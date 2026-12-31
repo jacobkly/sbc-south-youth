@@ -4,7 +4,7 @@ import { AvatarForm } from "@/components/portal/account/avatar-form";
 import { MfaDevices } from "@/components/portal/account/mfa-devices";
 import { PasswordForm } from "@/components/portal/account/password-form";
 import { SignOutButton } from "@/components/portal/auth/sign-out-button";
-import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { Column, Columns } from "@/components/portal/nav/columns";
 import { DETAIL } from "@/components/portal/rows";
 import { readPortalEnv } from "@/lib/env";
 import { getCurrentUser, getMfaDevices, needsCode } from "@/lib/portal/auth/current-user";
@@ -29,53 +29,59 @@ export default async function AccountPage() {
   const roles = owner ? (["owner"] as const) : sortRoles(user.roles);
 
   return (
-    <NarrowPage className="space-y-12">
+    <div className="space-y-12">
       <h1 className="page-title">Account</h1>
 
-      {/* A disabled fieldset turns off every control inside it. */}
-      <fieldset disabled={readOnly} className="min-w-0">
-        <AvatarForm userId={user.id} name={user.full_name} avatarPath={user.avatar_path} />
-      </fieldset>
+      <Columns>
+        <Column>
+          {/* A disabled fieldset turns off every control inside it. */}
+          <fieldset disabled={readOnly} className="min-w-0">
+            <AvatarForm userId={user.id} name={user.full_name} avatarPath={user.avatar_path} />
+          </fieldset>
 
-      <dl className="divide-y">
-        <div className={DETAIL}>
-          <dt className="text-muted-foreground">Email</dt>
-          <dd className="truncate">{user.email}</dd>
-        </div>
-        <div className={DETAIL}>
-          <dt className="text-muted-foreground">Your access</dt>
-          <dd className="space-y-3">
-            {roles.map((role) => (
-              <div key={role}>
-                <p>{ROLE_LABELS[role]}</p>
-                <p className="text-sm text-muted-foreground">{ROLE_DESCRIPTIONS[role]}</p>
-              </div>
-            ))}
-          </dd>
-        </div>
-      </dl>
+          <fieldset disabled={readOnly} className="min-w-0">
+            <AccountForm userId={user.id} fullName={user.full_name} />
+          </fieldset>
 
-      <fieldset disabled={readOnly} className="min-w-0">
-        <AccountForm userId={user.id} fullName={user.full_name} />
-      </fieldset>
+          <dl className="divide-y">
+            <div className={DETAIL}>
+              <dt className="text-muted-foreground">Email</dt>
+              <dd className="truncate">{user.email}</dd>
+            </div>
+            <div className={DETAIL}>
+              <dt className="text-muted-foreground">Your access</dt>
+              <dd className="space-y-3">
+                {roles.map((role) => (
+                  <div key={role}>
+                    <p>{ROLE_LABELS[role]}</p>
+                    <p className="text-sm text-muted-foreground">{ROLE_DESCRIPTIONS[role]}</p>
+                  </div>
+                ))}
+              </dd>
+            </div>
+          </dl>
+        </Column>
 
-      <section className="space-y-4" aria-labelledby="password-heading">
-        <h2 id="password-heading" className="section-title">
-          Password
-        </h2>
-        <fieldset disabled={readOnly} className="min-w-0">
-          <PasswordForm email={user.email} />
-        </fieldset>
-      </section>
+        <Column>
+          <section className="space-y-4" aria-labelledby="password-heading">
+            <h2 id="password-heading" className="section-title">
+              Password
+            </h2>
+            <fieldset disabled={readOnly} className="min-w-0">
+              <PasswordForm email={user.email} />
+            </fieldset>
+          </section>
 
-      {/* Owners can turn it on, and anyone else who has a device can still manage it. */}
-      {(owner || devices.length > 0) && (
-        <fieldset disabled={readOnly} className="min-w-0">
-          <MfaDevices devices={devices} owner={owner} verified={!owesCode} />
-        </fieldset>
-      )}
+          {/* Owners can turn it on, and anyone else who has a device can still manage it. */}
+          {(owner || devices.length > 0) && (
+            <fieldset disabled={readOnly} className="min-w-0">
+              <MfaDevices devices={devices} owner={owner} verified={!owesCode} />
+            </fieldset>
+          )}
+        </Column>
+      </Columns>
 
       <SignOutButton variant="outline" className="w-full sm:w-auto sm:px-6" />
-    </NarrowPage>
+    </div>
   );
 }

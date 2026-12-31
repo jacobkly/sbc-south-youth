@@ -23,7 +23,7 @@ export type PersonResult =
   | { status: "done"; id: string };
 
 const REFUSAL = "Only owners can change sign-ups.";
-const GONE = "That sign-up isn't here anymore. Go back to Forms and try again.";
+const GONE = "That sign-up isn't here anymore. Go back to Events and try again.";
 
 function failed(message: string): { status: "failed"; message: string } {
   return { status: "failed", message };
@@ -84,7 +84,7 @@ export async function addPerson(eventId: string, values: PersonValues): Promise<
   const owner = await requireRole("owner", REFUSAL);
   if ("refused" in owner) return failed(owner.refused);
   const found = await loadEventSettings(eventId);
-  if (!found?.settings) return failed("That event isn't here anymore. Go back to Forms and try again.");
+  if (!found?.settings) return failed("That event isn't here anymore. Go back to Events and try again.");
   const check = checkPerson(values);
   if (!check.ok) return { status: "invalid", errors: check.errors };
 

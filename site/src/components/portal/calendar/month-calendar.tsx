@@ -62,7 +62,7 @@ export function MonthCalendar({
   }
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 @5xl/main:grid-cols-[minmax(0,1fr)_21rem] @5xl/main:gap-12">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 @5xl/main:grid-cols-[minmax(0,2fr)_minmax(21rem,1fr)] @5xl/main:gap-12">
       <section aria-labelledby="calendar-month" className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h2 id="calendar-month" aria-live="polite" className="section-title">
@@ -121,7 +121,10 @@ export function MonthCalendar({
         </p>
       </section>
 
-      <section aria-labelledby="calendar-picked" className="space-y-4">
+      <section
+        aria-labelledby="calendar-picked"
+        className="space-y-4 @5xl/main:rounded-2xl @5xl/main:bg-card @5xl/main:p-6"
+      >
         <h2 id="calendar-picked" aria-live="polite" className="section-title">
           {oneDay ? formatLongDate(picked.first, today) : formatDateRange(picked.first, picked.last)}
         </h2>
@@ -176,7 +179,7 @@ function DayButton({
       onClick={() => onPick(date)}
       className={cn(
         "flex min-h-14 min-w-0 flex-col gap-1 rounded-lg border p-1 text-left outline-none",
-        "@2xl/main:min-h-24 @2xl/main:p-1.5",
+        "@2xl/main:min-h-24 @2xl/main:p-1.5 @7xl/main:min-h-32",
         "focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50",
         picked ? "border-foreground bg-muted" : "border-transparent bg-muted/40 enabled:hover:bg-muted",
       )}

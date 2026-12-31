@@ -1,56 +1,71 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EmptyState } from "@/components/portal/empty-state";
-import { EventKinds } from "@/components/portal/events/event-kinds";
+import { TriangleAlertIcon } from "lucide-react";
+import { MonthCalendar } from "@/components/portal/calendar/month-calendar";
 import { EventSection } from "@/components/portal/events/event-list";
 import { SectionHeading } from "@/components/portal/nav/section-heading";
-import { Button } from "@/components/portal/ui/button";
+import { Alert, AlertDescription } from "@/components/portal/ui/alert";
+import { todayInLA } from "@/lib/dates";
+import { readPortalEnv } from "@/lib/env";
 import { loadPeopleNames } from "@/lib/portal/activity/queries";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
+import { calendarEvents, monthStart } from "@/lib/portal/calendar/nights";
+import { loadNightsOff } from "@/lib/portal/calendar/queries";
 import { groupEvents } from "@/lib/portal/events/list";
 import { loadEvents, PAST_LIMIT } from "@/lib/portal/events/queries";
 import { hasRole } from "@/lib/portal/roles";
+import { loadSignUpEvents } from "@/lib/portal/sign-ups/queries";
 
 export const metadata: Metadata = {
   title: "Events",
 };
 
+/** The calendar with the picked days beside it, and every event below. */
 export default async function EventsPage() {
   // Site editors and owners. RLS keeps everyone else from reading events anyway.
   const me = await getCurrentUser();
   if (!me || !hasRole(me.roles, "site_editor")) notFound();
 
   const now = new Date();
-  const [{ current, past }, names] = await Promise.all([loadEvents(now), loadPeopleNames()]);
-  const groups = groupEvents([...current, ...past], now);
+  const today = todayInLA(now);
+  const [{ current, past }, off, names, signUpEvents] = await Promise.all([
+    loadEvents(now),
+    // From the first of the month, since its earlier days show too.
+    loadNightsOff(monthStart(today)),
+    loadPeopleNames(),
+    // Who signed up is only for owners.
+    hasRole(me.roles, "owner") ? loadSignUpEvents() : [],
+  ]);
+  const events = [...current, ...past];
+  const groups = groupEvents(events, now);
+  const signUps = new Map(signUpEvents.map((event) => [event.id, event]));
+  // Staging shares production's data, so it doesn't change the calendar.
+  const readOnly = readPortalEnv().appEnv === "staging";
 
   return (
-    <div className="space-y-8">
-      <SectionHeading quiet />
-
-      <EventKinds current="/events" />
+    <div className="space-y-12">
+      <div className="space-y-6">
+        <SectionHeading quiet />
+        {readOnly && (
+          <Alert>
+            <TriangleAlertIcon />
+            <AlertDescription>
+              This is the staging copy of the portal, so it can&apos;t change the calendar.
+            </AlertDescription>
+          </Alert>
+        )}
+        <MonthCalendar events={calendarEvents(events, today)} off={off} today={today} readOnly={readOnly} />
+      </div>
 
       {/* On a PC the groups flow down two columns that the browser balances by height. */}
       <div className="@4xl/main:columns-2 @4xl/main:gap-16">
-        {current.length === 0 && (
-          <EmptyState
-            className="break-inside-avoid pt-0 pb-12"
-            id="empty-heading"
-            title="Nothing coming up"
-            text="Add a retreat, a game night, or anything past the usual weekly nights. It gets its own page, shows on Events, and lands in calendars that subscribe."
-          >
-            <Button asChild>
-              <Link href="/events/new">Add an event</Link>
-            </Button>
-          </EmptyState>
-        )}
         <EventSection
           id="coming"
           title="Coming up"
-          description="On Events and in calendars, soonest first. Cancelled ones keep their page with a banner."
+          description="On the site and in calendars, soonest first. Cancelled ones keep their page with a banner."
           events={groups.coming}
           names={names}
+          signUps={signUps}
           now={now}
         />
         <EventSection
@@ -59,6 +74,7 @@ export default async function EventsPage() {
           description="Only leaders see these until they're published."
           events={groups.draft}
           names={names}
+          signUps={signUps}
           now={now}
         />
         <EventSection
@@ -67,6 +83,7 @@ export default async function EventsPage() {
           description={`The last ${PAST_LIMIT}. Open one to make a new one like it.`}
           events={groups.past}
           names={names}
+          signUps={signUps}
           now={now}
         />
       </div>

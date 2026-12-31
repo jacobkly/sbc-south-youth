@@ -3,7 +3,7 @@ import { formatMonthDay, todayInLA } from "@/lib/dates";
 import { isFree, type SignUpSettings } from "./settings";
 
 /**
- * How the Forms screen reads an event's sign-ups and sorts its people,
+ * How an event's Sign-ups screen reads them and sorts its people,
  * kept apart from the database so each case can be tested.
  */
 
@@ -113,10 +113,10 @@ export function firstGroup(counts: Counts, free: boolean): Group {
 }
 
 export function signUpsHref(eventId: string, group?: Group): string {
-  return `/forms/${eventId}${group ? `?group=${group}` : ""}`;
+  return `/events/${eventId}/sign-ups${group ? `?group=${group}` : ""}`;
 }
 
-export const personHref = (id: string) => `/forms/person/${id}`;
+export const personHref = (id: string) => `/events/sign-up/${id}`;
 
 /** Whether the site is taking sign-ups, and why not. site.signup_state() is what decides. */
 export function stateOf(

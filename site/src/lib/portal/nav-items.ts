@@ -1,7 +1,6 @@
 import {
   CalendarDaysIcon,
   CalendarPlusIcon,
-  ClipboardListIcon,
   GaugeIcon,
   HistoryIcon,
   HouseIcon,
@@ -19,15 +18,13 @@ import { hasRole, type AppRole } from "./roles";
 
 /**
  * A link in the portal's navigation. With roles, only those roles (and
- * owners) see it. `also` lists other sections that live under it, and
- * `words` is what else someone might type to find it.
+ * owners) see it. `words` is what else someone might type to find it.
  */
 export type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
   roles?: AppRole[];
-  also?: string[];
   words?: string;
 };
 
@@ -49,15 +46,7 @@ export const EVENTS: NavItem = {
   label: "Events",
   icon: CalendarDaysIcon,
   roles: ["site_editor"],
-  also: ["/calendar"],
-  words: "calendar fridays nights off",
-};
-export const FORMS: NavItem = {
-  href: "/forms",
-  label: "Forms",
-  icon: ClipboardListIcon,
-  roles: ["owner"],
-  words: "sign-ups signups registration waitlist camp payments",
+  words: "calendar fridays nights off forms sign-ups signups registration waitlist camp payments",
 };
 export const ATTENDANCE: NavItem = {
   href: "/attendance",
@@ -107,7 +96,7 @@ export const ACCOUNT: NavItem = {
   words: "password name picture two-step",
 };
 
-const SECTIONS = [HOME, EVENTS, FORMS, ATTENDANCE, MESSAGES, PEOPLE, ACTIVITY, SYSTEM];
+const SECTIONS = [HOME, EVENTS, ATTENDANCE, MESSAGES, PEOPLE, ACTIVITY, SYSTEM];
 
 /**
  * The portal's sections, in the sidebar's order. Messages is only there
@@ -141,9 +130,6 @@ const ADD_ITEMS: AddItem[] = [
 /** What a phone's tabs hold, most used first. A phone has room for four and the plus. */
 const TAB_ORDER = [HOME, EVENTS, ATTENDANCE, PEOPLE, MESSAGES, ACTIVITY];
 const TAB_COUNT = 4;
-
-/** Screens that share a title on phones, so the one without a tab is still one tap away. */
-const PAIRS: [NavItem, NavItem][] = [[EVENTS, FORMS]];
 
 /** What the navigation shows someone, from the phone's bars to the desktop sidebar. */
 export type Nav = {
@@ -194,17 +180,16 @@ export function navFor(roles: readonly AppRole[], sections: readonly NavItem[] =
   if (add.length > 0 && tabs.length % 2 === 1) tabs = tabs.slice(0, -1);
   const half = Math.ceil(tabs.length / 2);
   const shortcuts = [ACTIVITY].filter((item) => places.includes(item) && !tabs.includes(item));
-  const nav: Nav = {
+  const shown = [...tabs, ...shortcuts];
+  return {
     home: HOME,
     add,
     tabs: { left: tabs.slice(0, half), right: tabs.slice(half) },
     shortcuts,
     main: places,
-    phoneMenu: [],
+    phoneMenu: places.filter((item) => !shown.includes(item)),
     menu,
   };
-  const shown = [...tabs, ...shortcuts, ...tabs.map((tab) => besideOnPhones(nav, tab))];
-  return { ...nav, phoneMenu: places.filter((item) => !shown.includes(item)) };
 }
 
 /** Every place someone can go, for the search sheet: their sections, then Account and Settings. */
@@ -228,23 +213,7 @@ export function findPlaces(nav: Nav, term: string): NavItem[] {
 }
 
 /** Whether a nav item is the current page or the section it's in. */
-export function isActive(pathname: string, item: Pick<NavItem, "href" | "also">): boolean {
+export function isActive(pathname: string, item: Pick<NavItem, "href">): boolean {
   if (item.href === HOME.href) return pathname === HOME.href;
-  return [item.href, ...(item.also ?? [])].some((href) => pathname === href || pathname.startsWith(`${href}/`));
-}
-
-/** The screen that shares this one's title on phones, when this person can open it and it has no tab of its own. */
-export function besideOnPhones(nav: Nav, item: NavItem): NavItem | null {
-  const pair = PAIRS.find((both) => both.includes(item));
-  if (!pair) return null;
-  const other = pair[0] === item ? pair[1] : pair[0];
-  const tabs = [...nav.tabs.left, ...nav.tabs.right];
-  if (!nav.main.includes(other) || (tabs.includes(item) && tabs.includes(other))) return null;
-  return other;
-}
-
-/** Whether a phone tab or menu row shows as current. The screen beside it on phones lights it too. */
-export function isActiveOnPhones(pathname: string, nav: Nav, item: NavItem): boolean {
-  const beside = besideOnPhones(nav, item);
-  return isActive(pathname, item) || (beside !== null && isActive(pathname, beside));
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

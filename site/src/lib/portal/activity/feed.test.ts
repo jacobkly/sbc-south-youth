@@ -657,7 +657,7 @@ describe("sign-ups", () => {
   const entryOf = (event: FeedRow) => buildActivityDays([event], context())[0].entries[0];
 
   it("says where a sign-up went, and links to it", () => {
-    const link = { href: `/forms/person/${ID}`, label: "Open sign-up" };
+    const link = { href: `/events/sign-up/${ID}`, label: "Open sign-up" };
     expect(entryOf(moved("waitlisted", "registered"))).toMatchObject({
       title: "Sign-up given a spot",
       subject: null,
@@ -701,7 +701,7 @@ describe("sign-ups", () => {
     const event = signUp({ action: "event_signup.updated", changes });
     expect(entryOf(event)).toMatchObject({
       title: "Sign-up settings changed",
-      link: { href: "/forms", label: "Open sign-ups" },
+      link: { href: "/events", label: "Open events" },
     });
     expect(eventChanges(event)).toEqual([
       { label: "Sign-ups", from: "Off", to: "On" },
@@ -729,7 +729,7 @@ describe("nights off", () => {
     expect(entryOf("night_off.created")).toMatchObject({
       title: "Youth turned off",
       subject: "Fri, Dec 25",
-      link: { href: "/calendar" },
+      link: { href: "/events" },
     });
     expect(entryOf("night_off.deleted").title).toBe("Youth back on");
     expect(eventChanges(night("night_off.created"))).toEqual([]);

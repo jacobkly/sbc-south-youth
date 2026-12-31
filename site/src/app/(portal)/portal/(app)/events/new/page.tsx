@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EventForm } from "@/components/portal/events/event-form";
-import { SplitPage } from "@/components/portal/nav/app-shell";
 import { BackLink } from "@/components/portal/nav/back-link";
 import { todayInLA } from "@/lib/dates";
 import { readPortalEnv } from "@/lib/env";
@@ -41,7 +40,7 @@ export default async function NewEventPage({ searchParams }: PageProps<"/portal/
   const env = readPortalEnv();
 
   return (
-    <SplitPage className="space-y-8">
+    <div className="space-y-8">
       <div className="space-y-2">
         <BackLink fallbackHref="/events" fallbackLabel="Events" />
         <h1 className="page-title">{source ? "New event like it" : "New event"}</h1>
@@ -68,6 +67,6 @@ export default async function NewEventPage({ searchParams }: PageProps<"/portal/
         // Staging shares production's data, so it doesn't change events.
         readOnly={env.appEnv === "staging"}
       />
-    </SplitPage>
+    </div>
   );
 }

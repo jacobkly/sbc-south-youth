@@ -55,7 +55,7 @@ export async function HomeComing() {
         <h2 id="coming-heading" className="section-title">
           Coming up
         </h2>
-        <SectionLink href="/calendar">Calendar</SectionLink>
+        <SectionLink href="/events">Calendar</SectionLink>
       </div>
       <EventRows events={events.coming.slice(0, SHOWN)} now={events.now} />
     </section>

@@ -6,7 +6,7 @@ export default function EventSignUpsLoading() {
   return (
     <div className="space-y-10">
       <div className="space-y-3">
-        <BackLink fallbackHref="/forms" fallbackLabel="Forms" />
+        <BackLink fallbackHref="/events" fallbackLabel="Events" />
         <Skeleton className="h-9 w-56" />
         <Skeleton className="h-5 w-64 max-w-full" />
       </div>

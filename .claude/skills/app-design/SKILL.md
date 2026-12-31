@@ -50,7 +50,7 @@ Answer these first. If you can't, the layout won't fix it.
 
 ## Width and columns
 
-- The shell's `<main>` is the only width container: centered, `max-w-[clamp(80rem,68vw,140rem)]`. It grows with the monitor and always leaves room at the sides. Pages never set `max-w-*`. The portal has less to show, so its `<main>` is narrower: `max-w-[clamp(80rem,50vw,100rem)]`.
+- The shell's `<main>` is the only width container: centered, `max-w-[clamp(80rem,68vw,140rem)]`. It grows with the monitor and always leaves room at the sides. Pages never set `max-w-*`.
 - On a wide screen, fill the width with columns, not longer lines. Use `@…/main` container queries, never viewport breakpoints. `@4xl/main` is the usual step from one column to two.
 - Forms, settings, and single-record screens sit in `NarrowPage` (48rem). Very wide text and fields are hard to use.
 - A grid that only sets columns from `@4xl/main` needs a base of `grid-cols-[minmax(0,1fr)]`, or long text pushes phones sideways.

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NarrowPage } from "@/components/portal/nav/app-shell";
 import { BackLink } from "@/components/portal/nav/back-link";
 import { PersonForm } from "@/components/portal/sign-ups/person-form";
 import { ReadOnlyNotice } from "@/components/portal/sign-ups/read-only-notice";
@@ -13,7 +12,7 @@ import { loadEventSettings, loadPerson } from "@/lib/portal/sign-ups/queries";
 
 export const metadata: Metadata = { title: "Edit answers" };
 
-export default async function EditPersonPage({ params }: PageProps<"/portal/forms/person/[id]/edit">) {
+export default async function EditPersonPage({ params }: PageProps<"/portal/events/sign-up/[id]/edit">) {
   const me = await getCurrentUser();
   if (!me || !hasRole(me.roles, "owner")) notFound();
   const person = await loadPerson((await params).id);
@@ -23,7 +22,7 @@ export default async function EditPersonPage({ params }: PageProps<"/portal/form
   const readOnly = readPortalEnv().appEnv === "staging";
 
   return (
-    <NarrowPage className="space-y-10">
+    <div className="space-y-10">
       <div className="space-y-3">
         <BackLink fallbackHref={personHref(person.id)} fallbackLabel="Sign-up" />
         <header className="space-y-1">
@@ -42,6 +41,6 @@ export default async function EditPersonPage({ params }: PageProps<"/portal/form
         asks={found.settings}
         readOnly={readOnly}
       />
-    </NarrowPage>
+    </div>
   );
 }

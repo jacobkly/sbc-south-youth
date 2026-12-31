@@ -31,7 +31,6 @@ export function destinationUrls(): DestinationUrls {
  */
 const PORTAL_SECTIONS: { label: string; roles: AppRole[] }[] = [
   { label: "Events", roles: ["site_editor"] },
-  { label: "Forms", roles: ["owner"] },
   { label: "Attendance", roles: ["attendance", "finance_viewer"] },
   { label: "People", roles: ["owner"] },
   { label: "Activity", roles: ["finance_viewer", "site_editor", "site_messages"] },

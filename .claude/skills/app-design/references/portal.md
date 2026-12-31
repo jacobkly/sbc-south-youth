@@ -24,7 +24,6 @@ When finances changes one of these, bring the change over:
 
 ## Width
 
-- `<main>` is `max-w-[clamp(80rem,50vw,100rem)]`, narrower than finances', since most portal screens hold only a few rows.
 - A form with something worth seeing beside it, like the event editor and its preview, puts the two side by side once there's room. On a phone the preview is a tab.
 - The button that closes search is as tall as the search field beside it.
 

@@ -14,6 +14,7 @@ import { formatDate, laDateOf } from "@/lib/dates";
 import { isDesktop } from "@/lib/media";
 import { findPlaces, type NavItem, type NavUser } from "@/lib/portal/nav-items";
 import { countMatches, searchPortal, type SearchMatches } from "@/lib/portal/nav/search";
+import { personHref } from "@/lib/portal/sign-ups/list";
 import { createClient } from "@/lib/supabase/client";
 
 const ROW =
@@ -188,7 +189,7 @@ function SearchBody({ user }: { user: NavUser }) {
         {matches && matches.signUps.length > 0 && (
           <Group title="On a form">
             {matches.signUps.map((person) => (
-              <Match key={person.id} href={`/forms/person/${person.id}`} title={person.name} detail={person.event} />
+              <Match key={person.id} href={personHref(person.id)} title={person.name} detail={person.event} />
             ))}
           </Group>
         )}

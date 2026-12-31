@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { ROW, ROW_DETAIL, ROW_PRESS, ROW_TITLE, StatusWord } from "@/components/portal/rows";
 import { todayInLA } from "@/lib/dates";
 import { eventState, whenLabel, type EventRow } from "@/lib/portal/events/list";
+import { spotsText, toCheckText, type SignUpEvent } from "@/lib/portal/sign-ups/list";
 
 /** What sets an event apart: called off, going on now, or featured. */
 export function EventBadges({
@@ -29,11 +30,14 @@ export function EventBadges({
 export function EventRows({
   events,
   names,
+  signUps,
   now,
 }: {
   events: EventRow[];
   /** Everyone's names by id, for who added each one. Leave it out to not say. */
   names?: ReadonlyMap<string, string>;
+  /** The sign-ups for the events that take them, by event. Only owners have any. */
+  signUps?: ReadonlyMap<string, SignUpEvent>;
   now: Date;
 }) {
   const today = todayInLA(now);
@@ -41,6 +45,7 @@ export function EventRows({
     <ul>
       {events.map((event) => {
         const by = event.created_by && names?.get(event.created_by);
+        const people = signUps?.get(event.id);
         return (
           <li key={event.id}>
             <Link href={`/events/${event.id}`} className={cn(ROW, ROW_PRESS)}>
@@ -51,6 +56,7 @@ export function EventRows({
                   {event.location_name && ` · ${event.location_name}`}
                 </span>
                 {by && <span className={cn("block", ROW_DETAIL)}>Added by {by}</span>}
+                {people && <SignUpLine event={people} />}
                 <EventBadges event={event} now={now} />
               </span>
               <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -59,6 +65,17 @@ export function EventRows({
         );
       })}
     </ul>
+  );
+}
+
+/** How full it is, after any payments someone still has to look for. */
+function SignUpLine({ event }: { event: SignUpEvent }) {
+  const toCheck = toCheckText(event.counts);
+  return (
+    <span className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+      {toCheck && <StatusWord tone="review">{toCheck}</StatusWord>}
+      <span className="text-sm">{spotsText(event)}</span>
+    </span>
   );
 }
 
@@ -72,6 +89,7 @@ export function EventSection({
   description,
   events,
   names,
+  signUps,
   now,
 }: {
   id: string;
@@ -80,6 +98,7 @@ export function EventSection({
   events: EventRow[];
   /** Everyone's names by id, for who added each one. */
   names: ReadonlyMap<string, string>;
+  signUps?: ReadonlyMap<string, SignUpEvent>;
   now: Date;
 }) {
   if (events.length === 0) return null;
@@ -92,7 +111,7 @@ export function EventSection({
         </h2>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
-      <EventRows events={events} names={names} now={now} />
+      <EventRows events={events} names={names} signUps={signUps} now={now} />
     </section>
   );
 }

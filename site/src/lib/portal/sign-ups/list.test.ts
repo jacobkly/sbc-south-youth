@@ -252,8 +252,8 @@ describe("links", () => {
   });
 
   it("names a group only when there is one", () => {
-    expect(signUpsHref("camp")).toBe("/forms/camp");
-    expect(signUpsHref("camp", "paid")).toBe("/forms/camp?group=paid");
+    expect(signUpsHref("camp")).toBe("/events/camp/sign-ups");
+    expect(signUpsHref("camp", "paid")).toBe("/events/camp/sign-ups?group=paid");
   });
 });
 

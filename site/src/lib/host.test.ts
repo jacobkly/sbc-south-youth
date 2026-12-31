@@ -87,15 +87,23 @@ describe("the portal's old addresses", () => {
     ["/posts", "/events"],
     ["/posts/new", "/events"],
     ["/photos", "/events"],
-    ["/sign-ups", "/forms"],
-    ["/sign-ups/one/add", "/forms/one/add"],
+    ["/calendar", "/events"],
+    ["/forms", "/events"],
+    ["/forms/one", "/events/one/sign-ups"],
+    ["/forms/one/print", "/events/one/sign-ups/print"],
+    ["/forms/person/one", "/events/sign-up/one"],
+    ["/forms/person/one/edit", "/events/sign-up/one/edit"],
+    ["/sign-ups", "/events"],
+    ["/sign-ups/one/add", "/events/one/sign-ups/add"],
     ["/email", "/system/email"],
   ])("sends %s to %s", (from, to) => {
     expect(redirected(PORTAL, from)?.replace(/\/$/, "")).toBe(to);
   });
 
   it("leaves today's addresses and the public site alone", () => {
-    for (const path of ["/", "/events", "/forms", "/system/email"]) expect(redirected(PORTAL, path)).toBeNull();
+    for (const path of ["/", "/events", "/events/one/sign-ups", "/events/sign-up/one", "/system/email"]) {
+      expect(redirected(PORTAL, path)).toBeNull();
+    }
     expect(redirected(PUBLIC, "/photos")).toBeNull();
   });
 });

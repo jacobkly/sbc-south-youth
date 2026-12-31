@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ExternalLinkIcon, TriangleAlertIcon } from "lucide-react";
-import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { Column, Columns } from "@/components/portal/nav/columns";
 import { BackLink } from "@/components/portal/nav/back-link";
 import { UserAvatar } from "@/components/portal/nav/user-avatar";
 import { PersonAccess } from "@/components/portal/people/person-access";
@@ -50,7 +50,7 @@ export default async function PersonPage({ params }: PageProps<"/portal/people/[
   const requester = person.roles.includes("finance_requester");
 
   return (
-    <NarrowPage className="space-y-12">
+    <div className="space-y-12">
       <div className="space-y-6">
         <BackLink fallbackHref="/people" fallbackLabel="People" />
 
@@ -80,47 +80,53 @@ export default async function PersonPage({ params }: PageProps<"/portal/people/[
         </Alert>
       )}
 
-      <dl className="divide-y">
-        {person.invite && <Detail term="Invite">{inviteLabel(person.invite, now)}</Detail>}
-        <Detail term="Added">{capitalize(relativeDay(person.createdAt, now))}</Detail>
-        {(person.payee || requester) && (
-          <Detail term="Payee">
-            {person.payee ? (
-              <a
-                href={`${env.financesUrl}/admin/payees/${person.payee.id}`}
-                className="inline-flex items-center gap-1.5 py-1 underline-offset-4 hover:underline"
-              >
-                {person.payee.name}
-                <span className="sr-only">(opens finances)</span>
-                <ExternalLinkIcon className="size-3.5 text-muted-foreground" aria-hidden />
-              </a>
-            ) : (
-              <span className="text-muted-foreground">Not linked yet. Link one from Payees in finances.</span>
+      <Columns>
+        <Column>
+          <PersonRoles
+            // Starts over when access is removed or given back, so an older roles message doesn't linger.
+            key={String(person.isActive)}
+            person={state}
+            name={person.name}
+            meId={me.id}
+            activeOwners={person.activeOwners}
+            controls={controls}
+            payeeLinked={person.payee !== null}
+            readOnly={readOnly}
+          />
+        </Column>
+
+        <Column>
+          <dl className="divide-y">
+            {person.invite && <Detail term="Invite">{inviteLabel(person.invite, now)}</Detail>}
+            <Detail term="Added">{capitalize(relativeDay(person.createdAt, now))}</Detail>
+            {(person.payee || requester) && (
+              <Detail term="Payee">
+                {person.payee ? (
+                  <a
+                    href={`${env.financesUrl}/admin/payees/${person.payee.id}`}
+                    className="inline-flex items-center gap-1.5 py-1 underline-offset-4 hover:underline"
+                  >
+                    {person.payee.name}
+                    <span className="sr-only">(opens finances)</span>
+                    <ExternalLinkIcon className="size-3.5 text-muted-foreground" aria-hidden />
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground">Not linked yet. Link one from Payees in finances.</span>
+                )}
+              </Detail>
             )}
-          </Detail>
-        )}
-      </dl>
+          </dl>
 
-      <LinkRow
-        href={activityHref({ ...DEFAULT_ACTIVITY_FILTERS, person: person.id })}
-        title="What they've done"
-        detail="Everything they've added or changed, newest first"
-      />
+          <LinkRow
+            href={activityHref({ ...DEFAULT_ACTIVITY_FILTERS, person: person.id })}
+            title="What they've done"
+            detail="Everything they've added or changed, newest first"
+          />
 
-      <PersonRoles
-        // Starts over when access is removed or given back, so an older roles message doesn't linger.
-        key={String(person.isActive)}
-        person={state}
-        name={person.name}
-        meId={me.id}
-        activeOwners={person.activeOwners}
-        controls={controls}
-        payeeLinked={person.payee !== null}
-        readOnly={readOnly}
-      />
-
-      <PersonAccess userId={person.id} name={person.name} controls={controls} readOnly={readOnly} />
-    </NarrowPage>
+          <PersonAccess userId={person.id} name={person.name} controls={controls} readOnly={readOnly} />
+        </Column>
+      </Columns>
+    </div>
   );
 }
 

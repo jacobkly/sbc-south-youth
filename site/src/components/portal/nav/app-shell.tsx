@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { cn } from "cn";
 import { AccountTheme } from "@/components/portal/account-theme";
 import { NavProvider } from "@/components/portal/nav/nav-actions";
 import { PortalNav } from "@/components/portal/nav/portal-nav";
@@ -55,7 +54,7 @@ export function ShellLayout({ user, staging, children }: { user: NavUser; stagin
       <NavProvider user={user}>
         <PortalNav user={user} />
         <RefreshOnHistory />
-        <main className="@container/main mx-auto w-full max-w-[clamp(80rem,50vw,100rem)] px-5 pt-3 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-8 rail:py-8 wide:px-10 wide:py-10 print:max-w-none! print:p-0!">
+        <main className="@container/main mx-auto w-full max-w-[clamp(80rem,68vw,140rem)] px-5 pt-3 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-8 rail:py-8 wide:px-10 wide:py-10 print:max-w-none! print:p-0!">
           {staging && <StagingBanner />}
           {children}
         </main>
@@ -74,17 +73,4 @@ function StagingBanner() {
       </p>
     </aside>
   );
-}
-
-/**
- * A form that puts something beside it once there's room, like an event and
- * its preview. Narrower than that, it's the same as NarrowPage.
- */
-export function SplitPage({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("mx-auto w-full max-w-3xl @5xl/main:max-w-[80rem]", className)}>{children}</div>;
-}
-
-/** Keeps forms and settings in a readable column, centered in the wide frame. */
-export function NarrowPage({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("mx-auto w-full max-w-3xl", className)}>{children}</div>;
 }

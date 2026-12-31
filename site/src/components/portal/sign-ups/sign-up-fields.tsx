@@ -51,8 +51,8 @@ export function SignUpSwitch({
       title="People need to sign up"
       hint={
         !on && taken > 0
-          ? `The site won't take any more. ${have} on Forms.`
-          : "Puts a sign-up button on the site, and the list of who's coming on Forms."
+          ? `The site won't take any more. ${have} under Sign-ups.`
+          : "Puts a sign-up button on the site. Who signs up shows here, under Sign-ups."
       }
       checked={on}
       disabled={disabled}

@@ -6,7 +6,7 @@ export default function PrintListLoading() {
   return (
     <div className="space-y-8">
       <div className="space-y-3">
-        <BackLink fallbackHref="/forms" fallbackLabel="Forms" />
+        <BackLink fallbackHref="/events" fallbackLabel="Sign-ups" />
         <Skeleton className="h-9 w-56" />
         <Skeleton className="h-5 w-64 max-w-full" />
       </div>

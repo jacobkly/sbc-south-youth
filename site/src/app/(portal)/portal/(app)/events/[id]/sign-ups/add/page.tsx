@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { NarrowPage } from "@/components/portal/nav/app-shell";
 import { BackLink } from "@/components/portal/nav/back-link";
 import { PersonForm } from "@/components/portal/sign-ups/person-form";
 import { ReadOnlyNotice } from "@/components/portal/sign-ups/read-only-notice";
@@ -13,10 +12,10 @@ import { countTaken, loadEventSettings } from "@/lib/portal/sign-ups/queries";
 
 export const metadata: Metadata = { title: "Add someone" };
 
-export default async function AddPersonPage({ params }: PageProps<"/portal/forms/[eventId]/add">) {
+export default async function AddPersonPage({ params }: PageProps<"/portal/events/[id]/sign-ups/add">) {
   const me = await getCurrentUser();
   if (!me || !hasRole(me.roles, "owner")) notFound();
-  const found = await loadEventSettings((await params).eventId);
+  const found = await loadEventSettings((await params).id);
   if (!found) notFound();
   const { event, settings } = found;
   if (!settings) redirect(`/events/${event.id}`);
@@ -24,9 +23,9 @@ export default async function AddPersonPage({ params }: PageProps<"/portal/forms
   const readOnly = readPortalEnv().appEnv === "staging";
 
   return (
-    <NarrowPage className="space-y-10">
+    <div className="space-y-10">
       <div className="space-y-3">
-        <BackLink fallbackHref={signUpsHref(event.id)} fallbackLabel="Forms" />
+        <BackLink fallbackHref={signUpsHref(event.id)} fallbackLabel="Sign-ups" />
         <header className="space-y-1">
           <h1 className="page-title">Add someone</h1>
           <p className="break-words text-muted-foreground">
@@ -44,6 +43,6 @@ export default async function AddPersonPage({ params }: PageProps<"/portal/forms
         asks={settings}
         readOnly={readOnly}
       />
-    </NarrowPage>
+    </div>
   );
 }

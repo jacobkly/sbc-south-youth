@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { ArrowUpRightIcon, CalendarXIcon, CopyPlusIcon } from "lucide-react";
 import { EventActions } from "@/components/portal/events/event-actions";
 import { EventForm } from "@/components/portal/events/event-form";
+import { EventViews } from "@/components/portal/events/event-views";
 import { PastHeading } from "@/components/portal/events/past-heading";
-import { NarrowPage, SplitPage } from "@/components/portal/nav/app-shell";
+import { Column, COLUMNS } from "@/components/portal/nav/columns";
 import { BackLink } from "@/components/portal/nav/back-link";
 import { TakePhotoDown } from "@/components/portal/photos/remove-photo";
 import { DETAIL, StatusWord, type Tone } from "@/components/portal/rows";
@@ -63,16 +64,14 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
   // A cancelled or past event stays as it was. Changing one starts from putting it back on, or a copy.
   const editable = state === "draft" || state === "upcoming" || state === "happening";
   const when = whenLabel(event, todayInLA(now));
-  // The editor has its preview beside it on a wide screen. What can't be edited is one column to read.
-  const Page = editable ? SplitPage : NarrowPage;
 
   // The parts keep their places whatever the state, so the actions keep their message after cancelling.
   return (
-    <Page className="space-y-8">
+    <div className="space-y-8">
       <div className="space-y-2">
         <BackLink fallbackHref="/events" fallbackLabel="Events" />
         {editable ? (
-          <h1 className="page-title">Edit event</h1>
+          <h1 className="page-title text-pretty break-words">{event.title}</h1>
         ) : (
           <PastHeading>{event.title}</PastHeading>
         )}
@@ -97,44 +96,49 @@ export default async function EventPage({ params }: PageProps<"/portal/events/[i
             </a>
           </p>
         )}
+        {signUps?.set && <EventViews id={event.id} current="details" />}
       </div>
 
-      {editable ? (
-        <EventForm
-          id={event.id}
-          initial={formValues(event)}
-          photo={photo}
-          supabaseUrl={supabaseUrl}
-          state={state}
-          slug={state === "draft" ? null : event.slug}
-          nightsOff={nightsOff}
-          otherFeatured={otherFeatured}
-          signUps={signUps}
-          nowIso={now.toISOString()}
-          siteUrl={siteUrl}
-          prefilled={false}
-          readOnly={readOnly}
-        />
-      ) : (
-        <EventDetails event={event} photo={photo} supabaseUrl={supabaseUrl} readOnly={readOnly} />
-      )}
+      <div className={editable ? "space-y-8" : COLUMNS}>
+        {editable ? (
+          <EventForm
+            id={event.id}
+            initial={formValues(event)}
+            photo={photo}
+            supabaseUrl={supabaseUrl}
+            state={state}
+            slug={state === "draft" ? null : event.slug}
+            nightsOff={nightsOff}
+            otherFeatured={otherFeatured}
+            signUps={signUps}
+            nowIso={now.toISOString()}
+            siteUrl={siteUrl}
+            prefilled={false}
+            readOnly={readOnly}
+          />
+        ) : (
+          <EventDetails event={event} photo={photo} supabaseUrl={supabaseUrl} readOnly={readOnly} />
+        )}
 
-      {state !== "past" && <EventActions id={event.id} state={state} readOnly={readOnly} />}
+        <Column>
+          {state !== "past" && <EventActions id={event.id} state={state} readOnly={readOnly} />}
 
-      {!editable && (
-        <div className="space-y-2">
-          <Button asChild variant={state === "past" ? "default" : "outline"}>
-            <Link href={`/events/new?from=${event.id}`}>
-              <CopyPlusIcon aria-hidden />
-              Make a new one like it
-            </Link>
-          </Button>
-          <p className="text-sm text-muted-foreground">
-            Starts a new event with the same details. You pick the days and can change anything first.
-          </p>
-        </div>
-      )}
-    </Page>
+          {!editable && (
+            <div className="space-y-2">
+              <Button asChild variant={state === "past" ? "default" : "outline"}>
+                <Link href={`/events/new?from=${event.id}`}>
+                  <CopyPlusIcon aria-hidden />
+                  Make a new one like it
+                </Link>
+              </Button>
+              <p className="text-sm text-muted-foreground">
+                Starts a new event with the same details. You pick the days and can change anything first.
+              </p>
+            </div>
+          )}
+        </Column>
+      </div>
+    </div>
   );
 }
 

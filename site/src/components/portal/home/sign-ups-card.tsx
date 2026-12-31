@@ -9,7 +9,7 @@ export async function HomeSignUps() {
   try {
     events = sortEvents(await loadSignUpEvents(), new Date()).coming;
   } catch (error) {
-    // The Forms screen says so itself.
+    // The Events screen says so itself.
     await reportPortalError("Home sign-ups", error);
     return null;
   }

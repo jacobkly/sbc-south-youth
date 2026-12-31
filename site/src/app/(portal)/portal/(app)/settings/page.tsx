@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { Columns } from "@/components/portal/nav/columns";
 import { ThemePicker } from "@/components/portal/settings/theme-picker";
 import { readPortalEnv } from "@/lib/env";
 import { getCurrentUser } from "@/lib/portal/auth/current-user";
@@ -20,32 +20,34 @@ export default async function SettingsPage() {
   const readOnly = readPortalEnv().appEnv === "staging";
 
   return (
-    <NarrowPage className="space-y-12">
+    <div className="space-y-12">
       <h1 className="page-title">Settings</h1>
 
-      <ThemePicker userId={readOnly ? null : user.id} />
+      <Columns>
+        <ThemePicker userId={readOnly ? null : user.id} />
 
-      <section aria-labelledby="install-heading" className="space-y-4">
-        <h2 id="install-heading" className="section-title">
-          On your phone
-        </h2>
-        {/* Which one shows depends on whether the portal opened from the home screen. */}
-        <div className="space-y-3 installed:hidden">
-          <p>Add the portal to your home screen and it opens full screen as {PORTAL_SHORT_NAME}, like an app.</p>
-          <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
-            <li>
-              iPhone: in Safari, tap Share, then <strong className={STEP}>Add to Home Screen</strong>.
-            </li>
-            <li>
-              Android: in Chrome, tap the menu, then <strong className={STEP}>Add to Home screen</strong> or{" "}
-              <strong className={STEP}>Install app</strong>.
-            </li>
-          </ul>
-        </div>
-        <p className="hidden text-muted-foreground installed:block">
-          You opened the portal from your home screen, so it&apos;s already set up on this phone.
-        </p>
-      </section>
-    </NarrowPage>
+        <section aria-labelledby="install-heading" className="space-y-4">
+          <h2 id="install-heading" className="section-title">
+            On your phone
+          </h2>
+          {/* Which one shows depends on whether the portal opened from the home screen. */}
+          <div className="space-y-3 installed:hidden">
+            <p>Add the portal to your home screen and it opens full screen as {PORTAL_SHORT_NAME}, like an app.</p>
+            <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
+              <li>
+                iPhone: in Safari, tap Share, then <strong className={STEP}>Add to Home Screen</strong>.
+              </li>
+              <li>
+                Android: in Chrome, tap the menu, then <strong className={STEP}>Add to Home screen</strong> or{" "}
+                <strong className={STEP}>Install app</strong>.
+              </li>
+            </ul>
+          </div>
+          <p className="hidden text-muted-foreground installed:block">
+            You opened the portal from your home screen, so it&apos;s already set up on this phone.
+          </p>
+        </section>
+      </Columns>
+    </div>
   );
 }

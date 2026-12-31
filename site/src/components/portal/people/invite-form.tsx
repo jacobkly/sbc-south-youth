@@ -6,6 +6,7 @@ import { CircleAlertIcon, CircleCheckIcon, SearchIcon, TriangleAlertIcon } from 
 import { cn } from "cn";
 import { CHECK_ROW, OPTION_TILE } from "@/components/portal/choices";
 import { describedBy, FormField } from "@/components/portal/form-field";
+import { Column, COLUMNS } from "@/components/portal/nav/columns";
 import { ROW_BUTTON, ROW_DETAIL, ROW_TITLE } from "@/components/portal/rows";
 import { Alert, AlertDescription, AlertTitle } from "@/components/portal/ui/alert";
 import { Button } from "@/components/portal/ui/button";
@@ -160,117 +161,122 @@ export function InviteForm({ payees, readOnly }: { payees: OpenPayee[]; readOnly
           submit();
         }}
       >
-        <fieldset disabled={readOnly || pending} className="min-w-0 space-y-7">
-          <FormField id={FIELD_IDS.fullName} label="Name" error={errors.fullName}>
-            <Input
-              id={FIELD_IDS.fullName}
-              autoComplete="off"
-              autoCapitalize="words"
-              maxLength={100}
-              value={fullName}
-              aria-invalid={errors.fullName ? true : undefined}
-              aria-describedby={describedBy(FIELD_IDS.fullName, errors.fullName)}
-              onChange={(event) => {
-                setFullName(event.target.value);
-                clearError("fullName");
-              }}
-            />
-          </FormField>
+        <fieldset disabled={readOnly || pending} className="min-w-0 space-y-10">
+          <div className={COLUMNS}>
+            <Column className="space-y-7">
+              <FormField id={FIELD_IDS.fullName} label="Name" error={errors.fullName}>
+                <Input
+                  id={FIELD_IDS.fullName}
+                  autoComplete="off"
+                  autoCapitalize="words"
+                  maxLength={100}
+                  value={fullName}
+                  aria-invalid={errors.fullName ? true : undefined}
+                  aria-describedby={describedBy(FIELD_IDS.fullName, errors.fullName)}
+                  onChange={(event) => {
+                    setFullName(event.target.value);
+                    clearError("fullName");
+                  }}
+                />
+              </FormField>
 
-          <FormField
-            id={FIELD_IDS.email}
-            label="Email"
-            hint="Their invite goes here, and it's the address they'll sign in with."
-            error={errors.email}
-          >
-            <Input
-              id={FIELD_IDS.email}
-              type="email"
-              inputMode="email"
-              autoComplete="off"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              maxLength={254}
-              value={email}
-              aria-invalid={errors.email ? true : undefined}
-              aria-describedby={describedBy(FIELD_IDS.email, errors.email, true)}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                clearError("email");
-              }}
-            />
-          </FormField>
+              <FormField
+                id={FIELD_IDS.email}
+                label="Email"
+                hint="Their invite goes here, and it's the address they'll sign in with."
+                error={errors.email}
+              >
+                <Input
+                  id={FIELD_IDS.email}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  maxLength={254}
+                  value={email}
+                  aria-invalid={errors.email ? true : undefined}
+                  aria-describedby={describedBy(FIELD_IDS.email, errors.email, true)}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    clearError("email");
+                  }}
+                />
+              </FormField>
 
-          <FormField
-            id="invite-roles"
-            label="What they can do"
-            hint="Owner isn't here: give it from their page once they've set up their account."
-            error={errors.roles}
-            group
-          >
-            <AccessFields
-              idPrefix="invite-role"
-              picked={roles}
-              invalid={errors.roles !== undefined}
-              describedBy={describedBy("invite-roles", errors.roles, true)}
-              onToggle={(role, on) => {
-                setRoles((current) => toggleRole(current, role, on));
-                clearError("roles");
-                if (role === "finance_requester") clearError("payee");
-              }}
-            />
-          </FormField>
+              <div className="space-y-2">
+                <Label htmlFor={FIELD_IDS.adult} className={CHECK_ROW}>
+                  <Checkbox
+                    id={FIELD_IDS.adult}
+                    className="mt-0.5"
+                    checked={adult}
+                    aria-invalid={errors.adult ? true : undefined}
+                    aria-labelledby={`${FIELD_IDS.adult}-title`}
+                    aria-describedby={errors.adult ? `${FIELD_IDS.adult}-error` : `${FIELD_IDS.adult}-hint`}
+                    onCheckedChange={(checked) => {
+                      setAdult(checked === true);
+                      clearError("adult");
+                    }}
+                  />
+                  <span className="min-w-0 space-y-0.5">
+                    <span id={`${FIELD_IDS.adult}-title`} className="block text-base font-medium">
+                      They&apos;re 18 or older
+                    </span>
+                    <span id={`${FIELD_IDS.adult}-hint`} className="block text-sm text-muted-foreground">
+                      Students never get an account.
+                    </span>
+                  </span>
+                </Label>
+                {errors.adult && (
+                  <p id={`${FIELD_IDS.adult}-error`} className="text-sm text-destructive">
+                    {errors.adult}
+                  </p>
+                )}
+              </div>
+            </Column>
+            <Column className="space-y-7">
+              <FormField
+                id="invite-roles"
+                label="What they can do"
+                hint="Owner isn't here: give it from their page once they've set up their account."
+                error={errors.roles}
+                group
+              >
+                <AccessFields
+                  idPrefix="invite-role"
+                  picked={roles}
+                  invalid={errors.roles !== undefined}
+                  describedBy={describedBy("invite-roles", errors.roles, true)}
+                  onToggle={(role, on) => {
+                    setRoles((current) => toggleRole(current, role, on));
+                    clearError("roles");
+                    if (role === "finance_requester") clearError("payee");
+                  }}
+                />
+              </FormField>
 
-          {requester && (
-            <PayeeField
-              payees={payees}
-              mode={payeeMode}
-              payee={payee}
-              sameEmail={sameEmail}
-              error={errors.payee}
-              onModeChange={(mode) => {
-                setPayeeMode(mode);
-                clearError("payee");
-              }}
-              onPick={(picked) => {
-                setPayee(picked);
-                clearError("payee");
-              }}
-            />
-          )}
-
-          <div className="space-y-2">
-            <Label htmlFor={FIELD_IDS.adult} className={CHECK_ROW}>
-              <Checkbox
-                id={FIELD_IDS.adult}
-                className="mt-0.5"
-                checked={adult}
-                aria-invalid={errors.adult ? true : undefined}
-                aria-labelledby={`${FIELD_IDS.adult}-title`}
-                aria-describedby={errors.adult ? `${FIELD_IDS.adult}-error` : `${FIELD_IDS.adult}-hint`}
-                onCheckedChange={(checked) => {
-                  setAdult(checked === true);
-                  clearError("adult");
-                }}
-              />
-              <span className="min-w-0 space-y-0.5">
-                <span id={`${FIELD_IDS.adult}-title`} className="block text-base font-medium">
-                  They&apos;re 18 or older
-                </span>
-                <span id={`${FIELD_IDS.adult}-hint`} className="block text-sm text-muted-foreground">
-                  Students never get an account.
-                </span>
-              </span>
-            </Label>
-            {errors.adult && (
-              <p id={`${FIELD_IDS.adult}-error`} className="text-sm text-destructive">
-                {errors.adult}
-              </p>
-            )}
+              {requester && (
+                <PayeeField
+                  payees={payees}
+                  mode={payeeMode}
+                  payee={payee}
+                  sameEmail={sameEmail}
+                  error={errors.payee}
+                  onModeChange={(mode) => {
+                    setPayeeMode(mode);
+                    clearError("payee");
+                  }}
+                  onPick={(picked) => {
+                    setPayee(picked);
+                    clearError("payee");
+                  }}
+                />
+              )}
+            </Column>
           </div>
 
-          <Button type="submit" size="lg" className="w-full">
+          <Button type="submit" size="lg" className="w-full @4xl/main:w-auto @4xl/main:min-w-60">
             {pending ? "Sending…" : "Send invite"}
           </Button>
         </fieldset>

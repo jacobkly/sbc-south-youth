@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PencilIcon } from "lucide-react";
 import { ContactButtons } from "@/components/portal/contact-buttons";
-import { NarrowPage } from "@/components/portal/nav/app-shell";
+import { Column, Columns } from "@/components/portal/nav/columns";
 import { BackLink } from "@/components/portal/nav/back-link";
 import { GroupWord } from "@/components/portal/sign-ups/group-word";
 import { PersonActions } from "@/components/portal/sign-ups/person-actions";
@@ -38,7 +38,7 @@ function whenCapital(instant: string, now: Date): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export default async function PersonPage({ params }: PageProps<"/portal/forms/person/[id]">) {
+export default async function PersonPage({ params }: PageProps<"/portal/events/sign-up/[id]">) {
   const me = await getCurrentUser();
   if (!me || !hasRole(me.roles, "owner")) notFound();
   const person = await loadPerson((await params).id);
@@ -72,7 +72,7 @@ export default async function PersonPage({ params }: PageProps<"/portal/forms/pe
   ].filter((fact): fact is [string, string] => Boolean(fact[1]));
 
   return (
-    <NarrowPage className="space-y-12">
+    <div className="space-y-12">
       <div className="space-y-3">
         <BackLink
           fallbackHref={signUpsHref(person.event_id, group)}
@@ -88,64 +88,73 @@ export default async function PersonPage({ params }: PageProps<"/portal/forms/pe
       </div>
 
       {readOnly && <ReadOnlyNotice />}
-      <PersonActions
-        id={person.id}
-        eventId={person.event_id}
-        firstName={person.first_name}
-        group={group}
-        hasSpot={person.status === "registered"}
-        putBackTo={putBackTo}
-        room={room}
-        reminder={reminderFor(person, event.title, settings)}
-        readOnly={readOnly}
-      />
 
-      <section aria-labelledby="details-heading" className="space-y-3">
-        <div className="flex items-center justify-between gap-4">
-          <h2 id="details-heading" className="section-title">
-            Details
-          </h2>
-          <Button asChild variant="ghost" className="-mr-3">
-            <Link href={`${personHref(person.id)}/edit`}>
-              <PencilIcon aria-hidden />
-              Edit
-            </Link>
-          </Button>
-        </div>
-        <dl className="divide-y">
-          {facts.map(([label, value]) => (
-            <div key={label} className={DETAIL}>
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="min-w-0 break-words">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <ContactButtons email={person.email} phone={person.phone} />
-      </section>
-
-      {person.guardian_name && (
-        <Contact
-          id="parent"
-          heading="Parent or guardian"
-          name={person.guardian_name}
-          phone={person.guardian_phone}
-          note={person.guardian_agreed ? "Said yes to them going." : null}
+      {/* On a phone the details come before the contacts. On a wide screen they sit beside both. */}
+      <Columns className="@4xl/main:grid-rows-[auto_1fr]">
+        <PersonActions
+          id={person.id}
+          eventId={person.event_id}
+          firstName={person.first_name}
+          group={group}
+          hasSpot={person.status === "registered"}
+          putBackTo={putBackTo}
+          room={room}
+          reminder={reminderFor(person, event.title, settings)}
+          readOnly={readOnly}
         />
-      )}
-      {person.emergency_name && (
-        <Contact
-          id="emergency"
-          heading="Emergency contact"
-          name={person.emergency_name}
-          phone={person.emergency_phone}
-          note={null}
-        />
-      )}
-      {person.food_note && <Note id="food" heading="Food" text={person.food_note} />}
-      {person.other_note && <Note id="other" heading="Anything else" text={person.other_note} />}
 
-      <p className="text-sm text-muted-foreground">These answers are deleted 60 days after the event.</p>
-    </NarrowPage>
+        <section
+          aria-labelledby="details-heading"
+          className="min-w-0 space-y-3 @4xl/main:col-start-2 @4xl/main:row-span-2 @4xl/main:row-start-1"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <h2 id="details-heading" className="section-title">
+              Details
+            </h2>
+            <Button asChild variant="ghost" className="-mr-3">
+              <Link href={`${personHref(person.id)}/edit`}>
+                <PencilIcon aria-hidden />
+                Edit
+              </Link>
+            </Button>
+          </div>
+          <dl className="divide-y">
+            {facts.map(([label, value]) => (
+              <div key={label} className={DETAIL}>
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="min-w-0 break-words">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <ContactButtons email={person.email} phone={person.phone} />
+        </section>
+
+        <Column className="@4xl/main:col-start-1">
+          {person.guardian_name && (
+            <Contact
+              id="parent"
+              heading="Parent or guardian"
+              name={person.guardian_name}
+              phone={person.guardian_phone}
+              note={person.guardian_agreed ? "Said yes to them going." : null}
+            />
+          )}
+          {person.emergency_name && (
+            <Contact
+              id="emergency"
+              heading="Emergency contact"
+              name={person.emergency_name}
+              phone={person.emergency_phone}
+              note={null}
+            />
+          )}
+          {person.food_note && <Note id="food" heading="Food" text={person.food_note} />}
+          {person.other_note && <Note id="other" heading="Anything else" text={person.other_note} />}
+
+          <p className="text-sm text-muted-foreground">These answers are deleted 60 days after the event.</p>
+        </Column>
+      </Columns>
+    </div>
   );
 }
 

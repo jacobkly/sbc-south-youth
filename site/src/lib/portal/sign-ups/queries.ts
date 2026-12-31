@@ -5,7 +5,7 @@ import { countPeople, type Registration, type SignUpEvent } from "./list";
 import { settingsValues, type SettingsValues, type SignUpSettings } from "./settings";
 
 /**
- * What the Forms screens read, as the signed-in owner. RLS decides what
+ * What the sign-up screens read, as the signed-in owner. RLS decides what
  * comes back, so anyone else gets nothing.
  */
 
@@ -73,10 +73,15 @@ export async function loadEventSettings(
   return event.data && { event: event.data, settings: settings.data };
 }
 
-/** What the event editor starts with: its sign-ups, and how many people have a spot. Null id for a new event. */
-export async function loadEventSignUps(id: string | null): Promise<{ values: SettingsValues; taken: number }> {
+/**
+ * What the event editor starts with: its sign-ups, how many people have a
+ * spot, and whether it has ever taken any. Null id for a new event.
+ */
+export async function loadEventSignUps(
+  id: string | null,
+): Promise<{ values: SettingsValues; taken: number; set: boolean }> {
   const settings = id ? ((await loadEventSettings(id))?.settings ?? null) : null;
-  return { values: settingsValues(settings), taken: id && settings ? await countTaken(id) : 0 };
+  return { values: settingsValues(settings), taken: id && settings ? await countTaken(id) : 0, set: settings !== null };
 }
 
 /** How many people have a spot. */

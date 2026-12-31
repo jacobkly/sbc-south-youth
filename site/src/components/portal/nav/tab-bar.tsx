@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { PlusIcon } from "lucide-react";
 import { AddButton } from "@/components/portal/nav/add-button";
 import { useNav } from "@/components/portal/nav/nav-actions";
-import { isActiveOnPhones, type NavItem } from "@/lib/portal/nav-items";
+import { isActive, type NavItem } from "@/lib/portal/nav-items";
 
 function Tab({ item, active }: { item: NavItem; active: boolean }) {
   return (
@@ -41,7 +41,7 @@ export function TabBar() {
     >
       <ul className="pointer-events-auto mx-auto flex max-w-md items-center rounded-full border bg-popover p-1 shadow-lg shadow-black/10 dark:shadow-black/40">
         {nav.tabs.left.map((item) => (
-          <Tab key={item.href} item={item} active={isActiveOnPhones(pathname, nav, item)} />
+          <Tab key={item.href} item={item} active={isActive(pathname, item)} />
         ))}
         {nav.add.length > 0 && (
           <li className="shrink-0">
@@ -54,7 +54,7 @@ export function TabBar() {
           </li>
         )}
         {nav.tabs.right.map((item) => (
-          <Tab key={item.href} item={item} active={isActiveOnPhones(pathname, nav, item)} />
+          <Tab key={item.href} item={item} active={isActive(pathname, item)} />
         ))}
       </ul>
     </nav>

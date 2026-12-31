@@ -45,7 +45,6 @@ describe("pageLabel", () => {
   it("names the sections", () => {
     expect(pageLabel("/")).toBe("Home");
     expect(pageLabel("/events")).toBe("Events");
-    expect(pageLabel("/forms")).toBe("Forms");
     expect(pageLabel("/system")).toBe("System");
     expect(pageLabel("/system/email")).toBe("Email");
     expect(pageLabel("/account")).toBe("Account");
@@ -57,11 +56,11 @@ describe("pageLabel", () => {
     expect(pageLabel(`/messages/${ID}`)).toBe("Message");
     expect(pageLabel("/people/invite")).toBe("Invite");
     expect(pageLabel(`/people/${ID}`)).toBe("Person");
-    expect(pageLabel(`/forms/${ID}`)).toBe("Forms");
-    expect(pageLabel(`/forms/person/${ID}`)).toBe("Sign-up");
-    expect(pageLabel(`/forms/person/${ID}/edit`)).toBe("Edit answers");
-    expect(pageLabel(`/forms/${ID}/add`)).toBe("Add someone");
-    expect(pageLabel(`/forms/${ID}/print`)).toBe("Print list");
+    expect(pageLabel(`/events/${ID}/sign-ups`)).toBe("Sign-ups");
+    expect(pageLabel(`/events/sign-up/${ID}`)).toBe("Sign-up");
+    expect(pageLabel(`/events/sign-up/${ID}/edit`)).toBe("Edit answers");
+    expect(pageLabel(`/events/${ID}/sign-ups/add`)).toBe("Add someone");
+    expect(pageLabel(`/events/${ID}/sign-ups/print`)).toBe("Print list");
   });
 
   it("falls back to Back", () => {

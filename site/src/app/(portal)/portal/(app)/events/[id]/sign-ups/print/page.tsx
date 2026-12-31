@@ -13,10 +13,10 @@ import { isFree } from "@/lib/portal/sign-ups/settings";
 export const metadata: Metadata = { title: "Print list" };
 
 /** Everyone with a spot, on paper for the day: who they are, who to call, and what to know. */
-export default async function PrintListPage({ params }: PageProps<"/portal/forms/[eventId]/print">) {
+export default async function PrintListPage({ params }: PageProps<"/portal/events/[id]/sign-ups/print">) {
   const me = await getCurrentUser();
   if (!me || !hasRole(me.roles, "owner")) notFound();
-  const found = await loadEventSettings((await params).eventId);
+  const found = await loadEventSettings((await params).id);
   if (!found?.settings) notFound();
   const { event, settings } = found;
   const people = peopleGoing(await loadPeople(event.id));
@@ -27,7 +27,7 @@ export default async function PrintListPage({ params }: PageProps<"/portal/forms
     <div className="space-y-8 print:space-y-5">
       <div className="space-y-3">
         <div className="print:hidden">
-          <BackLink fallbackHref={signUpsHref(event.id)} fallbackLabel="Forms" />
+          <BackLink fallbackHref={signUpsHref(event.id)} fallbackLabel="Sign-ups" />
         </div>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <header className="min-w-0 space-y-1">

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NarrowPage } from "@/components/portal/nav/app-shell";
 import { BackLink } from "@/components/portal/nav/back-link";
 import { InviteForm } from "@/components/portal/people/invite-form";
 import { readPortalEnv } from "@/lib/env";
@@ -30,7 +29,7 @@ export default async function InvitePage() {
   const readOnly = readPortalEnv().appEnv === "staging";
 
   return (
-    <NarrowPage className="space-y-8">
+    <div className="space-y-8">
       <div className="space-y-2">
         <BackLink fallbackHref="/people" fallbackLabel="People" />
         <h1 className="page-title">Invite someone</h1>
@@ -40,6 +39,6 @@ export default async function InvitePage() {
       </div>
 
       <InviteForm payees={payees} readOnly={readOnly} />
-    </NarrowPage>
+    </div>
   );
 }

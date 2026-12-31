@@ -13,7 +13,7 @@ describe("destinationsFor", () => {
       {
         key: "portal",
         name: "Portal",
-        description: "Events, forms, attendance, people, activity, and system",
+        description: "Events, attendance, people, activity, and system",
         href: "https://portal.example.test",
       },
       {

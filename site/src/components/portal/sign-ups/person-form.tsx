@@ -204,16 +204,18 @@ export function PersonForm({
 
         {(food || other) && (
           <Group id="person-notes" heading="Notes">
-            {food && (
-              <FormField id={idOf("foodNote")} label="Food" optional error={errors.foodNote}>
-                <Textarea {...inputProps("foodNote")} rows={2} />
-              </FormField>
-            )}
-            {other && (
-              <FormField id={idOf("otherNote")} label="Anything else" optional error={errors.otherNote}>
-                <Textarea {...inputProps("otherNote")} rows={3} />
-              </FormField>
-            )}
+            <Pair>
+              {food && (
+                <FormField id={idOf("foodNote")} label="Food" optional error={errors.foodNote}>
+                  <Textarea {...inputProps("foodNote")} rows={3} />
+                </FormField>
+              )}
+              {other && (
+                <FormField id={idOf("otherNote")} label="Anything else" optional error={errors.otherNote}>
+                  <Textarea {...inputProps("otherNote")} rows={3} />
+                </FormField>
+              )}
+            </Pair>
           </Group>
         )}
       </fieldset>
@@ -225,7 +227,7 @@ export function PersonForm({
         </Alert>
       )}
 
-      <Button type="submit" size="lg" className="w-full" disabled={disabled}>
+      <Button type="submit" size="lg" className="w-full @4xl/main:w-auto @4xl/main:min-w-60" disabled={disabled}>
         {busy && <LoaderCircleIcon className="animate-spin" aria-hidden />}
         {busy ? "Saving…" : personId ? "Save" : "Add them"}
       </Button>

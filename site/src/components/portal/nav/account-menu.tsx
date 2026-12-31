@@ -7,7 +7,7 @@ import { cn } from "cn";
 import { SignOutButton, useSignOut } from "@/components/portal/auth/sign-out-button";
 import { AppTile, DestinationLink, DestinationMark } from "@/components/portal/nav/app-switcher";
 import { useNav } from "@/components/portal/nav/nav-actions";
-import { isActive, isActiveOnPhones, type NavUser } from "@/lib/portal/nav-items";
+import { isActive, type NavUser } from "@/lib/portal/nav-items";
 import { roleSummary } from "@/lib/portal/roles";
 import { UserAvatar } from "@/components/portal/nav/user-avatar";
 import {
@@ -117,7 +117,7 @@ export function AccountSheet({ user, className }: { user: NavUser; className?: s
               <SheetClose asChild>
                 <Link
                   href={item.href}
-                  aria-current={isActiveOnPhones(pathname, nav, item) ? "page" : undefined}
+                  aria-current={isActive(pathname, item) ? "page" : undefined}
                   className={SHEET_LINK}
                 >
                   <item.icon className="size-5.5 text-muted-foreground" aria-hidden />

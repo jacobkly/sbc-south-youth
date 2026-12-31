@@ -96,7 +96,12 @@ export function portalRedirects() {
   return [
     { source: "/posts/:path*", destination: "/events" },
     { source: "/photos", destination: "/events" },
-    { source: "/sign-ups/:path*", destination: "/forms/:path*" },
+    { source: "/calendar", destination: "/events" },
+    ...["/forms", "/sign-ups"].flatMap((old) => [
+      { source: old, destination: "/events" },
+      { source: `${old}/person/:path*`, destination: "/events/sign-up/:path*" },
+      { source: `${old}/:id/:path*`, destination: "/events/:id/sign-ups/:path*" },
+    ]),
     { source: "/email", destination: "/system/email" },
   ].map((redirect) => ({ ...redirect, has: ON_PORTAL_HOST, permanent: false }));
 }

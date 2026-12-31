@@ -4,13 +4,10 @@ import {
   ACTIVITY,
   allowedFor,
   ATTENDANCE,
-  besideOnPhones,
   EVENTS,
   findPlaces,
-  FORMS,
   HOME,
   isActive,
-  isActiveOnPhones,
   MAIN_ITEMS,
   MESSAGES,
   navFor,
@@ -31,7 +28,6 @@ describe("allowedFor", () => {
     expect(sections("owner")).toEqual([
       "Home",
       "Events",
-      "Forms",
       "Attendance",
       "Messages",
       "People",
@@ -48,9 +44,9 @@ describe("allowedFor", () => {
     expect(sections("site_editor", "attendance")).toEqual(["Home", "Events", "Attendance", "Activity"]);
   });
 
-  it("keeps Forms, People, and System for owners, since they hold students' names and everyone's access", () => {
+  it("keeps People and System for owners, since they hold everyone's access", () => {
     const everyoneElse = allowedFor(["finance_viewer", "site_editor", "site_messages", "attendance"]);
-    for (const item of [FORMS, PEOPLE, SYSTEM]) expect(everyoneElse(item), item.label).toBe(false);
+    for (const item of [PEOPLE, SYSTEM]) expect(everyoneElse(item), item.label).toBe(false);
   });
 });
 
@@ -73,9 +69,9 @@ describe("isActive", () => {
     expect(isActive("/peoplex", PEOPLE)).toBe(false);
   });
 
-  it("lights up Events for the calendar too, since it lives under it", () => {
-    expect(isActive("/calendar", EVENTS)).toBe(true);
-    expect(isActive("/calendarx", EVENTS)).toBe(false);
+  it("lights up Events for an event's sign-ups", () => {
+    expect(isActive("/events/123/sign-ups", EVENTS)).toBe(true);
+    expect(isActive("/events/sign-up/123", EVENTS)).toBe(true);
   });
 });
 
@@ -138,31 +134,11 @@ describe("navFor", () => {
       for (const roles of sets) {
         const nav = navFor(roles, items);
         const tabs = [...nav.tabs.left, ...nav.tabs.right];
-        const beside = tabs.map((item) => besideOnPhones(nav, item)).filter((item) => item !== null);
-        const shown = [...tabs, ...beside, ...nav.shortcuts, ...nav.phoneMenu];
+        const shown = [...tabs, ...nav.shortcuts, ...nav.phoneMenu];
         if (tabs.length === 0) shown.push(nav.home);
         expect(labels(shown).sort(), roles.join(" + ")).toEqual(labels(nav.main).sort());
       }
     }
-  });
-});
-
-describe("besideOnPhones", () => {
-  it("puts Forms beside Events for owners, and nobody else", () => {
-    const owner = navFor(["owner"]);
-    expect(besideOnPhones(owner, EVENTS)).toBe(FORMS);
-    expect(besideOnPhones(owner, FORMS)).toBe(EVENTS);
-    expect(besideOnPhones(owner, PEOPLE)).toBeNull();
-    expect(besideOnPhones(navFor(["site_editor"]), EVENTS)).toBeNull();
-  });
-});
-
-describe("isActiveOnPhones", () => {
-  it("lights a tab for the section beside it", () => {
-    const owner = navFor(["owner"]);
-    expect(isActiveOnPhones("/forms/123", owner, EVENTS)).toBe(true);
-    expect(isActiveOnPhones("/calendar", owner, EVENTS)).toBe(true);
-    expect(isActiveOnPhones("/attendance", owner, HOME)).toBe(false);
   });
 });
 
@@ -174,9 +150,9 @@ describe("findPlaces", () => {
   });
 
   it("finds a place by its name or by what's in it", () => {
-    expect(findPlaces(owner, "Form")).toEqual([FORMS]);
+    expect(findPlaces(owner, "Form")).toEqual([EVENTS]);
     expect(findPlaces(owner, "back")).toEqual([SYSTEM]);
-    expect(findPlaces(owner, "sign-up")).toEqual([FORMS]);
+    expect(findPlaces(owner, "sign-up")).toEqual([EVENTS]);
     expect(findPlaces(owner, "cal")).toEqual([EVENTS]);
     expect(findPlaces(owner, "zzz")).toEqual([]);
   });

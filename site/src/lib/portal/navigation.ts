@@ -10,10 +10,8 @@ const PAGE_LABELS: Record<string, string> = {
   "/": "Home",
   "/events": "Events",
   "/events/new": "New event",
-  "/calendar": "Calendar",
   "/attendance": "Attendance",
   "/messages": "Messages",
-  "/forms": "Forms",
   "/system": "System",
   "/system/email": "Email",
   "/people": "People",
@@ -28,11 +26,11 @@ const RECORD_LABELS: [RegExp, string][] = [
   [/^\/events\/[^/]+$/, "Event"],
   [/^\/messages\/[^/]+$/, "Message"],
   [/^\/people\/[^/]+$/, "Person"],
-  [/^\/forms\/person\/[^/]+$/, "Sign-up"],
-  [/^\/forms\/person\/[^/]+\/edit$/, "Edit answers"],
-  [/^\/forms\/[^/]+$/, "Forms"],
-  [/^\/forms\/[^/]+\/add$/, "Add someone"],
-  [/^\/forms\/[^/]+\/print$/, "Print list"],
+  [/^\/events\/sign-up\/[^/]+$/, "Sign-up"],
+  [/^\/events\/sign-up\/[^/]+\/edit$/, "Edit answers"],
+  [/^\/events\/[^/]+\/sign-ups$/, "Sign-ups"],
+  [/^\/events\/[^/]+\/sign-ups\/add$/, "Add someone"],
+  [/^\/events\/[^/]+\/sign-ups\/print$/, "Print list"],
 ];
 
 /** Everything else on this host, like sign-in and the draft preview, isn't a page to go back to. */
