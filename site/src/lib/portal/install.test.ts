@@ -1,7 +1,5 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { isPortalIcon, LOGO, logoSize, PORTAL_ICONS, portalManifest } from "./install";
+import { iconSvg, isPortalIcon, LOGO, logoSize, PORTAL_ICONS, portalManifest } from "./install";
 import { THEME_CONFIG } from "./theme";
 
 describe("portalManifest", () => {
@@ -22,8 +20,12 @@ describe("portalManifest", () => {
     expect(manifest.theme_color).toBe(THEME_CONFIG.colors.light);
   });
 
-  it("names only icons the portal serves, at their real sizes", () => {
-    for (const icon of manifest.icons ?? []) {
+  it("offers the SVG first, at any size", () => {
+    expect(manifest.icons?.[0]).toEqual({ src: "/icon.svg", sizes: "any", type: "image/svg+xml" });
+  });
+
+  it("names only PNGs the portal serves, at their real sizes", () => {
+    for (const icon of manifest.icons?.slice(1) ?? []) {
       const file = icon.src.replace(/^\//, "");
       expect(isPortalIcon(file)).toBe(true);
       if (!isPortalIcon(file)) continue;
@@ -49,14 +51,19 @@ describe("isPortalIcon", () => {
   });
 });
 
-describe("logoSize", () => {
-  it("knows the logo file's real size", () => {
-    // A PNG's width and height sit right after its signature and header name.
-    const png = readFileSync(join(process.cwd(), "src/assets/logo.png"));
+describe("iconSvg", () => {
+  it.each(Object.keys(PORTAL_ICONS).filter(isPortalIcon))("draws a white mark on a full black tile for %s", (file) => {
+    const size = PORTAL_ICONS[file];
+    const svg = iconSvg(file);
 
-    expect({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) }).toEqual(LOGO);
+    expect(svg).toContain(`viewBox="0 0 ${size} ${size}"`);
+    // Edge to edge, since iOS fills anything see-through with black.
+    expect(svg).toContain(`<path fill="#000000" d="M0 0h${size}v${size}H0z"/>`);
+    expect(svg).toContain('<g fill="#fff"');
   });
+});
 
+describe("logoSize", () => {
   it.each(Object.keys(PORTAL_ICONS).filter(isPortalIcon))("keeps the logo's shape on %s", (file) => {
     const { width, height } = logoSize(file);
 

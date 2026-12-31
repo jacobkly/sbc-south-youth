@@ -78,10 +78,12 @@ export function portalRewrites(): Rewrite[] {
     // layout links to, so the same tags give each host its own.
     { source: "/manifest.webmanifest", has: ON_PORTAL_HOST, destination: "/portal/manifest.webmanifest" },
     {
-      source: String.raw`/:file(icon\.png|apple-icon\.png|icon-512\.png)`,
+      source: String.raw`/:file(icon\.svg|icon\.png|apple-icon\.png|icon-512\.png)`,
       has: ON_PORTAL_HOST,
       destination: "/portal/icons/:file",
     },
+    // Browsers read what the file holds, not its name, so a PNG works here.
+    { source: "/favicon.ico", has: ON_PORTAL_HOST, destination: "/portal/icons/icon.png" },
     { source: PAGE_PATH, has: ON_PORTAL_HOST, destination: "/portal/:path" },
     // Last, so no rule here sees the path it makes.
     { source: "/", has: ON_PORTAL_HOST, destination: "/portal" },

@@ -150,8 +150,8 @@ The host's own logs are out of owners' reach and may not last, so the server als
 
 Added to a phone's home screen, the portal opens full screen as "Youth Portal", without the browser's buttons.
 
-- **Files:** the root layout links `/manifest.webmanifest`, `/icon.png`, and `/apple-icon.png` on both hosts. On the portal host, rewrites in `src/lib/host.ts` swap in the portal's own from `src/app/(portal)/portal/manifest.webmanifest/` and `src/app/(portal)/portal/icons/[file]/`, plus `/icon-512.png` for Android. The public host never serves them.
-- **Manifest and icons:** both come from `src/lib/portal/install.ts`. The icons are the logo on a black tile, drawn with `next/og` when the site builds. The iPhone and browser tab icons draw the logo as big as finances' and the public site's do, so the apps match side by side, and only the 512 one is smaller, so the logo stays inside the circle Android may crop a maskable icon to.
+- **Files:** the root layout links `/manifest.webmanifest`, `/icon.png`, and `/apple-icon.png` on both hosts. On the portal host, rewrites in `src/lib/host.ts` swap in the portal's own from `src/app/(portal)/portal/manifest.webmanifest/` and `src/app/(portal)/portal/icons/[file]/`, plus `/icon.svg` and `/icon-512.png` for Android. `/favicon.ico` gives the portal's icon there too. The public host never serves them.
+- **Manifest and icons:** both come from `src/lib/portal/install.ts`. The icon is an SVG, the church's mark in white on a black tile (`iconSvg()`), and each PNG is drawn from it with `next/og` when the site builds, since iPhones need a PNG. The iPhone and browser tab icons draw the logo as big as finances' and the public site's do, so the apps match side by side, and only the 512 one is smaller, so the logo stays inside the circle Android may crop a maskable icon to.
 - **Steps:** the portal's Settings shows how to add it on an iPhone or Android, and says it's set up instead once the portal opens from the home screen (the `installed` variant in `portal.css`).
 - **No browser buttons:** every screen needs its own way back, and a section that couldn't load shows `LoadError` (`src/components/portal/load-error.tsx`), whose Try again button loads the screen's data again in place.
 
@@ -172,7 +172,7 @@ For local email, set `EMAIL_FROM` and `EMAIL_LOCAL_INBOX=http://127.0.0.1:54324`
 | `/auth/callback` | Sign-in links in Supabase's own emails, if a template uses one |
 | `/activity/export` | An owner's Download button on Activity |
 | `/preview` | The Preview tab's frame on an event. Only portal pages can frame it |
-| `/manifest.webmanifest`, `/icon.png`, `/apple-icon.png`, `/icon-512.png` | A phone's browser, when a leader adds the portal to their home screen. The public host has its own at the same paths |
+| `/manifest.webmanifest`, `/favicon.ico`, `/icon.svg`, `/icon.png`, `/apple-icon.png`, `/icon-512.png` | A phone's browser, when a leader adds the portal to their home screen. The public host has its own at the same paths |
 
 ### Staging
 

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { MARK_CROSS, MARK_RIBBON } from "@/components/site/logo";
 import { THEME_CONFIG } from "./theme";
 
 /**
@@ -13,7 +14,7 @@ export const PORTAL_NAME = "SBC South Youth Portal";
 /** The name under its home screen icon, short enough that iOS shows all of it. */
 export const PORTAL_SHORT_NAME = "Youth Portal";
 
-/** Each icon's file and its size in pixels. They're drawn when the site builds. */
+/** Each PNG icon and its size in pixels. iPhones need a PNG. They're drawn when the site builds. */
 export const PORTAL_ICONS = {
   // The browser tab, and Android's home screen.
   "icon.png": 192,
@@ -29,7 +30,7 @@ export function isPortalIcon(file: string): file is PortalIcon {
   return Object.hasOwn(PORTAL_ICONS, file);
 }
 
-/** The size of src/assets/logo.png. */
+/** The box the church's mark is drawn in. */
 export const LOGO = { width: 334, height: 363 };
 
 /** The tile behind the logo: black, like finances' and the public site's icons. */
@@ -51,6 +52,23 @@ export function logoSize(file: PortalIcon): { width: number; height: number } {
   return { width: Math.round((height * LOGO.width) / LOGO.height), height };
 }
 
+/**
+ * The icon as an SVG: the white mark on a black tile, with square corners
+ * since the phone rounds them. Every PNG is drawn from this.
+ */
+export function iconSvg(file: PortalIcon): string {
+  const size = PORTAL_ICONS[file];
+  const { width, height } = logoSize(file);
+  const x = (size - width) / 2;
+  const y = (size - height) / 2;
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`,
+    `<path fill="${ICON_TILE}" d="M0 0h${size}v${size}H0z"/>`,
+    `<g fill="#fff" transform="translate(${x} ${y}) scale(${height / LOGO.height})">`,
+    `<path d="${MARK_RIBBON}"/><path d="${MARK_CROSS}"/></g></svg>`,
+  ].join("");
+}
+
 function icon(file: PortalIcon, purpose?: "maskable") {
   const size = `${PORTAL_ICONS[file]}x${PORTAL_ICONS[file]}`;
   return { src: `/${file}`, sizes: size, type: "image/png", ...(purpose && { purpose }) };
@@ -67,6 +85,11 @@ export function portalManifest(): MetadataRoute.Manifest {
     // The default light theme. The theme script colors the status bar after that.
     background_color: THEME_CONFIG.colors.light,
     theme_color: THEME_CONFIG.colors.light,
-    icons: [icon("icon.png"), icon("icon-512.png"), icon("icon-512.png", "maskable")],
+    icons: [
+      { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+      icon("icon.png"),
+      icon("icon-512.png"),
+      icon("icon-512.png", "maskable"),
+    ],
   };
 }

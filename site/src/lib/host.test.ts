@@ -126,10 +126,11 @@ describe("routing on the portal host", () => {
 
   it("gives the portal host its own home screen app and icons", () => {
     expect(route(PORTAL, "/manifest.webmanifest")).toBe("/portal/manifest.webmanifest");
-    for (const icon of ["icon.png", "apple-icon.png", "icon-512.png"]) {
+    for (const icon of ["icon.svg", "icon.png", "apple-icon.png", "icon-512.png"]) {
       expect(route(PORTAL, `/${icon}`)).toBe(`/portal/icons/${icon}`);
       expect(route("portal.localhost:3001", `/${icon}`)).toBe(`/portal/icons/${icon}`);
     }
+    expect(route(PORTAL, "/favicon.ico")).toBe("/portal/icons/icon.png");
   });
 
   it.each([
@@ -159,7 +160,6 @@ describe("routing on the portal host", () => {
   it.each([
     "/_next/static/chunks/main.js",
     "/_next/image",
-    "/favicon.ico",
     "/opengraph-image.png",
   ])("leaves the file %s alone on the portal host", (pathname) => {
     expect(route(PORTAL, pathname)).toBe(pathname);
@@ -185,7 +185,7 @@ describe("routing on the public host", () => {
   });
 
   it("keeps the public site's own home screen app and icons", () => {
-    for (const file of ["/manifest.webmanifest", "/icon.png", "/apple-icon.png"]) {
+    for (const file of ["/manifest.webmanifest", "/favicon.ico", "/icon.png", "/apple-icon.png"]) {
       expect(route(PUBLIC, file)).toBe(file);
       expect(route("localhost:3001", file)).toBe(file);
     }

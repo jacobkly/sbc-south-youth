@@ -1,6 +1,6 @@
-import Image from "next/image";
+import { MARK_CROSS, MARK_RIBBON } from "@/components/site/logo";
+import { LOGO } from "@/lib/portal/install";
 import { cn } from "@/lib/portal/utils";
-import logo from "@/assets/logo.png";
 
 /**
  * The SBC logo on a dark tile, like an app icon. Decorative: the name always
@@ -15,8 +15,10 @@ export function LogoMark({ className }: { className?: string }) {
         className,
       )}
     >
-      {/* Already small, so no resizing needed. */}
-      <Image src={logo} alt="" unoptimized loading="eager" className="h-3/5 w-auto" />
+      <svg viewBox={`0 0 ${LOGO.width} ${LOGO.height}`} className="h-3/5 w-auto" fill="#fff">
+        <path d={MARK_RIBBON} />
+        <path d={MARK_CROSS} />
+      </svg>
     </span>
   );
 }
