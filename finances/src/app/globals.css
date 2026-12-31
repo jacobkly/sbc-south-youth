@@ -57,6 +57,10 @@
     --color-cafe: var(--chart-1);
     --color-youth: var(--chart-2);
     --color-spent: var(--chart-3);
+    /* The logo, the same in both themes. Also in src/app/icon.svg. */
+    --color-logo-tile: #0b0b0f;
+    --color-logo-ribbon: #35d07f;
+    --color-logo-cross: #f5f3ee;
     --color-pay: var(--status-pay);
     --color-review: var(--status-review);
     --color-info: var(--status-info);

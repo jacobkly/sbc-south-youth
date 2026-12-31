@@ -16,9 +16,9 @@ export const metadata: Metadata = {
   },
   description: "Reimbursement tracking for SBC South Youth.",
   applicationName: "SBC South Youth Finances",
-  // Home screen name on iPhone, which would otherwise be the page title.
+  // Home screen name on iPhone, short enough that it isn't cut off.
   // `capable: false` keeps it opening in Safari.
-  appleWebApp: { title: "SBC South Youth Finances", capable: false },
+  appleWebApp: { title: "Finances", capable: false },
   // Private app: keep it out of search engines.
   robots: { index: false, follow: false },
 };

@@ -27,7 +27,7 @@ Answer these first. If you can't, the layout won't fix it.
 2. **Every place is in view or one named tap away.** No "More" tab and no menu named after nothing.
 3. **Say it once.** Don't repeat a number on the same screen, title a page with the word already lit in the nav, or add a button that does what the nav does.
 4. **Space separates, not boxes.** Sections sit open on the page. A fill or border means "you can press this" or "read this first".
-5. **Color means something.** Cafe is orange, youth is teal, and each status has its own color. Everything else is ink and grey.
+5. **Color means something.** Cafe is orange, youth is teal, and each status has its own color. Everything else is ink and grey. The one exception is the logo: finances' ribbon is green, the portal's is white, and the public site's is blue. That green stays in the logo.
 6. **Words stay plain.** Short labels, the words people use, and no hint that says what the label already said.
 
 ## Shell and navigation
