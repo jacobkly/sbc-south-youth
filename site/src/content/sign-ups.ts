@@ -46,7 +46,6 @@ export const signUps = {
     payerHint: "It might be your parent’s. We use it to find your payment.",
     button: "Get my spot",
     later: "Not ready to pay? Sign up again later with the same name and phone number. We can’t hold a spot until then.",
-    // TODO(leadership): approve the refund wording.
     refundTitle: "Refunds",
     refund:
       "If you can’t make it, message us before it starts and we’ll refund you. If something comes up while you’re there, talk to a leader. We can’t give refunds after it’s over.",
