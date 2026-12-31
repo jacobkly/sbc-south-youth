@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { checkRegistration, readRegistration } from "./registration";
+import { checkRegistration as check, readRegistration, type RegistrationInput } from "./registration";
+
+const everything = { emergency: true, food: true, other: true };
+const checkRegistration = (input: RegistrationInput) => check(input, everything);
 
 const adult = {
   first_name: "Maya",
@@ -105,5 +108,14 @@ describe("checkRegistration", () => {
 
   it("refuses an age that isn't one of the two", () => {
     expect(checkRegistration({ ...adult, age: "12" })).toEqual({ ok: false, errors: { age: "Pick your age." } });
+  });
+
+  it("skips what the event doesn't ask, and drops an answer to it", () => {
+    const { emergency_name, emergency_phone, ...rest } = adult;
+    const nothing = { emergency: false, food: false, other: false };
+    const result = check({ ...rest, emergency_name, food_note: "No nuts" }, nothing);
+    expect(result).toMatchObject({ ok: true });
+    expect(JSON.stringify(result)).not.toMatch(/emergency|food/);
+    expect(check({ ...rest, emergency_phone }, { ...nothing, emergency: true })).toMatchObject({ ok: false });
   });
 });

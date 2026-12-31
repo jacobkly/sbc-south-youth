@@ -6,7 +6,7 @@ export type ButtonVariant = "primary" | "secondary" | "dark";
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-accent text-on-accent",
   secondary: "ring-1 ring-line-strong ring-inset hover:bg-surface",
-  // For use on the blue footer.
+  // For use on the blue footer, or on a photo.
   dark: "bg-bg text-fg",
 };
 

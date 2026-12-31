@@ -125,15 +125,18 @@ export type RegistrationSave = {
   ipHash: string;
 };
 
+/** What's left to do when an event costs something. The key only lets them say how they're paying. */
+export type ToPay = { howToPay: string | null; key: string };
+
 export type RegistrationSaved =
-  | { status: "waitlisted" | "already"; howToPay: string | null }
-  | { status: "full" | "closed" }
+  | { status: "registered" | "waitlisted" | "closed" }
+  /** They have to say how they're paying before they get a spot. */
+  | { status: "unpaid"; pay: ToPay }
+  /** This name and number signed up before. It never says whether they've paid. */
+  | { status: "already"; pay: ToPay | null }
   | { status: "limited"; message: string };
 
-/**
- * Puts someone on an event's waitlist. Signing up twice answers `already`
- * and changes nothing.
- */
+/** Signs someone up for an event, or puts them on its waitlist once every spot is taken. */
 export async function saveRegistration(input: RegistrationSave): Promise<RegistrationSaved> {
   const { data, error } = await admin().schema("site").rpc("submit_registration", {
     p_event_id: input.eventId,
@@ -142,9 +145,43 @@ export async function saveRegistration(input: RegistrationSave): Promise<Registr
   });
   if (error?.code === "PT429") return { status: "limited", message: error.message };
   if (error) throw failure("Couldn't save the sign-up", error);
-  const { status, how_to_pay } = data as { status: string; how_to_pay?: string | null };
-  if (status === "full" || status === "closed") return { status };
-  return { status: status === "already" ? "already" : "waitlisted", howToPay: how_to_pay ?? null };
+  const { status, how_to_pay, key } = data as { status: string; how_to_pay?: string | null; key?: string };
+  const pay = key ? { howToPay: how_to_pay ?? null, key } : null;
+  if (status === "registered" || status === "waitlisted" || status === "closed") return { status };
+  if (status === "already") return { status, pay };
+  if (status === "unpaid" && pay) return { status, pay };
+  throw new Error(`Couldn't read a sign-up's status: ${status}`);
+}
+
+export type PayMethod = Database["site"]["Enums"]["pay_method"];
+
+export type PaymentSave = {
+  /** From signing up. It's the only thing that says whose sign-up this is. */
+  key: string;
+  method: PayMethod;
+  /** Whose account it came from, unless they're paying cash. */
+  payerName: string;
+  /** The sender's address, salted and hashed, for the hourly limit. */
+  ipHash: string;
+};
+
+export type PaymentSaved =
+  | { status: "registered" | "waitlisted" | "closed" }
+  | { status: "limited"; message: string };
+
+/** Saves how someone says they're paying, which gives them a spot when there is one. */
+export async function savePayment(input: PaymentSave): Promise<PaymentSaved> {
+  const { data, error } = await admin().schema("site").rpc("choose_payment", {
+    p_key: input.key,
+    p_method: input.method,
+    p_payer_name: input.payerName,
+    p_ip_hash: input.ipHash,
+  });
+  if (error?.code === "PT429") return { status: "limited", message: error.message };
+  if (error) throw failure("Couldn't save how someone is paying", error);
+  const { status } = data as { status: string };
+  if (status === "registered" || status === "waitlisted" || status === "closed") return { status };
+  throw new Error(`Couldn't read a payment's status: ${status}`);
 }
 
 export type EmailReserve = {

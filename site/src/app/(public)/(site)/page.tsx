@@ -6,17 +6,17 @@ import { MonthCalendar, everyWeek } from "@/components/site/month-calendar";
 import { Notice } from "@/components/site/notice";
 import { Photo } from "@/components/site/photo";
 import { Band, BigMark, Turn } from "@/components/site/ribbon";
+import { SignUpLink } from "@/components/site/sign-up-link";
 import { TextLink } from "@/components/site/text-link";
 import { home } from "@/content/home";
 import { pages } from "@/content/pages";
 import { friday, sunday } from "@/content/schedule";
-import { signUps as signUpCopy } from "@/content/sign-ups";
 import { formatAddress, site } from "@/content/site";
 import { getAnnouncements, getEvents, getPhotos, getSignUps } from "@/lib/content/loaders";
 import { todayInLA } from "@/lib/dates";
 import { featuredItems, itemDateLabel, liveAnnouncements } from "@/lib/feed";
 import { formatClock } from "@/lib/schedule";
-import { signUpFacts, signUpPath } from "@/lib/sign-ups/sign-ups";
+import { signUpFacts } from "@/lib/sign-ups/sign-ups";
 import s from "./home.module.css";
 
 // The title, description, and link preview come from the root layout.
@@ -127,8 +127,8 @@ async function BigEvent() {
 
   // A one-off event's key is its id.
   const signUps = allSignUps[event.key];
-  const open = signUps?.state === "open";
-  const facts = [event.locationName, event.costNote, ...(open ? signUpFacts(signUps) : [])].filter(Boolean);
+  const canSignUp = signUps && signUps.state !== "closed";
+  const facts = [event.locationName, event.costNote, ...(canSignUp ? signUpFacts(signUps) : [])].filter(Boolean);
   return (
     <section className={s.bigEvent}>
       <Photo photo={event.photo} art="camp" className={s.fill} />
@@ -142,8 +142,8 @@ async function BigEvent() {
         ))}
       </ul>
       <div className={s.go}>
-        {open && <ButtonLink href={signUpPath(event.slug)}>{signUpCopy.button}</ButtonLink>}
-        <ButtonLink href={`/events/${event.slug}`} variant={open ? "secondary" : undefined}>
+        <SignUpLink event={event} signUps={signUps} />
+        <ButtonLink href={`/events/${event.slug}`} variant={canSignUp ? "dark" : undefined}>
           See the details
         </ButtonLink>
       </div>

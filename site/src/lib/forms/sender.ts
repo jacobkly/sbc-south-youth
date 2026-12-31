@@ -22,7 +22,8 @@ export type SenderDeps = {
   report: (source: string, error: unknown) => void;
 };
 
-export type Sender = { ok: true; env: FormEnv; ipHash: string } | { ok: false; message: string };
+type Refused = { ok: false; message: string };
+export type Sender = { ok: true; env: FormEnv; ipHash: string } | Refused;
 
 /**
  * Keys the sender's address into a hash, so the hourly limit can count
@@ -35,8 +36,10 @@ function hashAddress(ip: string | null, salt: string): string {
     .digest("hex");
 }
 
-/** Checks the settings and the sender's Turnstile token. */
-export async function checkSender(data: FormData, deps: SenderDeps): Promise<Sender> {
+/** Checks the settings, and hashes the sender's address. */
+export function readSender(
+  deps: Omit<SenderDeps, "verify">,
+): { ok: true; env: FormEnv; ipHash: string; secret: string } | Refused {
   let env: FormEnv;
   try {
     env = deps.env();
@@ -49,12 +52,20 @@ export async function checkSender(data: FormData, deps: SenderDeps): Promise<Sen
     deps.report("Message forms", new Error(NOT_SET_UP));
     return { ok: false, message: failures.notSetUp };
   }
+  return { ok: true, env, ipHash: hashAddress(deps.ip, ipSalt), secret: turnstileSecret };
+}
 
+/** Checks the settings and the sender's Turnstile token. */
+export async function checkSender(data: FormData, deps: SenderDeps): Promise<Sender> {
+  const sender = readSender(deps);
+  if (!sender.ok) return sender;
+
+  const { secret, ...checked } = sender;
   const token = data.get(TURNSTILE_FIELD);
-  if (!(await deps.verify(typeof token === "string" ? token : null, deps.ip, turnstileSecret))) {
+  if (!(await deps.verify(typeof token === "string" ? token : null, deps.ip, secret))) {
     return { ok: false, message: failures.notChecked };
   }
-  return { ok: true, env, ipHash: hashAddress(deps.ip, ipSalt) };
+  return checked;
 }
 
 /**

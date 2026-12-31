@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(111);
+select plan(112);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-00000000a801', 'owner@example.test', '{"full_name": "Test Owner"}'),
@@ -217,6 +217,10 @@ where event_id = '00000000-0000-4000-8000-00000000e801';
 select is(pg_temp.sign_up('Cal') ->> 'status', 'unpaid', 'the last day itself still counts');
 update site.event_signups set is_open = false where event_id = '00000000-0000-4000-8000-00000000e801';
 select is(pg_temp.sign_up('Dee') ->> 'status', 'closed', 'turning sign-ups off stops them');
+select is(
+  (select count(*)::int from site.public_signups() where event_id = '00000000-0000-4000-8000-00000000e801'), 0,
+  'and the site stops saying it needs them'
+);
 update site.event_signups set is_open = true, min_age = 18 where event_id = '00000000-0000-4000-8000-00000000e801';
 select throws_ok(
   $$ select pg_temp.sign_up('Dee') $$, '22023', 'This one is for people 18 and older.', 'an adults-only event turns students away'

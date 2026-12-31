@@ -45,8 +45,8 @@ type Reply<Sent> =
   | { status: "invalid"; errors: Problems } | { status: "failed"; message: string };
 
 type Props<Sent> = {
-  /** Names the form for Turnstile. */
-  action: string;
+  /** Names the form for Turnstile. A form that needs no check leaves it out. */
+  action?: string;
   submitLabel: string;
   /** A line by the button, like what the answers are for. */
   finePrint?: ReactNode;
@@ -186,7 +186,7 @@ export function FormShell<Sent extends { status: "sent" }>({
       {children(errors)}
 
       <div className={`grid justify-items-start gap-4 ${footClassName}`}>
-        <Turnstile ref={turnstile} action={action} />
+        {action && <Turnstile ref={turnstile} action={action} />}
         {failure && (
           <p role="alert" className="font-medium text-danger">
             {failure}

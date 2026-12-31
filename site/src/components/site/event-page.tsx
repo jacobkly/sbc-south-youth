@@ -70,17 +70,23 @@ export function EventPageBody({ view }: { view: EventView }) {
 /** How to get a spot, when the event takes sign-ups. */
 function SignUp({ view }: { view: EventView }) {
   if (!view.signUps) return null;
-  const { state } = view.signUps;
+  const { state, price } = view.signUps;
   return (
     <Part title="Sign up">
-      {state === "open" ? (
+      {state === "closed" ? (
+        <p>{signUps.closed}.</p>
+      ) : (
         <>
           <p>{signUpFacts(view.signUps).join(". ")}.</p>
-          <p>{signUps.how}</p>
-          <ButtonLink href={signUpPath(view.slug)}>{signUps.button}</ButtonLink>
+          {state === "full" ? (
+            <p>
+              {signUps.full}. {signUps.fullHow}
+            </p>
+          ) : (
+            <p>{price ? signUps.how.paid : signUps.how.free}</p>
+          )}
+          <ButtonLink href={signUpPath(view.slug)}>{signUps.button[state]}</ButtonLink>
         </>
-      ) : (
-        <p>{signUps[state]}.</p>
       )}
     </Part>
   );

@@ -31,11 +31,11 @@ export default async function SignUpPage({ params }: PageProps<"/events/[slug]/s
   const { slug } = await params;
   const view = await eventView(slug);
   if (!view?.id || !view.signUps) notFound();
-  const { state, minAge } = view.signUps;
+  const { state, minAge, price, asks } = view.signUps;
 
   return (
     <>
-      <PageHead title={view.title} photo={view.photo} art="camp">
+      <PageHead title={view.title} photo={view.photo} art={view.featured ? "camp" : "room"}>
         <p className="font-semibold">{view.date}</p>
         <ul className="flex flex-col gap-x-6 sm:flex-row sm:flex-wrap">
           {[view.locationName, view.costNote, ...signUpFacts(view.signUps)].filter(Boolean).map((fact) => (
@@ -44,10 +44,17 @@ export default async function SignUpPage({ params }: PageProps<"/events/[slug]/s
         </ul>
       </PageHead>
       <PageBody ribbon={false}>
-        {state === "open" ? (
-          <SignUpForm eventId={view.id} minAge={minAge} />
+        {state !== "closed" ? (
+          <>
+            {state === "full" && (
+              <Part title={signUps.full}>
+                <p>{signUps.fullHow}</p>
+              </Part>
+            )}
+            <SignUpForm eventId={view.id} minAge={minAge} price={price} asks={asks} full={state === "full"} />
+          </>
         ) : (
-          <Part title={signUps[state]}>
+          <Part title={signUps.closed}>
             <ButtonLink href={`/events/${slug}`}>See the details</ButtonLink>
           </Part>
         )}

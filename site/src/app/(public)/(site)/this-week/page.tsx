@@ -8,7 +8,7 @@ import { Notice } from "@/components/site/notice";
 import { PageBody, PageHead, Part } from "@/components/site/page-parts";
 import { SubscribeLinks } from "@/components/site/subscribe-links";
 import { pages } from "@/content/pages";
-import { getAnnouncements, getEvents, getPhotos } from "@/lib/content/loaders";
+import { getAnnouncements, getEvents, getPhotos, getSignUps } from "@/lib/content/loaders";
 import { todayInLA } from "@/lib/dates";
 import { EVENT_DAYS, liveAnnouncements, upcomingItems } from "@/lib/feed";
 import { FEED_ID, inlineCall, refreshFeed } from "@/lib/feed-dom";
@@ -44,7 +44,7 @@ async function Feed() {
   cacheLife("feed");
 
   const now = new Date();
-  const [events, announcements] = await Promise.all([getEvents(), getAnnouncements()]);
+  const [events, announcements, signUps] = await Promise.all([getEvents(), getAnnouncements(), getSignUps()]);
   const posts = liveAnnouncements(announcements, now);
   const items = upcomingItems({ gatherings: [], events, now, days: EVENT_DAYS });
 
@@ -66,9 +66,9 @@ async function Feed() {
 
       <div data-scope>
         <Part title="Events">
-          <ol className="grid gap-7">
+          <ol className="grid w-full gap-9">
             {items.map((item) => (
-              <EventRow key={item.key} item={item} today={todayInLA(now)} />
+              <EventRow key={item.key} item={item} signUps={signUps[item.key]} today={todayInLA(now)} />
             ))}
           </ol>
           <p data-empty hidden={items.length > 0} suppressHydrationWarning>

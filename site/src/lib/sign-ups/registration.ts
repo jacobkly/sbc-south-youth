@@ -1,5 +1,6 @@
 import * as z from "zod/mini";
 import { isPhone, limits } from "@/lib/forms/schemas";
+import type { Asks } from "./sign-ups";
 
 /**
  * An event sign-up's questions. The page and the server action check them
@@ -42,8 +43,8 @@ export type Registration = {
   guardian_name?: string;
   guardian_phone?: string;
   guardian_agreed?: true;
-  emergency_name: string;
-  emergency_phone: string;
+  emergency_name?: string;
+  emergency_phone?: string;
   food_note?: string;
   other_note?: string;
 };
@@ -79,25 +80,42 @@ const person = {
   last_name: name("Add your last name."),
   phone: phone("Add your phone number."),
   email: z.optional(z.email(badEmail).check(z.maxLength(limits.email, badEmail))),
-  emergency_name: name("Add someone we can call."),
-  emergency_phone: phone("Add their phone number."),
+  age: z.enum(ageGroups, "Pick your age."),
   food_note: note,
   other_note: note,
 };
 
-const adult = z.object({ ...person, age: z.enum(ageGroups, "Pick your age.") });
-
-const minor = z.object({
-  ...adult.shape,
+const guardian = {
   guardian_name: name("Add your parent or guardian's name."),
   guardian_phone: phone("Add their phone number."),
   guardian_agreed: z.literal("yes", "Your parent or guardian has to say yes first."),
-});
+};
+
+const emergency = {
+  emergency_name: name("Add someone we can call."),
+  emergency_phone: phone("Add their phone number."),
+};
+const noEmergency = { emergency_name: z.optional(z.string()), emergency_phone: z.optional(z.string()) };
+
+/** The answers to what this event asks. The page never sends the others, but anyone can. */
+function asked(input: RegistrationInput, asks: Asks): RegistrationInput {
+  const kept = { ...input };
+  if (!asks.emergency) {
+    delete kept.emergency_name;
+    delete kept.emergency_phone;
+  }
+  if (!asks.food) delete kept.food_note;
+  if (!asks.other) delete kept.other_note;
+  return kept;
+}
 
 /** Checks the answers, and reports every problem at once, each under its field. */
-export function checkRegistration(input: RegistrationInput): RegistrationCheck {
+export function checkRegistration(answered: RegistrationInput, asks: Asks): RegistrationCheck {
+  const input = asked(answered, asks);
+  const adult = z.object({ ...person, ...(asks.emergency ? emergency : noEmergency) });
+
   if (input.age === "minor") {
-    const parsed = minor.safeParse(input);
+    const parsed = z.object({ ...adult.shape, ...guardian }).safeParse(input);
     if (!parsed.success) return { ok: false, errors: problems(parsed.error) };
     const { age, ...answers } = parsed.data;
     return { ok: true, registration: { ...answers, is_minor: age === "minor", guardian_agreed: true } };

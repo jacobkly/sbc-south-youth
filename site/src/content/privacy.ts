@@ -11,7 +11,7 @@ import { contactForm } from "./site";
 export type FormPrivacy = { name: string; collects: string; why: string; kept: string };
 
 export const privacy = {
-  updated: "2026-12-29",
+  updated: "2026-12-30",
 
   forms: [
     ...(contactForm
@@ -27,8 +27,8 @@ export const privacy = {
     {
       name: "Event sign-ups",
       collects:
-        "Your name, phone number, email if you give one, age group, and an emergency contact. If you’re under 18, a parent’s name and phone number too. If you want, anything we should know about food, and anything else.",
-      why: "So we can save your spot, and reach the right person if something happens. Only the people running sign-ups can read it.",
+        "Your name, phone number, email if you give one, and age group. For some events, an emergency contact. If you’re under 18, a parent’s name and phone number too. If you want, anything we should know about food, and anything else. If it costs something, how you’re paying and the name on the account.",
+      why: "So we can save your spot, find your payment, and reach the right person if something happens. Only the people running sign-ups can read it.",
       kept: "We delete it 60 days after the event.",
     },
   ] satisfies FormPrivacy[],
