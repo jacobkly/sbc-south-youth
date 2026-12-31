@@ -22,7 +22,7 @@ Dark only. The tokens are in `src/app/globals.css`, and nothing else holds a col
 | `fold` | The back of the ribbon, only where it folds |
 | `picked`, `danger` | A picked choice, and a problem in a form |
 
-Sky blue means the ribbon or something to press. Don't use it to decorate.
+Sky blue means the ribbon or something to press. Don't use it to decorate. The mark follows the same rule everywhere, icons included: a blue ribbon and a white cross, on near-black.
 
 ## Type
 

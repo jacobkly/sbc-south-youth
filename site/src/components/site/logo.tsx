@@ -4,12 +4,12 @@ export const MARK_RIBBON =
 export const MARK_CROSS =
   "M141 .3L177 21L171.7 72.3C190 72.3 206 72.5 219 73.2C234 74 249 76.5 264 79.2C252 90 241 104 233.5 117.2L169.3 116L156.7 279.7C151 274.5 145 266 141 256.5V116.5C115 118 88 122 63.8 126.7C66 111 71 95 77 81.8C98 76.5 119 74 141 72.7Z";
 
-/** The cross-and-ribbon mark, in the current text color. */
+/** The cross-and-ribbon mark: a white cross and a blue ribbon, like the site's icons. */
 export function LogoMark({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 334 363" className={`shrink-0 fill-current ${className}`} aria-hidden="true" focusable="false">
-      <path d={MARK_RIBBON} />
-      <path d={MARK_CROSS} />
+    <svg viewBox="0 0 334 363" className={`shrink-0 ${className}`} aria-hidden="true" focusable="false">
+      <path d={MARK_RIBBON} fill="var(--accent)" />
+      <path d={MARK_CROSS} fill="var(--text)" />
     </svg>
   );
 }

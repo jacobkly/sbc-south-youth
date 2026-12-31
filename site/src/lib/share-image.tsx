@@ -99,7 +99,7 @@ export async function sharePoster({ eyebrow, title, detail, photo }: SharePoster
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <Mark height={56} color={colors.text} />
+          <Mark height={56} />
           <span style={{ fontSize: 30 }}>{site.name}</span>
         </div>
         <span style={{ fontSize: 26, color: photo ? "rgba(255,255,255,0.8)" : colors.muted }}>
@@ -138,12 +138,12 @@ export async function homePoster(): Promise<ImageResponse> {
   return sharePoster({ title: home.hero.title, detail: site.tagline, photo });
 }
 
-/** The church's mark. */
-function Mark({ height, color }: { height: number; color: string }) {
+/** The church's mark, a blue ribbon and a white cross unless told otherwise. */
+function Mark({ height, cross = colors.text }: { height: number; cross?: string }) {
   return (
-    <svg viewBox="0 0 334 363" width={(height * 334) / 363} height={height} fill={color}>
-      <path d={MARK_RIBBON} />
-      <path d={MARK_CROSS} />
+    <svg viewBox="0 0 334 363" width={(height * 334) / 363} height={height}>
+      <path d={MARK_RIBBON} fill={colors.accent} />
+      <path d={MARK_CROSS} fill={cross} />
     </svg>
   );
 }
@@ -155,7 +155,7 @@ function Backdrop({ photo }: { photo?: string | null }) {
   if (!photo) {
     return (
       <div style={{ position: "absolute", top: 90, right: -150, display: "flex", opacity: 0.22 }}>
-        <Mark height={760} color={colors.accent} />
+        <Mark height={760} cross={colors.accent} />
       </div>
     );
   }
