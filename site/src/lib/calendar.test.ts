@@ -83,6 +83,18 @@ describe("calendarMonths", () => {
     expect(february.events).toEqual([{ slug: "retreat", title: "Retreat", when: "Thu, Feb 18 – Sat, Feb 20" }]);
   });
 
+  it("says when youth is still on the same night as an event", () => {
+    expect(day([retreat], 2, 19)).toMatchObject({ kind: "event", youthToo: true, says: "Retreat, and youth, 7:30 PM" });
+    expect(day([retreat], 2, 18)?.youthToo).toBeUndefined();
+  });
+
+  it("lists a night that's off because of an event", () => {
+    const skipping = { ...youth, skips: ["2027-02-19"] };
+    const february = calendarMonths({ gatherings: [skipping], sunday: church, events: [retreat], now })[2];
+    expect(february.days[18]).toEqual({ kind: "event", says: "Retreat, no youth", slug: "retreat" });
+    expect(february.off).toEqual(["Friday, February 19"]);
+  });
+
   it("leaves the midnight an all-day event ends at off the calendar", () => {
     const allDay = { ...retreat, allDay: true, startsAt: "2027-02-18T00:00:00-08:00", endsAt: "2027-02-20T00:00:00-08:00" };
     expect(day([allDay], 2, 19)?.kind).toBe("event");

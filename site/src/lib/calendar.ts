@@ -19,6 +19,8 @@ export type CalendarDay = {
   says: string;
   /** The event's page. */
   slug?: string;
+  /** Regular youth is on the same night as the event. */
+  youthToo?: true;
 };
 
 export type CalendarMonth = {
@@ -32,7 +34,7 @@ export type CalendarMonth = {
   days: (CalendarDay | null)[];
   /** Everything on in this month besides the weekly nights, until it's over. */
   events: { slug: string; title: string; when: string }[];
-  /** Nights still to come that are off, like "Friday, January 1". */
+  /** Nights still to come with no youth, even when an event is on instead, like "Friday, January 1". */
   off: string[];
 };
 
@@ -75,13 +77,24 @@ export function calendarMonths({
   const lastEvent = spans.map(({ through }) => monthOf(through)).filter((month) => month <= furthest).at(-1) ?? usual;
   const lastMonth = lastEvent > usual ? lastEvent : spans.some(({ from }) => monthOf(from) > furthest) ? furthest : usual;
 
+  function isNightOff(date: IsoDate): boolean {
+    return gatherings.some(({ weekday, skips }) => weekday === weekdayOf(date) && skips?.includes(date));
+  }
+
   function dayOf(date: IsoDate): CalendarDay | null {
     const event = spans.find(({ from, through }) => from <= date && date <= through)?.event;
-    if (event) return { kind: "event", says: event.title, slug: event.slug };
-
     const weekday = weekdayOf(date);
     const night = gatherings.find((gathering) => gathering.weekday === weekday);
-    if (night?.skips?.includes(date)) return { kind: "off", says: `No ${night.title.toLowerCase()}` };
+    const isOff = isNightOff(date);
+
+    if (event) {
+      const { title, slug } = event;
+      if (!night) return { kind: "event", says: title, slug };
+      const youth = night.title.toLowerCase();
+      if (isOff) return { kind: "event", says: `${title}, no ${youth}`, slug };
+      return { kind: "event", says: `${title}, and ${youth}, ${formatClock(night.startTime)}`, slug, youthToo: true };
+    }
+    if (night && isOff) return { kind: "off", says: `No ${night.title.toLowerCase()}` };
     if (night) return { kind: "youth", says: `${night.title}, ${formatClock(night.startTime)}` };
     if (sunday.weekday === weekday) return { kind: "church", says: `${sunday.title}, ${formatClock(sunday.startTime)}` };
     return null;
@@ -103,7 +116,7 @@ export function calendarMonths({
       events: spans
         .filter(({ from, through }) => from < next && through >= first && through >= today)
         .map(({ event }) => ({ slug: event.slug, title: event.title, when: itemDateLabel(eventItem(event), first) })),
-      off: dates.filter((date, index) => date >= today && days[index]?.kind === "off").map((date) => monthDay.format(asUtc(date))),
+      off: dates.filter((date) => date >= today && isNightOff(date)).map((date) => monthDay.format(asUtc(date))),
     });
   }
   return months;

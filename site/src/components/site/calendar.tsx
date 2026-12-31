@@ -62,12 +62,14 @@ export function Calendar({ months, weekly }: { months: CalendarMonth[]; weekly: 
       </table>
 
       <ul className={s.key}>
-        {month.off.map((date) => (
-          <li key={date} className={s.keyPlain}>
+        {month.off.length > 0 && (
+          <li className={s.keyPlain}>
             <h3>No youth</h3>
-            <p>{date}</p>
+            {month.off.map((date) => (
+              <p key={date}>{date}</p>
+            ))}
           </li>
-        ))}
+        )}
         {month.events.map((event) => (
           <li key={event.slug}>
             <h3>
@@ -95,7 +97,7 @@ function Day({ date, day }: { date: number; day: CalendarDay | null }) {
     </>
   );
   return (
-    <td className={day ? s[day.kind] : undefined}>
+    <td className={day ? `${s[day.kind]} ${day.youthToo ? s.youthToo : ""}` : undefined}>
       {day?.slug ? <Link href={`/events/${day.slug}`}>{label}</Link> : label}
     </td>
   );
