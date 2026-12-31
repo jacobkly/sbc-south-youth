@@ -19,8 +19,8 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Next inlines NEXT_PUBLIC_ values at build time, so they're build args, not
-# runtime settings. The cookie ones stay empty until one sign-in is turned on.
+# Next inlines NEXT_PUBLIC_ values at build time, so they're build args. The
+# cookie ones stay empty until one sign-in is turned on.
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 ARG NEXT_PUBLIC_AUTH_COOKIE_NAME
@@ -31,7 +31,13 @@ RUN npm run build
 # ---------- runtime ----------
 FROM node:24-alpine AS run
 WORKDIR /app
+# The server also reads the cookie settings while it runs, to know whether to
+# send people to the portal to sign in, so the image keeps the build's values.
+ARG NEXT_PUBLIC_AUTH_COOKIE_NAME
+ARG NEXT_PUBLIC_AUTH_COOKIE_DOMAIN
 ENV NODE_ENV=production \
+    NEXT_PUBLIC_AUTH_COOKIE_NAME=$NEXT_PUBLIC_AUTH_COOKIE_NAME \
+    NEXT_PUBLIC_AUTH_COOKIE_DOMAIN=$NEXT_PUBLIC_AUTH_COOKIE_DOMAIN \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0

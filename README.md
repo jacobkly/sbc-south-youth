@@ -141,7 +141,7 @@ The public site and the portal are one Docker image on the same host as finances
 - Cloudflare caches files like scripts and fonts on its own. Leave pages uncached there, since a portal change couldn't clear them.
 - The forms count messages per sender by the `cf-connecting-ip` header, which Cloudflare sets. Without Cloudflare in front, the proxy must set `x-real-ip` itself and drop any `cf-connecting-ip` a sender adds.
 - The forms need a Cloudflare Turnstile widget with each public hostname on it. Its site key is a repository variable, and its secret goes in `site.env` with `FORM_IP_SALT` and `YOUTH_INBOX_EMAIL`.
-- One sign-in for both apps needs the repository variable `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN=sbcsouthyouth.com`, then a new build of both. Finances also needs it as an `environment` setting in the compose file. The cookie then reaches every `sbcsouthyouth.com` host, so the public site keeps its outside scripts to Turnstile alone.
+- One sign-in for both apps needs the repository variable `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN=sbcsouthyouth.com`, then a new build of both, the site's first. The cookie then reaches every `sbcsouthyouth.com` host, so the public site keeps its outside scripts to Turnstile alone.
 - Apply new migrations before deploying code that needs them.
 
 A staging copy must set `APP_ENV=staging`. It shares production's data, so its portal is read-only and sends email only to the owner alert address. Its forms still save, marked as staging tests. Leave the cookie domain unset there, so staging keeps its own sign-in, and keep the copy private. Its portal's hostname starts with `portal-`: the site treats any host like that as a portal, and links `portal-staging.sbcsouthyouth.com` to `staging.sbcsouthyouth.com`.
